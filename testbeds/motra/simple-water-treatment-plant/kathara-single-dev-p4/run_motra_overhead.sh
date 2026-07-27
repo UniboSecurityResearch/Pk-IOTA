@@ -452,9 +452,15 @@ FAILED_RUNS=()
 for ((i=1; i<=RUNS; i++)); do
   for variant in "${VARIANTS_TO_RUN[@]}"; do
     echo "[run $i/$RUNS] variant=$variant"
-    if ! run_variant_once "$i" "$variant"; then
+    # Run each variant in an isolated subshell: a fatal error inside
+    # run_variant_once (e.g. an unbound variable under `set -u`) would otherwise
+    # abort the ENTIRE multi-hour campaign instead of just this one variant.
+    # The subshell contains such aborts so the loop records the failure and
+    # continues with the next variant/run.
+    if ! ( run_variant_once "$i" "$variant" ); then
       FAILED_RUNS+=("run=$i variant=$variant")
       echo "FAILED: run=$i variant=$variant (continuing with next run)" >&2
+      kathara lclean -d "$LAB_DIR" >/dev/null 2>&1 || true
     fi
   done
 done
