@@ -1,0 +1,53 @@
+{{define "header"}}<!DOCTYPE html>
+<html lang='en'>
+
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <title>{{.Title}} - Pk-IOTA controller</title>
+    <link href='/web/css/bootstrap.min.css' rel='stylesheet'>
+    <script src='/web/js/bootstrap.bundle.min.js'></script>
+</head>
+
+<body>
+    <!--    HEADER  -->
+    <nav class='navbar navbar-expand-lg bg-light fixed-top'>
+        <div class='container-fluid'>
+            <button class='navbar-toggler' type='button' data-bs-toggle='collapse'
+                data-bs-target='#navbarSupportedContent' aria-controls='navbarSupportedContent' aria-expanded='false'
+                aria-label='Toggle navigation'>
+                <span class='navbar-toggler-icon'></span>
+            </button>
+            <img src="/web/img/gatto.png" style="width:32px" alt="" />
+            <span class='navbar-brand ms-2'>Pk-IOTA &middot; {{.State.Name}}</span>
+            <div class='collapse navbar-collapse' id='navbarSupportedContent'>
+                <ul class='navbar-nav me-auto mb-2 mb-lg-0'>
+                    <li class='nav-item'><a class='nav-link{{if eq .Active "home"}} active{{end}}' href='/'>Switches</a></li>
+                    <li class='nav-item'><a class='nav-link{{if eq .Active "pkiota"}} active{{end}}' href='/pkiota'>Certificates &amp; ledger</a></li>
+                    <li class='nav-item'><a class='nav-link{{if eq .Active "topology"}} active{{end}}' href='/topology'>Topology</a></li>
+                    <li class='nav-item'><a class='nav-link' href='/api/state'>API</a></li>
+                </ul>
+                <span class='navbar-text small'>
+                    ledger: {{.State.Ledger.Backend}}
+                    {{if .State.Ledger.LastError}}<span class='badge bg-danger' title='{{.State.Ledger.LastError}}'>error</span>{{else}}<span class='badge bg-success'>ok</span>{{end}}
+                    &middot; {{.State.Active}} trusted certificates
+                </span>
+            </div>
+        </div>
+    </nav>
+    <!--    FINE-HEADER   -->
+    <div class='d-flex flex-column container-fluid align-items-center mt-5 mb-5 pt-3'>
+        {{ if .Err }}
+            <div class='alert alert-danger mt-4 mb-0' role='alert'>{{ .Err }}</div>
+        {{ end }}
+        {{ if .OK }}
+            <div class='alert alert-success mt-4 mb-0' role='alert'>{{ .OK }}</div>
+        {{ end }}
+{{end}}
+
+{{define "footer"}}
+    </div>
+</body>
+
+</html>
+{{end}}

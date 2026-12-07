@@ -1,0 +1,477 @@
+# proto-file: p4/config/v1/p4info.proto
+# proto-message: p4.config.v1.P4Info
+
+pkg_info {
+  arch: "v1model"
+}
+tables {
+  preamble {
+    id: 48070933
+    name: "MyIngress.dmac_forward"
+    alias: "dmac_forward"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.ethernet.dstAddr"
+    bitwidth: 48
+    match_type: EXACT
+  }
+  action_refs {
+    id: 17916951
+  }
+  action_refs {
+    id: 25652968
+  }
+  initial_default_action {
+    action_id: 25652968
+  }
+  size: 256
+}
+tables {
+  preamble {
+    id: 36120319
+    name: "MyIngress.thumbprint_table"
+    alias: "thumbprint_table"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.opcua_security_hdr_thumb.receiverCertificateThumbprint"
+    bitwidth: 160
+    match_type: EXACT
+  }
+  action_refs {
+    id: 21257015
+  }
+  action_refs {
+    id: 25652968
+  }
+  initial_default_action {
+    action_id: 25652968
+  }
+  size: 16384
+}
+tables {
+  preamble {
+    id: 46234412
+    name: "MyIngress.pkiota_policy"
+    alias: "pkiota_policy"
+  }
+  action_refs {
+    id: 29939429
+  }
+  initial_default_action {
+    action_id: 29939429
+    arguments {
+      param_id: 1
+      value: "\001"
+    }
+    arguments {
+      param_id: 2
+      value: "\000"
+    }
+  }
+  size: 1
+}
+tables {
+  preamble {
+    id: 49193986
+    name: "MyIngress.pkiota_flow_policy"
+    alias: "pkiota_flow_policy"
+  }
+  action_refs {
+    id: 20475238
+  }
+  initial_default_action {
+    action_id: 20475238
+    arguments {
+      param_id: 1
+      value: "\000"
+    }
+  }
+  size: 1
+}
+tables {
+  preamble {
+    id: 49834251
+    name: "MyIngress.pkiota_flow_limits"
+    alias: "pkiota_flow_limits"
+  }
+  action_refs {
+    id: 20706172
+  }
+  initial_default_action {
+    action_id: 20706172
+    arguments {
+      param_id: 1
+      value: "\004\000"
+    }
+  }
+  size: 1
+}
+tables {
+  preamble {
+    id: 38029765
+    name: "MyIngress.legacy_src"
+    alias: "legacy_src"
+  }
+  match_fields {
+    id: 1
+    name: "meta.k_src"
+    bitwidth: 128
+    match_type: EXACT
+  }
+  action_refs {
+    id: 26728423
+  }
+  action_refs {
+    id: 21257015
+  }
+  initial_default_action {
+    action_id: 21257015
+  }
+  size: 1024
+}
+tables {
+  preamble {
+    id: 46017183
+    name: "MyIngress.legacy_dst"
+    alias: "legacy_dst"
+  }
+  match_fields {
+    id: 1
+    name: "meta.k_dst"
+    bitwidth: 128
+    match_type: EXACT
+  }
+  action_refs {
+    id: 26728423
+  }
+  action_refs {
+    id: 21257015
+  }
+  initial_default_action {
+    action_id: 21257015
+  }
+  size: 1024
+}
+tables {
+  preamble {
+    id: 41660473
+    name: "MyIngress.src_guard"
+    alias: "src_guard"
+  }
+  match_fields {
+    id: 1
+    name: "standard_metadata.ingress_port"
+    bitwidth: 9
+    match_type: EXACT
+  }
+  match_fields {
+    id: 2
+    name: "meta.k_src"
+    bitwidth: 128
+    match_type: LPM
+  }
+  action_refs {
+    id: 23134906
+  }
+  action_refs {
+    id: 29253647
+  }
+  initial_default_action {
+    action_id: 23134906
+  }
+  size: 1024
+}
+actions {
+  preamble {
+    id: 21257015
+    name: "NoAction"
+    alias: "NoAction"
+    annotations: "@noWarn(\"unused\")"
+  }
+}
+actions {
+  preamble {
+    id: 25652968
+    name: "MyIngress.drop"
+    alias: "drop"
+  }
+}
+actions {
+  preamble {
+    id: 17916951
+    name: "MyIngress.forward_to_port"
+    alias: "forward_to_port"
+  }
+  params {
+    id: 1
+    name: "egress_port"
+    bitwidth: 9
+  }
+}
+actions {
+  preamble {
+    id: 29939429
+    name: "MyIngress.set_policy"
+    alias: "set_policy"
+  }
+  params {
+    id: 1
+    name: "allow_none"
+    bitwidth: 1
+  }
+  params {
+    id: 2
+    name: "allow_sign"
+    bitwidth: 1
+  }
+}
+actions {
+  preamble {
+    id: 20475238
+    name: "MyIngress.set_flow_policy"
+    alias: "set_flow_policy"
+  }
+  params {
+    id: 1
+    name: "allow_untracked"
+    bitwidth: 1
+  }
+}
+actions {
+  preamble {
+    id: 20706172
+    name: "MyIngress.set_flow_limits"
+    alias: "set_flow_limits"
+  }
+  params {
+    id: 1
+    name: "src_quota"
+    bitwidth: 16
+  }
+}
+actions {
+  preamble {
+    id: 26728423
+    name: "MyIngress.set_legacy"
+    alias: "set_legacy"
+  }
+  params {
+    id: 1
+    name: "allow_none"
+    bitwidth: 1
+  }
+  params {
+    id: 2
+    name: "allow_sign"
+    bitwidth: 1
+  }
+}
+actions {
+  preamble {
+    id: 23134906
+    name: "MyIngress.guard_pass"
+    alias: "guard_pass"
+  }
+}
+actions {
+  preamble {
+    id: 29253647
+    name: "MyIngress.guard_drop"
+    alias: "guard_drop"
+  }
+}
+counters {
+  preamble {
+    id: 315367079
+    name: "MyIngress.pkiota_events"
+    alias: "pkiota_events"
+  }
+  spec {
+    unit: PACKETS
+  }
+  size: 32
+}
+registers {
+  preamble {
+    id: 371295737
+    name: "MyIngress.flow_src"
+    alias: "flow_src"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 128
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 384786709
+    name: "MyIngress.flow_dst"
+    alias: "flow_dst"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 128
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 371408091
+    name: "MyIngress.flow_ports"
+    alias: "flow_ports"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 32
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 382212384
+    name: "MyIngress.flow_state"
+    alias: "flow_state"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 8
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 383117814
+    name: "MyIngress.flow_flags"
+    alias: "flow_flags"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 8
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 376430410
+    name: "MyIngress.flow_next"
+    alias: "flow_next"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 32
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 375268673
+    name: "MyIngress.flow_thumb_seq"
+    alias: "flow_thumb_seq"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 32
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 373942751
+    name: "MyIngress.flow_thumb_have"
+    alias: "flow_thumb_have"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 8
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 374782665
+    name: "MyIngress.flow_thumb_part"
+    alias: "flow_thumb_part"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 192
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 384133742
+    name: "MyIngress.flow_ts"
+    alias: "flow_ts"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 48
+      }
+    }
+  }
+  size: 32768
+}
+registers {
+  preamble {
+    id: 385310403
+    name: "MyIngress.src_slots"
+    alias: "src_slots"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 16
+      }
+    }
+  }
+  size: 4096
+}
+registers {
+  preamble {
+    id: 378665786
+    name: "MyIngress.sweep_ptr"
+    alias: "sweep_ptr"
+  }
+  type_spec {
+    bitstring {
+      bit {
+        bitwidth: 32
+      }
+    }
+  }
+  size: 1
+}
+type_info {
+}

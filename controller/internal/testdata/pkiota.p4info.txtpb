@@ -1,0 +1,219 @@
+# Test P4Info with the Pk-IOTA interface (testbeds/p4src/README.md).
+pkg_info {
+  arch: "v1model"
+}
+tables {
+  preamble {
+    id: 33554433
+    name: "MyIngress.thumbprint_table"
+    alias: "thumbprint_table"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.opcua_thumb.receiverCertificateThumbprint"
+    bitwidth: 160
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16777217
+  }
+  action_refs {
+    id: 16777218
+  }
+  size: 1024
+}
+tables {
+  preamble {
+    id: 33554434
+    name: "MyIngress.dmac_forward"
+    alias: "dmac_forward"
+  }
+  match_fields {
+    id: 1
+    name: "hdr.ethernet.dstAddr"
+    bitwidth: 48
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16777219
+  }
+  action_refs {
+    id: 16777218
+  }
+  size: 256
+}
+tables {
+  preamble {
+    id: 33554435
+    name: "MyIngress.sender_cert_table"
+    alias: "sender_cert_table"
+  }
+  match_fields {
+    id: 1
+    name: "meta.cert_len"
+    bitwidth: 16
+    match_type: EXACT
+  }
+  match_fields {
+    id: 2
+    name: "meta.c256_0"
+    bitwidth: 2048
+    match_type: EXACT
+  }
+  match_fields {
+    id: 3
+    name: "meta.c256_1"
+    bitwidth: 2048
+    match_type: EXACT
+  }
+  match_fields {
+    id: 4
+    name: "meta.c256_2"
+    bitwidth: 2048
+    match_type: EXACT
+  }
+  match_fields {
+    id: 5
+    name: "meta.c256_3"
+    bitwidth: 2048
+    match_type: EXACT
+  }
+  match_fields {
+    id: 6
+    name: "meta.c256_4"
+    bitwidth: 2048
+    match_type: EXACT
+  }
+  match_fields {
+    id: 7
+    name: "meta.c256_5"
+    bitwidth: 2048
+    match_type: EXACT
+  }
+  match_fields {
+    id: 8
+    name: "meta.c256_6"
+    bitwidth: 2048
+    match_type: EXACT
+  }
+  match_fields {
+    id: 9
+    name: "meta.c128"
+    bitwidth: 1024
+    match_type: EXACT
+  }
+  match_fields {
+    id: 10
+    name: "meta.c64"
+    bitwidth: 512
+    match_type: EXACT
+  }
+  match_fields {
+    id: 11
+    name: "meta.c32"
+    bitwidth: 256
+    match_type: EXACT
+  }
+  match_fields {
+    id: 12
+    name: "meta.c16"
+    bitwidth: 128
+    match_type: EXACT
+  }
+  match_fields {
+    id: 13
+    name: "meta.c8"
+    bitwidth: 64
+    match_type: EXACT
+  }
+  match_fields {
+    id: 14
+    name: "meta.c4"
+    bitwidth: 32
+    match_type: EXACT
+  }
+  match_fields {
+    id: 15
+    name: "meta.c2"
+    bitwidth: 16
+    match_type: EXACT
+  }
+  match_fields {
+    id: 16
+    name: "meta.c1"
+    bitwidth: 8
+    match_type: EXACT
+  }
+  action_refs {
+    id: 16777217
+  }
+  action_refs {
+    id: 16777218
+  }
+  size: 1024
+}
+tables {
+  preamble {
+    id: 33554436
+    name: "MyIngress.pkiota_policy"
+    alias: "pkiota_policy"
+  }
+  action_refs {
+    id: 16777220
+  }
+  size: 1
+}
+actions {
+  preamble {
+    id: 16777217
+    name: "NoAction"
+    alias: "NoAction"
+  }
+}
+actions {
+  preamble {
+    id: 16777218
+    name: "MyIngress.drop"
+    alias: "drop"
+  }
+}
+actions {
+  preamble {
+    id: 16777219
+    name: "MyIngress.forward_to_port"
+    alias: "forward_to_port"
+  }
+  params {
+    id: 1
+    name: "egress_port"
+    bitwidth: 9
+  }
+}
+actions {
+  preamble {
+    id: 16777220
+    name: "MyIngress.set_policy"
+    alias: "set_policy"
+  }
+  params {
+    id: 1
+    name: "allow_none"
+    bitwidth: 1
+  }
+  params {
+    id: 2
+    name: "allow_sign"
+    bitwidth: 1
+  }
+}
+counters {
+  preamble {
+    id: 302011205
+    name: "MyIngress.pkiota_events"
+    alias: "pkiota_events"
+  }
+  spec {
+    unit: PACKETS
+  }
+  size: 32
+}

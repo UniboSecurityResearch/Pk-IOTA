@@ -1,0 +1,51 @@
+{{template "header" .}}
+<div class='col-12 col-xl-11 mt-4'>
+    <h2>Ledger</h2>
+    {{with .State.Ledger}}
+    <table class='table table-sm small'>
+        <tr><th>Backend</th><td>{{.Backend}}</td><th>Endpoint</th><td>{{.Endpoint}}</td></tr>
+        <tr><th>Registry</th><td class='text-break'>{{.Registry}}</td><th>Read up to</th><td class='text-break'>{{.Position}} (head {{.Head}})</td></tr>
+        <tr><th>Events</th><td>{{.Events}} accepted, {{.Rejected}} rejected</td><th>Last poll</th><td>{{tm .LastPoll}}</td></tr>
+        {{if .LastError}}<tr><th>Error</th><td colspan='3' class='text-danger'>{{.LastError}}</td></tr>{{end}}
+        {{if .LastRejected}}<tr><th>Last rejected event</th><td colspan='3' class='text-warning'>{{.LastRejected}}</td></tr>{{end}}
+    </table>
+    {{end}}
+
+    <h2 class='mt-4'>Certificates</h2>
+    <p class='small text-muted'>The switches trust exactly the <em>active</em> certificates: issued on the ledger, not revoked,
+        and within their validity (the earlier of the certificate notAfter and the notAfter stored on the ledger).</p>
+    <table class='table table-sm small align-middle'>
+        <thead><tr>
+            <th>Subject</th><th>SHA-1 thumbprint</th><th>Ledger id</th><th>Valid</th><th>Status</th>
+            <th>Issued</th><th>Revoked</th><th>Installed on</th>
+        </tr></thead>
+        <tbody>
+        {{range .State.Certs}}
+        <tr>
+            <td class='text-break' style='max-width: 18rem'>{{.Subject}}{{if .Error}}<br><span class='text-danger'>{{.Error}}</span>{{end}}</td>
+            <td><code>{{short .Thumbprint}}</code></td>
+            <td><code>{{short .ID}}</code></td>
+            <td>{{tm .NotBefore}}<br>{{tm .NotAfter}}</td>
+            <td><span class='badge bg-{{statusClass .Status}}'>{{.Status}}</span></td>
+            <td>{{with .Issued}}<code>{{short .Tx}}</code><br>chain {{tm .ChainTime}}<br>seen {{tm .SeenAt}}{{end}}</td>
+            <td>{{with .Revoked}}<code>{{short .Tx}}</code><br>chain {{tm .ChainTime}}<br>seen {{tm .SeenAt}}{{end}}</td>
+            <td>{{$r := .}}{{range $s := sortedKeys .Installed}}{{$s}}: {{tm (index $r.Installed $s)}}{{$rm := index $r.Removed $s}}{{if not $rm.IsZero}} &rarr; removed {{tm $rm}}{{end}}<br>{{end}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan='8' class='text-muted'>No certificate on the ledger yet.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    <h2 class='mt-4'>Events</h2>
+    <table class='table table-sm small'>
+        <thead><tr><th>Time</th><th>Type</th><th>Details</th></tr></thead>
+        <tbody>
+        {{range .Events}}
+        <tr><td>{{index . "ts"}}</td><td>{{index . "type"}}</td>
+            <td class='text-break'>{{range $k, $v := .}}{{if and (ne $k "ts") (ne $k "type")}}<b>{{$k}}</b>={{$v}} {{end}}{{end}}</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+</div>
+{{template "footer" .}}
