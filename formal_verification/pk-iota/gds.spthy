@@ -1,269 +1,334 @@
-theory OPCUA_GDS_Bootstrap_Push_Pull_Attacks
+theory OPCUA_GDS_Bootstrap_Push_Pull
 begin
 
-section{* OPCUA + GDS Push/Pull (insecure bootstrap) => attacks *}
+/*
+ * Conventional OPC UA certificate management with a Global Discovery Server
+ * (GDS), no Pk-IOTA switch. Each endpoint validates its peer certificate
+ * against its own trust list; trust lists are distributed by the GDS in push
+ * or pull mode, signed with the GDS key the node obtained at bootstrap.
+ *
+ * Both bootstrap options are available in the same theory:
+ *   Node_Bootstrap_Pinned      GDS certificate provisioned / verified out of
+ *                              band: the node stores the genuine GDS key.
+ *   Node_Bootstrap_Unverified  trust on first use: the node accepts whatever
+ *                              "GDS certificate" it receives over the network.
+ * Safety lemmas (*_Pinned) hold for nodes that never took the unverified
+ * path; attack lemmas (*_Bootstrap) show what an unverified bootstrap allows,
+ * separately for push and pull. The honest GDS only lists certificates of
+ * legitimate applications and its key is never compromised.
+ *
+ * The OpenSecureChannel abstraction is the one of pk-iota.spthy (header with
+ * sender certificate and receiver thumbprint, signature over header and body,
+ * SignAndEncrypt) followed by a key-confirmed CreateSession exchange.
+ */
 
 builtins: signing, asymmetric-encryption, hashing
+functions: mac/2
 
 /* ------------------------------------------------------------------ */
-/* Key generation (honest client/server)                               */
+/* Application instance certificates                                   */
 /* ------------------------------------------------------------------ */
 
-rule genServerKey:
-  [ Fr(~xS) ]
-  --[ ServerKey($S, pk(~xS)) ]->
-  [ !Ltk($S, ~xS), Out(<$S, pk(~xS)>) ]
+rule Gen_Cert:
+  let cert = <$A, pk(~sk)> in
+  [ Fr(~sk) ]
+  --[ HonestCert($A, cert) ]->
+  [ !Ltk($A, ~sk), !Cert($A, cert), Out(cert) ]
 
-rule genClientKey:
-  [ Fr(~xC) ]
-  --[ ClientKey($C, pk(~xC)) ]->
-  [ !Ltk($C, ~xC), Out(<$C, pk(~xC)>) ]
+rule Compromise:
+  [ !Ltk($A, ~sk) ]
+  --[ Compromised($A) ]->
+  [ Out(~sk) ]
 
-/* Adversary-owned signing key (so the intruder can sign as fake GDS / fake endpoint) */
-rule AdvKeyGen:
-  [ Fr(~xA) ]
-  --[ AdvKey(pk(~xA)) ]->
-  [ Out(~xA) ]
-
-
-/* ------------------------------------------------------------------ */
-/* GDS bootstrap model                                                 */
-/* If nodes do NOT have GDS cert/CA pinned OR they do not verify it,   */
-/* attacker can impersonate GDS and make the node accept a fake pkGDS. */
-/* ------------------------------------------------------------------ */
-
-/* Node tries to "get GDS certificate" (abstract) */
-rule Node_RequestGDSCert:
-  [ !Ltk($N, ~xN) ]
-  --[ ReqGDSCert($N) ]->
-  [ Out(< 'GetGDSCert', $N >) ]
-
-/* VULNERABLE BOOTSTRAP:
-   Node accepts any "GDS certificate/public key" without verification/pinning. */
-rule Node_AcceptGDSCert_Unverified:
-  [ In(< 'GDSCert', $N, pkGDS >) ]
-  --[ GDSKeyAcceptedUnverified($N, pkGDS) ]->
-  [ !GDSKey($N, pkGDS) ]
-
+/* A key pair of the adversary (it could also generate one itself: this rule
+   only names it, so attack witnesses can refer to it). */
+rule Adversary_Key:
+  [ Fr(~x) ]
+  --[ AdvKey(pk(~x)) ]->
+  [ Out(~x) ]
 
 /* ------------------------------------------------------------------ */
-/* GDS Push/Pull trustlist distribution (signed by whatever key node   */
-/* thinks is the GDS key).                                             */
-/* If pkGDS is attacker-controlled, attacker can sign and install TL.  */
+/* GDS and bootstrap                                                   */
 /* ------------------------------------------------------------------ */
 
-/* PUSH: node registers */
-rule Node_RegisterPush:
-  [ !Ltk($N, ~xN) ]
+rule GDS_Setup:
+  [ Fr(~g) ]
+  --[ GDSSetup(pk(~g)), OnlyOnce('GDS_Setup') ]->
+  [ !GDS_Ltk(~g), !GDS_Pk(pk(~g)), Out(pk(~g)) ]
+
+restriction OnlyOnce:
+  "All x #i #j. OnlyOnce(x) @ #i & OnlyOnce(x) @ #j ==> #i = #j"
+
+rule Node_Bootstrap_Pinned:
+  [ !Ltk($N, ~sk), !GDS_Pk(pkG) ]
+  --[ GDSKeyAccepted($N, pkG) ]->
+  [ !GDSKey($N, pkG) ]
+
+rule Node_Bootstrap_Unverified:
+  [ !Ltk($N, ~sk), In(<'GDSCert', pkG>) ]
+  --[ GDSKeyAccepted($N, pkG), GDSKeyAcceptedUnverified($N, pkG) ]->
+  [ !GDSKey($N, pkG) ]
+
+/* ------------------------------------------------------------------ */
+/* Trust-list distribution                                             */
+/* ------------------------------------------------------------------ */
+
+/* PUSH: the GDS pushes a trust-list entry to a registered node. */
+rule Node_Register_Push:
+  [ !Ltk($N, ~sk) ]
   --[ RegisterPush($N) ]->
-  [ !PushReg($N), Out(< 'RegPush', $N >) ]
+  [ !PushReg($N), Out(<'RegPush', $N>) ]
 
-/* Node installs a pushed trust item if it verifies under stored pkGDS */
-rule Node_InstallPushTL:
-  [ !PushReg($N),
-    !GDSKey($N, pkGDS),
-    In(< 'PushTL', $N, pkPeer, sig >)
-  ]
-  --[
-    Eq(verify(sig, h(< 'PushTL', $N, pkPeer >), pkGDS), true),
-    PushTrusted($N, pkPeer)
-  ]->
-  [ !Trusted($N, pkPeer) ]
+rule GDS_Push_TrustList:
+  [ !GDS_Ltk(~g), !Cert($A, cert), In(<'RegPush', $N>) ]
+  --[ GDSIssued($N, cert) ]->
+  [ Out(<'PushTL', $N, cert, sign(<'PushTL', $N, cert>, ~g)>) ]
 
+rule Node_Install_Push_TL:
+  [ !PushReg($N), !GDSKey($N, pkG), In(<'PushTL', $N, cert, sig>) ]
+  --[ Eq(verify(sig, <'PushTL', $N, cert>, pkG), true),
+      PushTrusted($N, cert),
+      TrustInstalled($N, cert) ]->
+  [ !Trusted($N, h(cert)) ]
 
-/* PULL: node requests */
-rule Node_PullReq:
-  [ !Ltk($N, ~xN) ]
+/* PULL: the node requests its trust list from the GDS. */
+rule Node_Pull_Request:
+  [ !Ltk($N, ~sk) ]
   --[ PullReq($N) ]->
-  [ !PullPending($N), Out(< 'PullReq', $N >) ]
+  [ !PullPending($N), Out(<'PullReq', $N>) ]
 
-/* Node installs a pulled trust item if it verifies under stored pkGDS */
-rule Node_InstallPullTL:
-  [ !PullPending($N),
-    !GDSKey($N, pkGDS),
-    In(< 'PullTL', $N, pkPeer, sig >)
-  ]
-  --[
-    Eq(verify(sig, h(< 'PullTL', $N, pkPeer >), pkGDS), true),
-    PullTrusted($N, pkPeer)
-  ]->
-  [ !Trusted($N, pkPeer) ]
+rule GDS_Pull_TrustList:
+  [ !GDS_Ltk(~g), !Cert($A, cert), In(<'PullReq', $N>) ]
+  --[ GDSIssued($N, cert) ]->
+  [ Out(<'PullTL', $N, cert, sign(<'PullTL', $N, cert>, ~g)>) ]
 
+rule Node_Install_Pull_TL:
+  [ !PullPending($N), !GDSKey($N, pkG), In(<'PullTL', $N, cert, sig>) ]
+  --[ Eq(verify(sig, <'PullTL', $N, cert>, pkG), true),
+      PullTrusted($N, cert),
+      TrustInstalled($N, cert) ]->
+  [ !Trusted($N, h(cert)) ]
 
 /* ------------------------------------------------------------------ */
-/* Simplified OPC UA handshake: GetEndpoints + OpenSecureChannel       */
-/* Gate on !Trusted facts coming from (possibly compromised) GDS.      */
-/* Binding is done by ciphertext-structure pattern matching.           */
+/* OPC UA: GetEndpoints + OpenSecureChannel + CreateSession            */
+/* Endpoints accept a peer certificate only if it is in their trust    */
+/* list.                                                               */
 /* ------------------------------------------------------------------ */
 
-/* C -> S : GEReq */
-rule Init:
-  [ ]
+rule C_1_GetEndpoints:
+  [ !Ltk($C, ~skC) ]
   --[ Init($C, $S) ]->
-  [ Out('GEReq') ]
+  [ C_Wait_GERes($C, $S, ~skC), Out(<'GEReq', $S>) ]
 
-/* S -> C : GERes, pk(S), SignEnc, SP, UP */
-rule Resp_Init:
-let
-  m2 = <'GERes', pk(~xS), 'SignEnc', $SP, $UP>
-in
-  [ In('GEReq'), !Ltk($S, ~xS) ]
-  --[ Resp($C, $S, pk(~xS)) ]->
-  [ Out(m2) ]
+rule S_2_GetEndpoints:
+  [ !Cert($S, certS), In(<'GEReq', $S>) ]
+  --[ Resp($S, certS) ]->
+  [ Out(<'GERes', certS>) ]
 
-/* C -> S : OSCReq encrypted to keyS, signed by client.
-   Client proceeds only if keyS is in its Trusted list (from GDS). */
-rule Resp_Client:
-let
-  geres = <'GERes', keyS, 'SignEnc', sp, up>
-  req   = <'OSCReq', $C, pk(~xC), ~nc>
-in
-  [ In(geres),
-    !Ltk($C, ~xC),
-    !Trusted($C, keyS),
-    Fr(~nc)
-  ]
-  --[
-    Resp_Client($C, $S, ~nc, keyS, pk(~xC)),
-    WitnessNc($C, $S, ~nc, pk(~xC))
-  ]->
-  [ Out(< pk(~xC),
-         aenc(req, keyS),
-         sign{h(req)}~xC,
-         h(req) >) ]
+rule C_3_OPN_Request:
+  let certC = <$C, pk(~skC)>
+      certS = <$S, pkS>
+      hdr   = <certC, h(certS)>
+      body  = <'OSCReq', ~nc>
+  in
+  [ C_Wait_GERes($C, $S, ~skC), In(<'GERes', certS>),
+    !Trusted($C, h(certS)), Fr(~nc) ]
+  --[ WitnessNc($C, $S, ~nc) ]->
+  [ C_Wait_OPN($C, $S, ~skC, pkS, ~nc),
+    Out(<'OPN', certC, h(certS), aenc(<body, sign(<hdr, body>, ~skC)>, pkS)>) ]
 
-/* S receives OSCReq:
-   Server proceeds only if pkC is in its Trusted list (from GDS). */
-rule Resp_Server:
-let
-  res = <'OSCRes', $S, ~ns, $ST, $TTL>
-in
-  [ !Ltk($S, ~xS),
-    !Trusted($S, pkC),
+rule S_4_OPN_Response:
+  let certS = <$S, pk(~skS)>
+      certC = <C, pkC>
+      hdrQ  = <certC, h(certS)>
+      bodyQ = <'OSCReq', nc>
+      hdrR  = <certS, h(certC)>
+      bodyR = <'OSCRes', ~ns>
+      k     = h(<nc, ~ns>)
+  in
+  [ !Ltk($S, ~skS), !Trusted($S, h(certC)),
+    In(<'OPN', certC, h(certS), aenc(<bodyQ, sigQ>, pk(~skS))>),
+    Fr(~ns) ]
+  --[ Eq(verify(sigQ, <hdrQ, bodyQ>, pkC), true),
+      PeerCertS($S, certC, k),
+      RequestNc(C, $S, nc),
+      WitnessNs($S, C, ~ns),
+      SessionKeyS(C, $S, k) ]->
+  [ S_Wait_CreateSession($S, C, k),
+    Out(<'OPN', certS, h(certC), aenc(<bodyR, sign(<hdrR, bodyR>, ~skS)>, pkC)>) ]
 
-    In(< pkC,
-        aenc(< 'OSCReq', $C, pkC, nc>, pk(~xS)),
-        sigC,
-        h(< 'OSCReq', $C, pkC, nc>) >),
+rule C_5_OPN_Complete:
+  let certC = <$C, pk(~skC)>
+      certS = <$S, pkS>
+      hdrR  = <certS, h(certC)>
+      bodyR = <'OSCRes', ns>
+      k     = h(<~nc, ns>)
+  in
+  [ C_Wait_OPN($C, $S, ~skC, pkS, ~nc),
+    In(<'OPN', certS, h(certC), aenc(<bodyR, sigR>, pk(~skC))>) ]
+  --[ Eq(verify(sigR, <hdrR, bodyR>, pkS), true),
+      PeerCertC($C, certS, k),
+      RequestNs($S, $C, ns),
+      SessionKeyC($C, $S, k) ]->
+  [ C_Wait_CreateSession($C, $S, k),
+    Out(<'MSG', mac(k, <'CreateSessionReq', $C, $S>)>) ]
 
-    Fr(~ns)
-  ]
-  --[
-    Eq(verify(sigC, h(< 'OSCReq', $C, pkC, nc>), pkC), true),
+rule S_6_CreateSession:
+  [ S_Wait_CreateSession($S, C, k),
+    In(<'MSG', mac(k, <'CreateSessionReq', C, $S>)>) ]
+  --[ SessionAcceptedS(C, $S, k) ]->
+  [ Out(<'MSG', mac(k, <'CreateSessionRes', C, $S>)>) ]
 
-    Resp_Server($C, $S, ~ns, pkC, pk(~xS)),
-    RequestNc($C, $S, nc, pkC),
-    WitnessNs($S, $C, ~ns, pk(~xS))
-  ]->
-  [ Out(< pk(~xS),
-         aenc(res, pkC),
-         sign{h(res)}~xS,
-         h(res) >) ]
-
-/* Client receives OSCRes:
-   Client proceeds only if pkS is in its Trusted list (from GDS). */
-rule Auth_Client:
-  [ !Ltk($C, ~xC),
-    !Trusted($C, pkS),
-
-    In(< pkS,
-        aenc(< 'OSCRes', $S, ns, st, ttl>, pk(~xC)),
-        sigS,
-        h(< 'OSCRes', $S, ns, st, ttl>) >)
-  ]
-  --[
-    Eq(verify(sigS, h(< 'OSCRes', $S, ns, st, ttl>), pkS), true),
-    RequestNs($S, $C, ns, pkS)
-  ]->
+rule C_7_CreateSession_Done:
+  [ C_Wait_CreateSession($C, $S, k),
+    In(<'MSG', mac(k, <'CreateSessionRes', $C, $S>)>) ]
+  --[ SessionAcceptedC($C, $S, k) ]->
   [ ]
 
-
-/* ------------------------------------------------------------------ */
-/* Equality axiom: Eq is an ACTION used above                          */
-/* ------------------------------------------------------------------ */
-
-axiom Equality:
+restriction Equality:
   "All x y #i. Eq(x, y) @ #i ==> x = y"
 
+/* ------------------------------------------------------------------ */
+/* Sanity: both distribution modes work with a pinned GDS              */
+/* ------------------------------------------------------------------ */
+
+lemma Executable_Push:
+  exists-trace
+  "Ex C S k certC certS #i #j #a #b.
+      SessionAcceptedS(C, S, k) @ #i
+    & SessionAcceptedC(C, S, k) @ #j
+    & PushTrusted(S, certC) @ #a & PushTrusted(C, certS) @ #b
+    & not (Ex N pk #u. GDSKeyAcceptedUnverified(N, pk) @ #u)
+    & not (Ex A #r. Compromised(A) @ #r)"
+
+lemma Executable_Pull:
+  exists-trace
+  "Ex C S k certC certS #i #j #a #b.
+      SessionAcceptedS(C, S, k) @ #i
+    & SessionAcceptedC(C, S, k) @ #j
+    & PullTrusted(S, certC) @ #a & PullTrusted(C, certS) @ #b
+    & not (Ex N pk #u. GDSKeyAcceptedUnverified(N, pk) @ #u)
+    & not (Ex A #r. Compromised(A) @ #r)"
 
 /* ------------------------------------------------------------------ */
-/* Attack lemmas: with insecure bootstrap, fake GDS can install a TL   */
-/* that enables Rogue Client / Rogue Server / MITM, in both push/pull. */
+/* Pinned (verified) bootstrap: the GDS architecture is secure          */
+/* ------------------------------------------------------------------ */
+
+/* A node with a pinned GDS key only trusts legitimate certificates. */
+lemma Trusted_Only_Legitimate_Pinned:
+  all-traces
+  "All N cert #i.
+      TrustInstalled(N, cert) @ #i
+    & not (Ex pk #u. GDSKeyAcceptedUnverified(N, pk) @ #u)
+      ==> (Ex A #h. HonestCert(A, cert) @ #h)"
+
+lemma No_Rogue_Client_Pinned:
+  all-traces
+  "All C S nc #i.
+      RequestNc(C, S, nc) @ #i
+    & not (Ex pk #u. GDSKeyAcceptedUnverified(S, pk) @ #u)
+      ==> (Ex #j. WitnessNc(C, S, nc) @ #j & #j < #i)
+        | (Ex #r. Compromised(C) @ #r)"
+
+lemma No_Rogue_Server_Pinned:
+  all-traces
+  "All S C ns #i.
+      RequestNs(S, C, ns) @ #i
+    & not (Ex pk #u. GDSKeyAcceptedUnverified(C, pk) @ #u)
+      ==> (Ex #j. WitnessNs(S, C, ns) @ #j & #j < #i)
+        | (Ex #r. Compromised(S) @ #r)"
+
+lemma Channel_Key_Secrecy_Client_Pinned:
+  all-traces
+  "All C S k #i #j.
+      SessionKeyC(C, S, k) @ #i & K(k) @ #j
+    & not (Ex pk #u. GDSKeyAcceptedUnverified(C, pk) @ #u)
+      ==> (Ex #r. Compromised(C) @ #r) | (Ex #r. Compromised(S) @ #r)"
+
+lemma Channel_Key_Secrecy_Server_Pinned:
+  all-traces
+  "All C S k #i #j.
+      SessionKeyS(C, S, k) @ #i & K(k) @ #j
+    & not (Ex pk #u. GDSKeyAcceptedUnverified(S, pk) @ #u)
+      ==> (Ex #r. Compromised(C) @ #r) | (Ex #r. Compromised(S) @ #r)"
+
+/* ------------------------------------------------------------------ */
+/* Unverified bootstrap: attack witnesses (no key compromise at all).   */
+/* Rogue_*: the victim establishes a session with a certificate         */
+/* <Name, pkM> holding an adversary key, installed from a trust list    */
+/* signed with the "GDS" key the victim accepted unverified.            */
+/* Middleperson_*: C and S establish a session with each other on a     */
+/* key the adversary knows.                                             */
 /* ------------------------------------------------------------------ */
 
 /* ------------------------- PUSH MODE ------------------------------ */
 
 lemma Rogue_Client_exists_GDS_Push_Bootstrap:
   exists-trace
-  "Ex M S nc pkM #t0 #t1 #t2 #i.
-      AdvKey(pkM) @ #t0
-    & GDSKeyAcceptedUnverified(S, pkM) @ #t1
-    & PushTrusted(S, pkM) @ #t2
-    & #t2 < #i
-    & RequestNc(M, S, nc, pkM) @ #i
-    & (All C2 pkC2 #j. WitnessNc(C2, S, nc, pkC2) @ #j ==> F)"
+  "Ex C S k pkG pkM #a #u #t #p #i.
+      AdvKey(pkM) @ #a
+    & GDSKeyAcceptedUnverified(S, pkG) @ #u
+    & PushTrusted(S, <C, pkM>) @ #t
+    & PeerCertS(S, <C, pkM>, k) @ #p
+    & SessionAcceptedS(C, S, k) @ #i
+    & not (Ex N c #q. PullTrusted(N, c) @ #q)
+    & not (Ex A #r. Compromised(A) @ #r)"
 
 lemma Rogue_Server_exists_GDS_Push_Bootstrap:
   exists-trace
-  "Ex M C ns pkM #t0 #t1 #t2 #i.
-      AdvKey(pkM) @ #t0
-    & GDSKeyAcceptedUnverified(C, pkM) @ #t1
-    & PushTrusted(C, pkM) @ #t2
-    & #t2 < #i
-    & RequestNs(M, C, ns, pkM) @ #i
-    & (All S2 pkS2 #j. WitnessNs(S2, C, ns, pkS2) @ #j ==> F)"
+  "Ex C S k pkG pkM #a #u #t #p #i.
+      AdvKey(pkM) @ #a
+    & GDSKeyAcceptedUnverified(C, pkG) @ #u
+    & PushTrusted(C, <S, pkM>) @ #t
+    & PeerCertC(C, <S, pkM>, k) @ #p
+    & SessionAcceptedC(C, S, k) @ #i
+    & not (Ex N c #q. PullTrusted(N, c) @ #q)
+    & not (Ex A #r. Compromised(A) @ #r)"
 
 lemma Middleperson_exists_GDS_Push_Bootstrap:
   exists-trace
-  "Ex M C S nc ns pkM #t0 #tC #tS #t1 #t2 #i #j.
-      AdvKey(pkM) @ #t0
-    & GDSKeyAcceptedUnverified(C, pkM) @ #tC
-    & GDSKeyAcceptedUnverified(S, pkM) @ #tS
-    & PushTrusted(C, pkM) @ #t1
-    & PushTrusted(S, pkM) @ #t2
-    & #t1 < #j
-    & #t2 < #i
-    & RequestNc(M, S, nc, pkM) @ #i
-    & RequestNs(M, C, ns, pkM) @ #j
-    & (All C2 pkC2 #k. WitnessNc(C2, S, nc, pkC2) @ #k ==> F)
-    & (All S2 pkS2 #l. WitnessNs(S2, C, ns, pkS2) @ #l ==> F)"
-
+  "Ex C S k pkC pkS #uc #us #i #j #l.
+      GDSKeyAcceptedUnverified(C, pkC) @ #uc
+    & GDSKeyAcceptedUnverified(S, pkS) @ #us
+    & SessionAcceptedC(C, S, k) @ #i
+    & SessionAcceptedS(C, S, k) @ #j
+    & K(k) @ #l
+    & not (Ex N c #q. PullTrusted(N, c) @ #q)
+    & not (Ex A #r. Compromised(A) @ #r)"
 
 /* ------------------------- PULL MODE ------------------------------ */
 
 lemma Rogue_Client_exists_GDS_Pull_Bootstrap:
   exists-trace
-  "Ex M S nc pkM #t0 #t1 #t2 #i.
-      AdvKey(pkM) @ #t0
-    & GDSKeyAcceptedUnverified(S, pkM) @ #t1
-    & PullTrusted(S, pkM) @ #t2
-    & #t2 < #i
-    & RequestNc(M, S, nc, pkM) @ #i
-    & (All C2 pkC2 #j. WitnessNc(C2, S, nc, pkC2) @ #j ==> F)"
+  "Ex C S k pkG pkM #a #u #t #p #i.
+      AdvKey(pkM) @ #a
+    & GDSKeyAcceptedUnverified(S, pkG) @ #u
+    & PullTrusted(S, <C, pkM>) @ #t
+    & PeerCertS(S, <C, pkM>, k) @ #p
+    & SessionAcceptedS(C, S, k) @ #i
+    & not (Ex N c #q. PushTrusted(N, c) @ #q)
+    & not (Ex A #r. Compromised(A) @ #r)"
 
 lemma Rogue_Server_exists_GDS_Pull_Bootstrap:
   exists-trace
-  "Ex M C ns pkM #t0 #t1 #t2 #i.
-      AdvKey(pkM) @ #t0
-    & GDSKeyAcceptedUnverified(C, pkM) @ #t1
-    & PullTrusted(C, pkM) @ #t2
-    & #t2 < #i
-    & RequestNs(M, C, ns, pkM) @ #i
-    & (All S2 pkS2 #j. WitnessNs(S2, C, ns, pkS2) @ #j ==> F)"
+  "Ex C S k pkG pkM #a #u #t #p #i.
+      AdvKey(pkM) @ #a
+    & GDSKeyAcceptedUnverified(C, pkG) @ #u
+    & PullTrusted(C, <S, pkM>) @ #t
+    & PeerCertC(C, <S, pkM>, k) @ #p
+    & SessionAcceptedC(C, S, k) @ #i
+    & not (Ex N c #q. PushTrusted(N, c) @ #q)
+    & not (Ex A #r. Compromised(A) @ #r)"
 
 lemma Middleperson_exists_GDS_Pull_Bootstrap:
   exists-trace
-  "Ex M C S nc ns pkM #t0 #tC #tS #t1 #t2 #i #j.
-      AdvKey(pkM) @ #t0
-    & GDSKeyAcceptedUnverified(C, pkM) @ #tC
-    & GDSKeyAcceptedUnverified(S, pkM) @ #tS
-    & PullTrusted(C, pkM) @ #t1
-    & PullTrusted(S, pkM) @ #t2
-    & #t1 < #j
-    & #t2 < #i
-    & RequestNc(M, S, nc, pkM) @ #i
-    & RequestNs(M, C, ns, pkM) @ #j
-    & (All C2 pkC2 #k. WitnessNc(C2, S, nc, pkC2) @ #k ==> F)
-    & (All S2 pkS2 #l. WitnessNs(S2, C, ns, pkS2) @ #l ==> F)"
+  "Ex C S k pkC pkS #uc #us #i #j #l.
+      GDSKeyAcceptedUnverified(C, pkC) @ #uc
+    & GDSKeyAcceptedUnverified(S, pkS) @ #us
+    & SessionAcceptedC(C, S, k) @ #i
+    & SessionAcceptedS(C, S, k) @ #j
+    & K(k) @ #l
+    & not (Ex N c #q. PushTrusted(N, c) @ #q)
+    & not (Ex A #r. Compromised(A) @ #r)"
 
 end

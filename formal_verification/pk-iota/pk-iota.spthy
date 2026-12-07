@@ -1,198 +1,476 @@
 theory PK_IOTA_OPCUA
 begin
 
+/*
+ * Pk-IOTA: OPC UA OpenSecureChannel (SignAndEncrypt) protected by a P4 switch
+ * whose thumbprint_table is programmed from certificates anchored on the IOTA
+ * ledger.
+ *
+ * One source, several configurations (Tamarin preprocessor flags). All
+ * configurations share EVERY rule except the switch forwarding rules (and
+ * Uplink with TAP), so any difference in the results is caused by the
+ * in-network check:
+ *
+ *   (no flag)        Fail-closed receiver check (P4 variant extraction_v2):
+ *                    the switch forwards an OPN only if its
+ *                    ReceiverCertificateThumbprint is in thumbprint_table.
+ *   -D=FAIL_OPEN     The receiver check as first implemented (P4 variant
+ *                    extraction, opcua_extraction.p4): an OPN that the parser
+ *                    does not read up to the thumbprint (OPN split over TCP
+ *                    segments, e.g. after the adversary advertised a small
+ *                    MSS, IP options, a port other than 4840, ...) is
+ *                    forwarded without lookup. The adversary decides when.
+ *   -D=BASELINE      Plain forwarding (ip_fwd / opcua_fwd): no check at all.
+ *   -D=SENDER_CHECK  The switch additionally requires the SenderCertificate
+ *                    to be in the trusted set (P4 variant sender_check, exact
+ *                    match on the certificate bytes; modelled as its
+ *                    thumbprint, equivalent for a collision-resistant hash).
+ *   -D=TAP           Orthogonal: the adversary also passively observes what
+ *                    endpoints send on their link to the switch (e.g. a shared
+ *                    segment or a mirror port). Combine with the flags above.
+ *
+ * Revocation: the administrator may revoke any published certificate; the
+ * controller then deletes its thumbprint_table entry. Revocation is final
+ * for that certificate (re-issuing means publishing a new certificate) and
+ * the switch applies controller updates in order (one P4Runtime stream).
+ *
+ * Adversary: Dolev-Yao on the whole network, including the switch ports. It
+ * reads every message the switch forwards, injects arbitrary messages into
+ * the switch, may mint certificates <Name, pk(x)> for any name with its own
+ * keys (rogue client/server certificates), and may compromise the long-term
+ * key of any application (Compromise rule); security goals are stated for
+ * uncompromised peers. Without TAP, the link between an endpoint and its
+ * switch port is not observable: this is the deployment assumption under
+ * which the receiver-only check is meaningful (every OPC UA endpoint is
+ * attached directly to a Pk-IOTA switch).
+ *
+ * Trusted components (as in the paper): the IOTA ledger is an authentic
+ * channel from the administrator; the controller->switch channel is secure.
+ *
+ * Message abstraction (OPC UA Part 6, asymmetric security header):
+ *   OPN = <'OPN', SenderCertificate, ReceiverCertificateThumbprint,
+ *          aenc(<Body, sign(<<SenderCertificate, ReceiverThumbprint>, Body>)>,
+ *               receiver public key)>
+ * i.e. header in clear (what the P4 parser reads), signature over header and
+ * body, body and signature encrypted (SignAndEncrypt). A certificate is
+ * <ApplicationName, PublicKey>; its thumbprint is h(certificate).
+ *
+ * Not modelled: SecurityPolicy None (the P4 parser forwards an OPN with a
+ * null SenderCertificate without any table lookup, so servers must not
+ * expose None endpoints), request ids / sequence numbers, certificate
+ * expiry (the controller removes expired entries exactly as revoked ones).
+ */
+
 builtins: signing, asymmetric-encryption, hashing
+functions: mac/2
 
 /* ------------------------------------------------------------------ */
-/* Long-term keys + publish to ledger                                  */
+/* Application instance certificates                                   */
 /* ------------------------------------------------------------------ */
 
-rule genServerKey:
-  [ Fr(~x) ]
-  --[ ServerKey($S, pk(~x)) ]->
-  [ !Ltk($S, ~x),
-    Out(<$S, pk(~x)>),
-    Out_Ledger('Admin', <$S, pk(~x)>)
-  ]
+rule Gen_Cert:
+  let cert = <$A, pk(~sk)> in
+  [ Fr(~sk) ]
+  --[ HonestCert($A, cert) ]->
+  [ !Ltk($A, ~sk), !Cert($A, cert), Out(cert) ]
 
-rule genClientKey:
-  [ Fr(~x) ]
-  --[ ClientKey($C, pk(~x)) ]->
-  [ !Ltk($C, ~x),
-    Out(<$C, pk(~x)>),
-    Out_Ledger('Admin', <$C, pk(~x)>)
-  ]
+rule Compromise:
+  [ !Ltk($A, ~sk) ]
+  --[ Compromised($A) ]->
+  [ Out(~sk) ]
 
 /* ------------------------------------------------------------------ */
-/* IOTA Ledger as Authentic Channel                                    */
+/* IOTA ledger (authentic channel) -> controller -> switch (secure)    */
 /* ------------------------------------------------------------------ */
 
-rule LedgerOut:
-  [ Out_Ledger('Admin', x) ]
-  --[ LedgerOut('Admin', x) ]->
-  [ !Auth_Ledger('Admin', x), Out(<'Admin', x>) ]
+/* The administrator publishes every legitimate certificate on the ledger. */
+rule Ledger_Publish:
+  [ !Cert($A, cert) ]
+  --[ LedgerOut('Admin', cert) ]->
+  [ !Auth_Ledger('Admin', cert), Out(<'Admin', cert>) ]
 
-rule LedgerIn:
-  [ !Auth_Ledger('Admin', x), In(<'Admin', x>) ]
-  --[ LedgerIn('Admin', x) ]->
-  [ In_Ledger('Admin', x) ]
+/* The controller reads the ledger and computes the thumbprint. */
+rule Controller_Install_Rule:
+  [ !Auth_Ledger('Admin', cert), In(<'Admin', cert>) ]
+  --[ LedgerIn('Admin', cert), InstallRule('Controller', h(cert)) ]->
+  [ !Sec_Ctrl_Sw('Controller', 'Switch', h(cert)) ]
 
-/* Controller derives thumbprint and sends rule to switch over secure channel */
-rule ControllerInstallRule:
-  let
-    th = h(Pk)
-  in
-  [ In_Ledger('Admin', <Id, Pk>) ]
-  --[ InstallRule('Controller', th) ]->
-  [ !Sec_Ctrl_Sw('Controller', 'Switch', th) ]
-
-/* Switch receives rule over secure channel */
-rule SwitchReceiveRule:
+/* table_add thumbprint_table NoAction <thumbprint> */
+rule Switch_Receive_Rule:
   [ !Sec_Ctrl_Sw('Controller', 'Switch', th) ]
   --[ RuleInstalled('Switch', th) ]->
   [ !AllowedThumb(th) ]
 
-/* ------------------------------------------------------------------ */
-/* Network + Switch filter for OpenSecureChannel messages              */
-/* ------------------------------------------------------------------ */
+/* The administrator revokes a published certificate on the ledger. */
+rule Ledger_Revoke:
+  [ !Auth_Ledger('Admin', cert) ]
+  --[ LedgerRevoke('Admin', cert) ]->
+  [ !Auth_Revoke('Admin', cert), Out(<'Revoke', 'Admin', cert>) ]
 
-/* Client emits OSCReq */
-rule NetSend_OSCReq:
-  [ Out_OSCReq($C, $S, pkC, payload) ]
-  --[ NetSend_OSCReq($C, $S, pkC) ]->
-  [ !Pending_OSCReq($C, $S, pkC, payload) ]
+/* The controller sees the revocation and deletes the table entry. */
+rule Controller_Remove_Rule:
+  [ !Auth_Revoke('Admin', cert), In(<'Revoke', 'Admin', cert>) ]
+  --[ RemoveRule('Controller', h(cert)) ]->
+  [ !Sec_Ctrl_Sw_Del('Controller', 'Switch', h(cert)) ]
 
-/* Switch allows OSCReq only if client thumbprint is allowed */
-rule SwitchForward_OSCReq:
-  let th = h(pkC) in
-  [ !Pending_OSCReq($C, $S, pkC, payload), !AllowedThumb(th) ]
-  --[ SwitchAllowReq('Switch', $C, $S, th) ]->
-  [ In_OSCReq($S, <$C, pkC, payload>) ]
-
-/* Server emits OSCRes */
-rule NetSend_OSCRes:
-  [ Out_OSCRes($S, $C, pkS, payload) ]
-  --[ NetSend_OSCRes($S, $C, pkS) ]->
-  [ !Pending_OSCRes($S, $C, pkS, payload) ]
-
-/* Switch allows OSCRes only if server thumbprint is allowed */
-rule SwitchForward_OSCRes:
-  let th = h(pkS) in
-  [ !Pending_OSCRes($S, $C, pkS, payload), !AllowedThumb(th) ]
-  --[ SwitchAllowRes('Switch', $S, $C, th) ]->
-  [ In_OSCRes($C, <$S, pkS, payload>) ]
-
-/* ------------------------------------------------------------------ */
-/* Simplified OPC UA handshake: GetEndpoints + OpenSecureChannel       */
-/* ------------------------------------------------------------------ */
-
-/* 1) C -> S : GEReq */
-rule Init:
+/* table_delete thumbprint_table <handle of thumbprint> */
+rule Switch_Remove_Rule:
+  [ !Sec_Ctrl_Sw_Del('Controller', 'Switch', th) ]
+  --[ RuleRemoved('Switch', th) ]->
   [ ]
+
+/* State of thumbprint_table. !AllowedThumb(th) records that th was
+   installed at some point; a lookup that matches th (Lookup(th)) must happen
+   before th is removed, and a removed thumbprint is never installed again. */
+restriction Removed_Is_Final:
+  "All th #r #i. RuleRemoved('Switch', th) @ #r & RuleInstalled('Switch', th) @ #i
+     ==> #i < #r"
+
+restriction Lookup_Before_Removal:
+  "All th #l #r. Lookup(th) @ #l & RuleRemoved('Switch', th) @ #r ==> #l < #r"
+
+/* ------------------------------------------------------------------ */
+/* Switch data plane for OPN messages                                  */
+/* ------------------------------------------------------------------ */
+
+/* The adversary can send any OPN to the switch from its own port. */
+rule Adversary_To_Switch:
+  [ In(<'OPN', certX, thY, ct>) ]
+  -->
+  [ SwIngress(<'OPN', certX, thY, ct>) ]
+
+/* Endpoint uplink to its switch port. */
+#ifdef TAP
+rule Uplink:
+  [ Uplink(m) ]
+  --[ Tapped(m) ]->
+  [ SwIngress(m), Out(m) ]
+#endif
+#ifdef not TAP
+rule Uplink:
+  [ Uplink(m) ]
+  -->
+  [ SwIngress(m) ]
+#endif
+
+/* Forwarded OPNs are delivered to the endpoints and seen by the adversary. */
+#ifdef BASELINE
+rule Switch_Forward_OPN:
+  [ SwIngress(<'OPN', certX, thY, ct>), Fr(~f) ]
+  --[ SwitchForward(h(certX), thY), Fwd(~f) ]->
+  [ SwEgress(<'OPN', certX, thY, ct>, ~f), Out(<'OPN', certX, thY, ct>) ]
+#endif
+#ifdef SENDER_CHECK & not BASELINE
+rule Switch_Forward_OPN:
+  [ SwIngress(<'OPN', certX, thY, ct>),
+    !AllowedThumb(thY),
+    !AllowedThumb(h(certX)), Fr(~f) ]
+  --[ SwitchForward(h(certX), thY), Lookup(thY), Lookup(h(certX)), Fwd(~f) ]->
+  [ SwEgress(<'OPN', certX, thY, ct>, ~f), Out(<'OPN', certX, thY, ct>) ]
+#endif
+#ifdef not SENDER_CHECK & not BASELINE
+rule Switch_Forward_OPN:
+  [ SwIngress(<'OPN', certX, thY, ct>),
+    !AllowedThumb(thY), Fr(~f) ]
+  --[ SwitchForward(h(certX), thY), Lookup(thY), Fwd(~f) ]->
+  [ SwEgress(<'OPN', certX, thY, ct>, ~f), Out(<'OPN', certX, thY, ct>) ]
+#endif
+/* Fail-open parser: an OPN that is not parsed up to the thumbprint is
+   forwarded without lookup. */
+#ifdef FAIL_OPEN & not BASELINE
+rule Switch_Forward_Unparsed_OPN:
+  [ SwIngress(<'OPN', certX, thY, ct>), Fr(~f) ]
+  --[ SwitchBypass(h(certX), thY), Fwd(~f) ]->
+  [ SwEgress(<'OPN', certX, thY, ct>, ~f), Out(<'OPN', certX, thY, ct>) ]
+#endif
+
+/* ------------------------------------------------------------------ */
+/* OPC UA: GetEndpoints + OpenSecureChannel + first session message    */
+/* ------------------------------------------------------------------ */
+
+/* 1) C -> S : GetEndpoints request for the endpoint of S. GetEndpoints runs
+      over a SecurityPolicy None channel: unauthenticated, never filtered. */
+rule C_1_GetEndpoints:
+  [ !Ltk($C, ~skC) ]
   --[ Init($C, $S) ]->
-  [ Out('GEReq') ]
+  [ C_Wait_GERes($C, $S, ~skC), Out(<'GEReq', $S>) ]
 
-/* 2) S -> C : GERes, pk(S), SignEnc, SP, UP */
-rule Resp_Init:
-let
-  m2 = <'GERes', pk(~x), 'SignEnc', $SP, $UP>
-in
-  [ In('GEReq'), !Ltk($S, ~x) ]
-  --[ Resp($C, $S, pk(~x)) ]->
-  [ Out(m2) ]
+/* 2) S -> C : endpoint description with the server certificate. */
+rule S_2_GetEndpoints:
+  [ !Cert($S, certS), In(<'GEReq', $S>) ]
+  --[ Resp($S, certS) ]->
+  [ Out(<'GERes', certS>) ]
 
-/* 3) C -> S : pk(C), aenc(<OSCReq, C, pk(C), Nc>, pk(S)), sign(h(...), sk(C))
-      Sent via switch path. */
-rule Resp_Client:
-let
-  geres = <'GERes', keyS, 'SignEnc', sp, up>
-  req   = <'OSCReq', $C, pk(~x), ~nc>
-  hm    = h(req)
-  ct    = aenc(req, keyS)
-  sig   = sign{hm}~x
-in
-  [ In(geres), !Ltk($C, ~x), Fr(~nc) ]
-  --[ Resp_Client($C, $S, ~nc, keyS, pk(~x)),
-      WitnessNc($C, $S, ~nc) ]->
-  [ Out_OSCReq($C, $S, pk(~x), <ct, sig, hm>) ]
+/* 3) C -> S : OPN request. The client accepts any certificate that carries
+      the expected application name (no trust-list validation at the
+      endpoint: trust is enforced, if at all, by the switch). */
+rule C_3_OPN_Request:
+  let certC = <$C, pk(~skC)>
+      certS = <$S, pkS>
+      hdr   = <certC, h(certS)>
+      body  = <'OSCReq', ~nc>
+  in
+  [ C_Wait_GERes($C, $S, ~skC), In(<'GERes', certS>), Fr(~nc) ]
+  --[ Resp_Client($C, $S, ~nc, pkS, pk(~skC)),
+      WitnessNc($C, $S, ~nc),
+      OPNSentC($C, certS, ~nc) ]->
+  [ C_Wait_OPN($C, $S, ~skC, pkS, ~nc),
+    Uplink(<'OPN', certC, h(certS), aenc(<body, sign(<hdr, body>, ~skC)>, pkS)>) ]
 
-/* 4) S receives OSCReq (after switch), checks, replies with OSCRes via switch
-      IMPORTANT: bind nc by matching ciphertext structure (no adec-binding). */
-rule Resp_Server:
-let
-  res   = <'OSCRes', $S, ~ns, $ST, $TTL>
-  hmres = h(res)
-in
-  [ !Ltk($S, ~xs),
-    In_OSCReq($S, <$C, pkC,
-      < aenc(< 'OSCReq', $C, pkC, nc>, pk(~xs)),
-        sig,
-        h(< 'OSCReq', $C, pkC, nc>) >>),
-    Fr(~ns)
-  ]
-  --[
-    Eq(verify(sig, h(< 'OSCReq', $C, pkC, nc>), pkC), true),
-    Resp_Server($C, $S, ~ns, pkC, pk(~xs)),
-    RequestNc($C, $S, nc),
-    WitnessNs($S, $C, ~ns)
-  ]->
-  [ Out_OSCRes($S, $C, pk(~xs),
-      < aenc(res, pkC),
-        sign{hmres}~xs,
-        hmres >) ]
+/* 4) S : receives the OPN request through the switch, checks that it is the
+      intended receiver and the signature under the sender certificate, and
+      answers. Channel key k = h(<nc, ns>). */
+rule S_4_OPN_Response:
+  let certS = <$S, pk(~skS)>
+      certC = <C, pkC>
+      hdrQ  = <certC, h(certS)>
+      bodyQ = <'OSCReq', nc>
+      hdrR  = <certS, h(certC)>
+      bodyR = <'OSCRes', ~ns>
+      k     = h(<nc, ~ns>)
+  in
+  [ !Ltk($S, ~skS),
+    SwEgress(<'OPN', certC, h(certS), aenc(<bodyQ, sigQ>, pk(~skS))>, f),
+    Fr(~ns) ]
+  --[ Eq(verify(sigQ, <hdrQ, bodyQ>, pkC), true),
+      Resp_Server(C, $S, ~ns, pkC, pk(~skS)),
+      RequestNc(C, $S, nc),
+      WitnessNs($S, C, ~ns),
+      SessionKeyS(C, $S, k),
+      ServerKeyFor($S, certC, k, f) ]->
+  [ S_Wait_CreateSession($S, C, k),
+    Uplink(<'OPN', certS, h(certC), aenc(<bodyR, sign(<hdrR, bodyR>, ~skS)>, pkC)>) ]
 
-/* 5) C receives OSCRes (after switch), checks server signature
-      IMPORTANT: bind ns/st/ttl by matching ciphertext structure. */
-rule Auth_Client:
-  [ !Ltk($C, ~xc),
-    In_OSCRes($C, <$S, pkS,
-      < aenc(< 'OSCRes', $S, ns, st, ttl>, pk(~xc)),
-        sig,
-        h(< 'OSCRes', $S, ns, st, ttl>) >>)
-  ]
-  --[
-    Eq(verify(sig, h(< 'OSCRes', $S, ns, st, ttl>), pkS), true),
-    RequestNs($S, $C, ns)
-  ]->
+/* 5) C : receives the OPN response through the switch. It must come from the
+      certificate the request was encrypted for. Then the client sends the
+      first message on the channel (CreateSession), protected by k. */
+rule C_5_OPN_Complete:
+  let certC = <$C, pk(~skC)>
+      certS = <$S, pkS>
+      hdrR  = <certS, h(certC)>
+      bodyR = <'OSCRes', ns>
+      k     = h(<~nc, ns>)
+  in
+  [ C_Wait_OPN($C, $S, ~skC, pkS, ~nc),
+    SwEgress(<'OPN', certS, h(certC), aenc(<bodyR, sigR>, pk(~skC))>, f) ]
+  --[ Eq(verify(sigR, <hdrR, bodyR>, pkS), true),
+      RequestNs($S, $C, ns),
+      SessionKeyC($C, $S, k),
+      ClientKeyFor($C, certS, ~nc, k),
+      ResponseVia(~nc, f) ]->
+  [ C_Wait_CreateSession($C, $S, k),
+    Out(<'MSG', mac(k, <'CreateSessionReq', $C, $S>)>) ]
+
+/* 6) S : accepts the session only if the request is protected by k. */
+rule S_6_CreateSession:
+  [ S_Wait_CreateSession($S, C, k),
+    In(<'MSG', mac(k, <'CreateSessionReq', C, $S>)>) ]
+  --[ SessionAcceptedS(C, $S, k) ]->
+  [ Out(<'MSG', mac(k, <'CreateSessionRes', C, $S>)>) ]
+
+/* 7) C : accepts the session only if the response is protected by k. */
+rule C_7_CreateSession_Done:
+  [ C_Wait_CreateSession($C, $S, k),
+    In(<'MSG', mac(k, <'CreateSessionRes', $C, $S>)>) ]
+  --[ SessionAcceptedC($C, $S, k) ]->
   [ ]
 
-/* ------------------------------------------------------------------ */
-/* Equality axiom (Eq is an ACTION, used in rules above)               */
-/* ------------------------------------------------------------------ */
-
-axiom Equality:
+restriction Equality:
   "All x y #i. Eq(x, y) @ #i ==> x = y"
 
+/* An endpoint accepts an OPN response only on the TCP connection of its
+   request, i.e. only a response the switch forwarded after the request was
+   sent (a segment delivered before that is discarded by TCP). The response
+   is not otherwise bound to the request: request ids are predictable. */
+restriction Response_After_Request:
+  "All C c nc f #r #s #j.
+      ResponseVia(nc, f) @ #r & OPNSentC(C, c, nc) @ #s & Fwd(f) @ #j
+      ==> #s < #j"
+
 /* ------------------------------------------------------------------ */
-/* Security properties                                                 */
+/* Sanity                                                              */
 /* ------------------------------------------------------------------ */
 
+/* A full honest run (OPN + CreateSession) completes with no compromise. */
 lemma Executable:
   exists-trace
-  "Ex C S ns #i. WitnessNs(S, C, ns) @ #i"
+  "Ex C S k #i #j.
+      SessionAcceptedS(C, S, k) @ #i
+    & SessionAcceptedC(C, S, k) @ #j
+    & not (Ex A #r. Compromised(A) @ #r)"
 
-lemma Key_secrecy:
-  all-traces
-  "All C S nc ns keyS keyC #i #j.
-     (Resp_Server(C, S, ns, keyC, keyS) @ #i & Resp_Client(C, S, nc, keyS, keyC) @ #j)
-     ==> (All #k. K(h(<nc, ns>)) @ #k ==> F)"
+/* ------------------------------------------------------------------ */
+/* OPN-level authentication (non-injective agreement on the nonces)    */
+/* ------------------------------------------------------------------ */
 
-lemma Order:
-  all-traces
-  "All C S nc ns pkc pks #i #j #k #l.
-     (Init(C,S) @ #i & Resp(C,S,pks) @ #j & Resp_Client(C,S,nc,pks,pkc) @ #k & Resp_Server(C,S,ns,pkc,pks) @ #l)
-     ==> (#i < #j & #j < #k & #k < #l)"
-
+/* The server accepts an OPN request from C only if C sent it to S. */
 lemma No_Rogue_Client:
   all-traces
   "All C S nc #i.
-     RequestNc(C, S, nc) @ #i
-     ==> (Ex #j. WitnessNc(C, S, nc) @ #j & #j < #i)"
+      RequestNc(C, S, nc) @ #i
+      ==> (Ex #j. WitnessNc(C, S, nc) @ #j & #j < #i)
+        | (Ex #r. Compromised(C) @ #r)"
 
+/* The client accepts an OPN response from S only if S produced it for C. */
 lemma No_Rogue_Server:
   all-traces
   "All S C ns #i.
-     RequestNs(S, C, ns) @ #i
-     ==> (Ex #j. WitnessNs(S, C, ns) @ #j & #j < #i)"
+      RequestNs(S, C, ns) @ #i
+      ==> (Ex #j. WitnessNs(S, C, ns) @ #j & #j < #i)
+        | (Ex #r. Compromised(S) @ #r)"
+
+/* ------------------------------------------------------------------ */
+/* Secrecy                                                             */
+/* ------------------------------------------------------------------ */
+
+/* Classic OPC UA guarantee: if both peers used each other's genuine
+   certificates, h(<nc, ns>) stays secret. */
+lemma Key_secrecy:
+  all-traces
+  "All C S nc ns keyS keyC #i #j #k.
+      Resp_Server(C, S, ns, keyC, keyS) @ #i
+    & Resp_Client(C, S, nc, keyS, keyC) @ #j
+    & K(h(<nc, ns>)) @ #k
+      ==> (Ex #r. Compromised(C) @ #r) | (Ex #r. Compromised(S) @ #r)"
+
+/* Every channel key a client derives for server S is secret. */
+lemma Channel_Key_Secrecy_Client:
+  all-traces
+  "All C S k #i #j.
+      SessionKeyC(C, S, k) @ #i & K(k) @ #j
+      ==> (Ex #r. Compromised(C) @ #r) | (Ex #r. Compromised(S) @ #r)"
+
+/* Witness of a violation of Channel_Key_Secrecy_Client without any key
+   compromise: a client establishes a session that no server holds, on a key
+   the adversary knows. Verified = Channel_Key_Secrecy_Client is falsified.
+   (In FAIL_OPEN the all-traces search of Channel_Key_Secrecy_Client does not
+   terminate within 16 GB / 1 h; this witness settles it.) */
+lemma Channel_Key_Secrecy_Client_attack:
+  exists-trace
+  "Ex C S k #i #a #j.
+      SessionKeyC(C, S, k) @ #i
+    & SessionAcceptedC(C, S, k) @ #a
+    & K(k) @ #j
+    & not (Ex S2 #s. SessionKeyS(C, S2, k) @ #s)
+    & not (Ex A #r. Compromised(A) @ #r)"
+
+/* Every channel key a server derives for client C is secret. */
+lemma Channel_Key_Secrecy_Server:
+  all-traces
+  "All C S k #i #j.
+      SessionKeyS(C, S, k) @ #i & K(k) @ #j
+      ==> (Ex #r. Compromised(C) @ #r) | (Ex #r. Compromised(S) @ #r)"
+
+/* ------------------------------------------------------------------ */
+/* Session-level authentication (after key confirmation)               */
+/* ------------------------------------------------------------------ */
+
+/* S establishes a session with C only if C derived the same channel key. */
+lemma Session_Auth_Client:
+  all-traces
+  "All C S k #i.
+      SessionAcceptedS(C, S, k) @ #i
+      ==> (Ex #j. SessionKeyC(C, S, k) @ #j & #j < #i)
+        | (Ex #r. Compromised(C) @ #r) | (Ex #r. Compromised(S) @ #r)"
+
+/* C establishes a session with S only if S established it with C. */
+lemma Session_Auth_Server:
+  all-traces
+  "All C S k #i.
+      SessionAcceptedC(C, S, k) @ #i
+      ==> (Ex #j. SessionAcceptedS(C, S, k) @ #j & #j < #i)
+        | (Ex #r. Compromised(C) @ #r) | (Ex #r. Compromised(S) @ #r)"
+
+/* ------------------------------------------------------------------ */
+/* Attack witnesses (no key compromise at all)                         */
+/* A verified exists-trace lemma is a concrete attack.                 */
+/* ------------------------------------------------------------------ */
+
+/* A server establishes a session that no client holds. */
+lemma Rogue_Client_exists:
+  exists-trace
+  "Ex C S k #i.
+      SessionAcceptedS(C, S, k) @ #i
+    & not (Ex C2 #j. SessionKeyC(C2, S, k) @ #j)
+    & not (Ex A #r. Compromised(A) @ #r)"
+
+/* A client establishes a session that no server holds. */
+lemma Rogue_Server_exists:
+  exists-trace
+  "Ex C S k #i.
+      SessionAcceptedC(C, S, k) @ #i
+    & not (Ex S2 #j. SessionKeyS(C, S2, k) @ #j)
+    & not (Ex A #r. Compromised(A) @ #r)"
+
+/* C and S establish a session with each other on the same key, and the
+   adversary knows that key. */
+lemma Middleperson_exists:
+  exists-trace
+  "Ex C S k #i #j #l.
+      SessionAcceptedC(C, S, k) @ #i
+    & SessionAcceptedS(C, S, k) @ #j
+    & K(k) @ #l
+    & not (Ex A #r. Compromised(A) @ #r)"
+
+/* ------------------------------------------------------------------ */
+/* Revocation                                                          */
+/* The revoked certificate typically belongs to a compromised          */
+/* application: the goals below hold even if its key is compromised,   */
+/* and only require the peer that starts the handshake (or answers it) */
+/* after the removal to be uncompromised.                              */
+/* ------------------------------------------------------------------ */
+
+/* Sanity: a certificate is revoked and its entry removed, and afterwards
+   an honest session still completes. */
+lemma Executable_Revocation:
+  exists-trace
+  "Ex C S k th #r #i.
+      RuleRemoved('Switch', th) @ #r
+    & SessionAcceptedC(C, S, k) @ #i
+    & #r < #i
+    & not (Ex A #c. Compromised(A) @ #c)"
+
+/* A client that sends its OPN request after the server certificate it
+   uses was removed from the switch never derives a key the adversary
+   knows, even if the server key is compromised. */
+lemma Revocation_Secrecy_Client:
+  all-traces
+  "All C certS nc k #s #i #r #j.
+      OPNSentC(C, certS, nc) @ #s
+    & ClientKeyFor(C, certS, nc, k) @ #i
+    & RuleRemoved('Switch', h(certS)) @ #r & #r < #s
+    & K(k) @ #j
+      ==> (Ex #c. Compromised(C) @ #c)"
+
+/* ... and never establishes a session with that certificate. */
+lemma Revocation_Session_Client:
+  all-traces
+  "All C S certS nc k #s #i #r #a.
+      OPNSentC(C, certS, nc) @ #s
+    & ClientKeyFor(C, certS, nc, k) @ #i
+    & RuleRemoved('Switch', h(certS)) @ #r & #r < #s
+    & SessionAcceptedC(C, S, k) @ #a
+      ==> (Ex #c. Compromised(C) @ #c)"
+
+/* A server that answers an OPN request forwarded after the client
+   certificate was removed from the switch never derives a key the adversary
+   knows, even if the client key is compromised. (Requests already in flight
+   when the entry is removed are not covered.) */
+lemma Revocation_Secrecy_Server:
+  all-traces
+  "All S certC k f #i #r #g #j.
+      ServerKeyFor(S, certC, k, f) @ #i & Fwd(f) @ #g
+    & RuleRemoved('Switch', h(certC)) @ #r & #r < #g
+    & K(k) @ #j
+      ==> (Ex #c. Compromised(S) @ #c)"
+
+/* ... and never establishes a session with that certificate. */
+lemma Revocation_Session_Server:
+  all-traces
+  "All S C certC k f #i #r #g #a.
+      ServerKeyFor(S, certC, k, f) @ #i & Fwd(f) @ #g
+    & RuleRemoved('Switch', h(certC)) @ #r & #r < #g
+    & SessionAcceptedS(C, S, k) @ #a
+      ==> (Ex #c. Compromised(S) @ #c)"
 
 end

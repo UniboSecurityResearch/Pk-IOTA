@@ -179,10 +179,32 @@ virtualenv/
 # Local dependency clones (do not commit)
 testbeds/motra/motra-images/
 
-# --- Pk-IOTA campaign artifacts (generated; never commit) ---
-# Campaign outputs / bundles
-tests/TESTBEDS/
+# --- Pk-IOTA campaign results (tests/TESTBEDS) ---
+# The folder IS tracked so the results and campaign logs are visible on GitHub.
+# We only exclude the heavy raw captures and the verbose per-run debug logs;
+# everything else (report.md, CSV summaries, per-run metadata.env, thumbprint
+# commands, capture summaries, formal proof logs, and the campaign logs) is
+# committed. Blacklist (not whitelist) so the folder is not greyed out and
+# git/VS Code show the individual files.
 tests/TESTBEDS.zip
+# Campaign logs (queue.log, run.log) are part of the results; the verbose
+# per-device logs below stay excluded.
+!tests/TESTBEDS/**/*.log
+tests/TESTBEDS/**/*.pcap
+tests/TESTBEDS/**/*.pcap.gz
+tests/TESTBEDS/**/*.tcpdump.log
+tests/TESTBEDS/**/server.log
+tests/TESTBEDS/**/s_*.log
+tests/TESTBEDS/**/s1.log
+tests/TESTBEDS/**/*_runtime.log
+tests/TESTBEDS/**/telegraf_once.log
+tests/TESTBEDS/**/tcp_stimulate.log
+tests/TESTBEDS/**/certs_export/
+tests/TESTBEDS/**/*.pid
+# Per-run throwaway RSA private keys (regenerated every campaign): never commit.
+tests/TESTBEDS/**/key_material/
+# Copy of IOTA_src that the pkiota_e2e runs mount into the ledger device
+tests/TESTBEDS/**/lab/shared/IOTA_src/
 # Kathara shared/ capture outputs and runtime logs (keep shared/common_service.sh)
 testbeds/**/shared/*.pcap
 testbeds/**/shared/*.log
@@ -190,6 +212,13 @@ testbeds/**/shared/*.pid
 testbeds/**/shared/*.commands
 testbeds/**/shared/*-certificate.der
 testbeds/**/shared/certs_export/
+# MOTRA PKI written by build_kathara_images.sh (private keys *-key.pem) and the
+# thumbprints derived from it
+testbeds/motra/simple-water-treatment-plant/kathara-single-dev-p4/shared/pki/
+testbeds/motra/simple-water-treatment-plant/kathara-single-dev-p4/shared/motra-server-thumbprints.txt
+# Runner scratch files inside campaign directories
+tests/TESTBEDS/**/.p4_variants/
+tests/TESTBEDS/**/.table_expect.txt
 # p4c compiler output
 testbeds/**/*.p4i
 testbeds/**/s1/active.json
@@ -210,5 +239,20 @@ testbeds/1client_1server/**/certificates/trusted/certs/*.der
 #  git history — removal from HEAD does not remove them from past commits.)
 IOTA_src/mqtt/jwtRS256.key
 IOTA_src/mqtt/out.key
+# Testnet keys of the pkiota_e2e testnet runs (server only)
+.secrets/
 # Safety net: never auto-add raw private keys anywhere in the tree.
 *.key
+*-private-key.pem
+*private-key.pem
+
+Test.tex
+# Temporary re-copied raw captures at repo root (never commit; only tests/TESTBEDS is tracked)
+/TESTBEDS/
+
+# Local output of formal_verification/pk-iota/run_proofs.sh (run.sh writes to tests/TESTBEDS/formal)
+formal_verification/pk-iota/results/
+
+# Paper sources (kept out of git)
+Pk_IOTA__OPCUA_client_key_distribution/
+Pk_IOTA__OPCUA_client_key_distribution*.zip
