@@ -48,7 +48,11 @@ function Test({ setMessage }) {
      else{
        eventString = "Error with the handle of event" + result
        console.log("error subscribe add");
-       document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+       {
+         const p = document.createElement("p");
+         p.textContent = eventString;
+         document.getElementById("whereToPrint").appendChild(p);
+       }
      }
    })
  };

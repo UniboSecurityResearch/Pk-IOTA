@@ -9,7 +9,6 @@ function WalletForm({ setMessage,  setLoaded}) {
     event.preventDefault();
 
     try {
-      console.log(pwd);
       var res = Wallet.createAccount(pwd);
       if(res)
       {
@@ -28,11 +27,8 @@ function WalletForm({ setMessage,  setLoaded}) {
     event.preventDefault();
 
     try {
-      var wallet = Wallet.loadAccount(pwd2);/*
-      web3.eth.accounts.wallet.add("0x590182b315de1ca09ace079090d499e6e3b7dbbef9eb0aaa604916a6bec77a20");
-      const account = web3.eth.accounts.privateKeyToAccount("0x590182b315de1ca09ace079090d499e6e3b7dbbef9eb0aaa604916a6bec77a20");*/
+      var wallet = Wallet.loadAccount(pwd2);
       web3.eth.defaultAccount = wallet[0].address;
-      console.log(wallet);
       setMessage("Wallet successfully loaded, address: " +  web3.eth.defaultAccount);
       const bal = await web3.eth.getBalance(wallet[0].address);
       console.log("Balance of the personal wallet: " + web3.utils.fromWei(bal, "ether") + "SMR");

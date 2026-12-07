@@ -5,9 +5,7 @@ import web3 from "./web3";
 const createAccount = (password) => {
   var account = web3.eth.accounts.create();
   console.log(account.address);
-  console.log(account.privateKey);
   var acc = web3.eth.accounts.wallet.add(account);
-  console.log(acc);
   var result = web3.eth.accounts.wallet.save(password);
   return result;
 }

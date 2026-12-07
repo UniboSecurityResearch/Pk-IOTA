@@ -1,0 +1,11 @@
+{
+  "name": "pkiota-testnet-funding",
+  "private": true,
+  "type": "module",
+  "description": "Free test funds for the Pk-IOTA testnet measurements: IOTA testnet faucet (L1) and L1 -> IOTA EVM testnet (L2) deposit.",
+  "dependencies": {
+    "@iota/isc-sdk": "0.2.11",
+    "@iota/iota-sdk": "1.17.0",
+    "zod": "^3.23.8"
+  }
+}

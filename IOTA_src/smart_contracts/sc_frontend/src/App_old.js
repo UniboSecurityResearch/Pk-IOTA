@@ -30,17 +30,29 @@ const subscribeNewCert = (contract, eventName) => {
       )
       if(eventObj[0]==0){
         var eventString = "A certifcate is sent, but with invalid parameters:  " + eventObj[1];
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        {
+          const p = document.createElement("p");
+          p.textContent = eventString;
+          document.getElementById("whereToPrint").appendChild(p);
+        }
       }
       else{
         var eventString = "<b>NEW CERTIFICATE</b>:  " + eventObj[1] + " <br> with expire date: "+ eventObj[0];
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        {
+          const p = document.createElement("p");
+          p.textContent = eventString;
+          document.getElementById("whereToPrint").appendChild(p);
+        }
       }
     }
     else{
       var eventString = "Error with the handle of event" + result
       console.log("error subscribe add");
-      document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+      {
+          const p = document.createElement("p");
+          p.textContent = eventString;
+          document.getElementById("whereToPrint").appendChild(p);
+        }
     }
   })
 };
@@ -63,17 +75,29 @@ const subscribeRevoke = (contract, eventName) => {
       )
       if(eventObj[0]==0){
         var eventString = "An invalid certificated was rekoved:  " + eventObj[1];
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        {
+          const p = document.createElement("p");
+          p.textContent = eventString;
+          document.getElementById("whereToPrint").appendChild(p);
+        }
       }
       else{
         var eventString = "<b>NEW REVOKE</b> This certificate:  " + eventObj[0] + " <br> with expire date: "+ eventObj[1] + " has been revoked";
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        {
+          const p = document.createElement("p");
+          p.textContent = eventString;
+          document.getElementById("whereToPrint").appendChild(p);
+        }
       }
     }
     else{
       var eventString = "Error with the handle of event" + result
       console.log("error subscribe revoke");
-      document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+      {
+          const p = document.createElement("p");
+          p.textContent = eventString;
+          document.getElementById("whereToPrint").appendChild(p);
+        }
     }
   })
 };

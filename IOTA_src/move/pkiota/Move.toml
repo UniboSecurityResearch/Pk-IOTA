@@ -1,0 +1,11 @@
+[package]
+name = "pkiota"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+# The IOTA framework (iota, std) is an implicit system dependency resolved by
+# the `iota` CLI. Tested with iotaledger/iota-tools:v1.34.1-rc (testnet).
+[dependencies]
+
+[addresses]
+pkiota = "0x0"

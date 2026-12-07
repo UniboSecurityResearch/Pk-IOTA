@@ -16,6 +16,14 @@ import Testmanuale from "./components/Test-manuale";
 
 var done = false;
 // Subscriber method
+// Event data comes from the chain and is untrusted: render it as text, never
+// as HTML.
+const appendEvent = (text) => {
+  const p = document.createElement("p");
+  p.textContent = text;
+  document.getElementById("whereToPrint").appendChild(p);
+};
+
 const subscribeNewCert = (contract, eventName) => {
   const eventJsonInterface = _.find(
     contract._jsonInterface,
@@ -34,17 +42,17 @@ const subscribeNewCert = (contract, eventName) => {
       )
       if(eventObj[0]==0){
         var eventString = "A certificate is sent, but with invalid parameters:  " + eventObj[1];
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        appendEvent(eventString);
       }
       else{
-        var eventString = "<b>NEW CERTIFICATE</b>:  " + eventObj[0] + " <br> with expire date: "+ eventObj[1];
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        var eventString = "NEW CERTIFICATE:  " + eventObj[0] + " with expire date: "+ eventObj[1];
+        appendEvent(eventString);
       }
     }
     else{
       var eventString = "Error with the handle of event" + result
       console.log("error subscribe add");
-      document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+      appendEvent(eventString);
     }
   })
 };
@@ -67,17 +75,17 @@ const subscribeRevoke = (contract, eventName) => {
       )
       if(eventObj[0]==0){
         var eventString = "An invalid certificated was rekoved:  " + eventObj[1];
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        appendEvent(eventString);
       }
       else{
-        var eventString = "<b>NEW REVOKE</b> This certificate:  " + eventObj[0] + " <br> with expire date: "+ eventObj[1] + " has been revoked";
-        document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+        var eventString = "NEW REVOKE This certificate:  " + eventObj[0] + " with expire date: "+ eventObj[1] + " has been revoked";
+        appendEvent(eventString);
       }
     }
     else{
       var eventString = "Error with the handle of event" + result
       console.log("error subscribe revoke");
-      document.getElementById("whereToPrint").innerHTML += "<p>"+eventString+"</p>";
+      appendEvent(eventString);
     }
   })
 };

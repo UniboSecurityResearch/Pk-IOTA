@@ -1,0 +1,13 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = []
+solc_version = "0.8.24"
+# IOTA EVM does not document Shanghai/Cancun opcode support (PUSH0, MCOPY,
+# TSTORE): target Paris so the bytecode runs on any EVM chain.
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 200
+gas_reports = ["PkIotaRegistry"]
