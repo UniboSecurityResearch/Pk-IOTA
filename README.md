@@ -24,19 +24,53 @@ This repository contains both the implementation and the reproducibility artifac
 
 ## What Is In This Repository
 
+```
+administrator ──tx──► IOTA ledger ──events──► controller ──P4Runtime (mTLS)──► P4 switch ──► OPC UA endpoints
+ (IOTA_src/admin)   (IOTA_src/evm, move)     (controller/, GUI :3333)        (testbeds/p4src)
+```
+
 ### Top-level layout
+- `controller/`
+  - The Pk-IOTA controller (Go). It reads issued and revoked certificates
+    from the ledger (IOTA EVM contract or IOTA Move package) and keeps
+    `thumbprint_table` (and `sender_cert_table`) of every switch in sync over
+    P4Runtime with mutual TLS. It serves a web GUI derived from the
+    UniboSecurityResearch p4runtime-go-client controller.
+    See [controller/README.md](controller/README.md).
 - `IOTA_src/`
-  - IOTA transaction workflows, smart contracts, frontend utilities, and MQTT-related scripts.
+  - `evm/`: `PkIotaRegistry` Solidity contract (owner-only, final revocation,
+    events) with Foundry tests.
+  - `move/pkiota/`: `pkiota::registry` Move package for IOTA (Rebased L1),
+    with unit tests.
+  - `admin/`: administrator scripts (deploy, issue, revoke) that log raw
+    timestamps, and testnet funding.
+  - `mqtt/`, `smart_contracts/`: the original Stardust/Shimmer code (legacy:
+    no longer runnable, see [IOTA_src/README.md](IOTA_src/README.md)).
 - `testbeds/`
-  - Kathara-based network labs, P4 programs, traffic replay/synthesis pipelines, analyzers, and image build tooling.
+  - `p4src/`: the fail-closed P4 programs `extraction_v2` (stateful receiver
+    check, RCE) and `sender_check_v2` (mutual certificate check, MCE).
+  - `p4tests/`: packet-level security tests of all P4 variants.
+  - `pkiota_e2e/`: the end-to-end Kathara lab (ledger, controller, switch,
+    OPC UA client/server/adversary). See
+    [testbeds/pkiota_e2e/README.md](testbeds/pkiota_e2e/README.md).
+  - The overhead labs, images and analyzers
+    ([testbeds/README.md](testbeds/README.md)).
+- `formal_verification/pk-iota/`
+  - Tamarin models (Pk-IOTA with revocation, fail-open/fail-closed/sender
+    variants, GDS bootstrap) and `run_proofs.sh`.
+    See [formal_verification/pk-iota/README.md](formal_verification/pk-iota/README.md).
 - `tests/`
-  - Result artifacts and plots (existing `IOTA`, `P4` and testbed campaign outputs under `TESTBEDS`).
-- `formal_verification/`
-  - Tamarin models and security property checks.
+  - Result artifacts in `TESTBEDS/`: unit and P4 security tests, end-to-end
+    and testnet runs, interoperability, scalability, throughput and overhead
+    campaigns (summaries only, without packet captures).
 - `utils/`
-  - Legacy helper scripts and utility image definitions.
+  - Legacy helper scripts.
 
 ### Testbeds currently maintained
+- `testbeds/pkiota_e2e`
+  - Full chain: ledger (anvil / iota-localnet / public testnets), controller
+    with GUI, P4 switch, OPC UA endpoints and adversary. Covers security
+    scenarios, revocation, expiry, restarts and propagation delays.
 - `testbeds/Maynard`
   - Replay-based benchmark using host-split PCAP traces (OPC UA on TCP/8666).
 - `testbeds/motra/simple-water-treatment-plant/kathara-single-dev-p4`
@@ -46,18 +80,34 @@ This repository contains both the implementation and the reproducibility artifac
 - `testbeds/1client_1server`
   - Synthetic OPC UA scenario for controlled certificate-size overhead sweeps.
 
+### P4 variants
+| Variant | Check | Notes |
+| --- | --- | --- |
+| `ip_forward`, `opcua_forward` | none | baselines |
+| `extraction` (v1) | receiver thumbprint | fail-open: an OPN that is not fully parsed in one segment, on a port other than 4840, with IP options, VLAN, IPv6 ... is forwarded unchecked (reproduced in `testbeds/p4tests` and `pkiota_e2e` E10) |
+| `extraction_v2` | receiver thumbprint | fail-closed, any port, VLAN/IPv6/IP options, per-flow tracking of split OPNs |
+| `sender_check` | receiver thumbprint + sender certificate | also blocks rogue OPNs before they reach an endpoint; the certificate (≤ 2047 B) must fit in one segment |
+
 ## Main Documentation
 - Testbeds overview and execution guide:
   - [testbeds/README.md](testbeds/README.md)
+- Controller: [controller/README.md](controller/README.md)
+- Ledger code and administrator scripts: [IOTA_src/README.md](IOTA_src/README.md)
+- End-to-end lab: [testbeds/pkiota_e2e/README.md](testbeds/pkiota_e2e/README.md)
+- Formal analysis: [formal_verification/pk-iota/README.md](formal_verification/pk-iota/README.md)
 
 ## Reproducibility Workflow (High Level)
-1. Build or pull required Docker images for the selected lab.
-2. Run paired measurements (`forward` vs `extraction`) with the per-testbed runner.
-3. Run the corresponding analyzer to generate:
-   - `per_run.csv`
-   - `summary.csv`
-   - `report.md`
-4. Store outputs under `tests/TESTBEDS` (default for the all-in-one orchestrator).
+1. Build or pull required Docker images for the selected lab
+   (`testbeds/images/*`, including `pkiota-controller` and `pkiota-ledger`).
+2. Unit tests: `controller` (`go test -race ./...`), `IOTA_src/evm`
+   (`forge test`), `IOTA_src/move/pkiota` (`iota move test`), analyzers
+   (`pytest tests/`), P4 security tests (`testbeds/p4tests`).
+3. End-to-end: `testbeds/pkiota_e2e/run_matrix.sh`.
+4. Overhead: paired measurements with the per-testbed runners or
+   `testbeds/run.sh`, then the analyzers (`per_run.csv`, `summary.csv`,
+   `report.md`).
+5. Formal: `formal_verification/pk-iota/run_proofs.sh`.
+6. Outputs go under `tests/TESTBEDS`.
 
 ## Prerequisites
 - Docker
@@ -65,6 +115,7 @@ This repository contains both the implementation and the reproducibility artifac
 - Python 3
 - `capinfos` (`wireshark-common`)
 - Optional (formal verification): `tamarin-prover`, `maude`
+- Optional (controller development): Go ≥ 1.24
 
 ## Security and Data Notes
 - This repository contains demo/lab material, including sample certificates/keys and test credentials in some subdirectories.
