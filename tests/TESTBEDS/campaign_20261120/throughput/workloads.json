@@ -1,0 +1,21 @@
+{
+ "connections": 1000,
+ "msg_pairs": 10,
+ "interleave": 128,
+ "server_cert_bytes": 789,
+ "client_cert_bytes": 789,
+ "workloads": {
+  "churn": {
+   "packets": 8000,
+   "opn": 2000,
+   "connections": 1000,
+   "msg_pairs": 0
+  },
+  "steady": {
+   "packets": 28000,
+   "opn": 2000,
+   "connections": 1000,
+   "msg_pairs": 10
+  }
+ }
+}

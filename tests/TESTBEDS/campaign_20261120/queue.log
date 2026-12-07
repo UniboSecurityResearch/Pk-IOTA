@@ -1,0 +1,57 @@
+[2026-11-20T18:55:23Z] campaign start, git 48869e69 + working tree
+[2026-11-20T18:55:23Z] U python
+[2026-11-20T18:55:24Z] U python rc=0 (OK)
+[2026-11-20T18:56:36Z] U go rc=0
+[2026-11-20T18:56:36Z] images: controller and ledger
+[2026-11-20T18:57:01Z] controller build rc=0 image sha256:7c858b4738638a19d077caf53d7657e498524fa58664e81d9bf726c397ad7982
+[2026-11-20T18:57:04Z] ledger build rc=0 image sha256:0625203d8b3b449988540b7262d144e2374a97b821824b8d159a280c24c33a37
+[2026-11-20T18:57:06Z] open62541 build rc=0 image sha256:e695061078b3ea2c25ca9f8d75d13037ddad17c874cc84bfbfb675e63bc5a1e0
+[2026-11-20T18:57:08Z] opc-plc build rc=0 image sha256:a353cf3fab9c5b005dad8613c3d33fb8c6f1ce36ce6834c061bb30271c27d75b
+[2026-11-20T18:57:11Z] U forge rc=0 (Ran 1 test suite in 325.89ms (254.08ms CPU time): 17 tests passed, 0 failed, 0 skipped (17 total tests))
+[2026-11-20T18:57:22Z] U move rc=0 (Test result: OK. Total tests: 10; passed: 10; failed: 0)
+[2026-11-20T18:57:22Z] P1 start
+[2026-11-20T19:04:23Z] P1 rc=0 (236/236 cases as expected)
+[2026-11-20T19:16:16Z] M1 sender_check_v2 rc=0 ([19:16:06] done: 5/5 scenarios as expected; results in /root/lorenzino/Pk-IOTA/tests/TESTBEDS/campaign_20261120/m1/evm_sender_check_v2/results.jsonl)
+[2026-11-20T19:21:33Z] M1 extraction_v2 rc=0 ([19:21:24] done: 5/5 scenarios as expected; results in /root/lorenzino/Pk-IOTA/tests/TESTBEDS/campaign_20261120/m1/evm_extraction_v2/results.jsonl)
+[2026-11-20T19:26:57Z] M1 ip_forward rc=0 ([19:26:48] done: 5/5 scenarios as expected; results in /root/lorenzino/Pk-IOTA/tests/TESTBEDS/campaign_20261120/m1/evm_ip_forward/results.jsonl)
+[2026-11-20T19:26:57Z] E2E start
+[2026-11-21T00:57:05Z] E2E rc=0 (324/324 scenario outcomes as expected.)
+[2026-11-21T01:02:54Z] S1 extraction_v2 rc=0 (10000,9000,7.852,1146.3,10,141.3,10.077,88.9)
+[2026-11-21T01:12:05Z] S1 sender_check_v2 rc=0 (10000,9000,15.521,579.9,10,172.3,23.336,129.4)
+[2026-11-21T01:20:20Z] I1 rc=0 ([2026-11-21T01:20:19Z] done: 90/90 outcomes as expected)
+[2026-11-21T01:20:21Z] N1 start, L1 balance 8449996000 nanos
+[2026-11-21T01:36:41Z] N1 move-testnet rc=0, L1 balance 7319879600 nanos
+[2026-11-21T01:57:55Z] N1 evm-testnet rc=0, L1 balance 6312248000 nanos
+[2026-11-21T01:57:55Z] N1 done (4/4 scenario outcomes as expected.)
+[2026-11-21T04:34:06Z] T1 rc=0
+[2026-11-21T04:34:06Z] O1 start (MTU 1500 and 9000)
+[2026-11-21T14:35:32Z] O1 end rc=0
+[2026-11-21T14:35:32Z] O2 start
+[2026-11-22T07:30:44Z] O2 end rc=1
+[2026-11-22T07:30:44Z] O3 start (MOTRA long)
+[2026-11-23T11:53:38Z] O3 stopped by user decision after run 2 opcua_forward (P4 slot-accounting fix pending)
+[2026-11-23T11:54:27Z] deleted RCE/MCE results of the superseded P4 code (214 paths, list in .cache/invalid_paths.txt) on user request
+[2026-11-23T12:18:41Z] campaign resumed after the slot-accounting fix, git 48869e69 + working tree
+[2026-11-23T12:18:43Z] U python rc=0 (OK)
+[2026-11-23T12:18:59Z] U go rc=0
+[2026-11-23T12:18:59Z] P1 start
+[2026-11-23T12:34:06Z] P1 rc=0 (260/260 cases as expected)
+[2026-11-23T12:46:27Z] M1 sender_check_v2 rc=0 ([12:46:17] done: 5/5 scenarios as expected; results in /root/lorenzino/Pk-IOTA/tests/TESTBEDS/campaign_20261120/m1/evm_sender_check_v2/results.jsonl)
+[2026-11-23T12:51:44Z] M1 extraction_v2 rc=0 ([12:51:34] done: 5/5 scenarios as expected; results in /root/lorenzino/Pk-IOTA/tests/TESTBEDS/campaign_20261120/m1/evm_extraction_v2/results.jsonl)
+[2026-11-23T12:51:44Z] E2E start
+[2026-11-23T17:06:20Z] E2E rc=0 (324/324 scenario outcomes as expected.)
+[2026-11-23T17:12:05Z] S1 extraction_v2 rc=0 (10000,9000,7.935,1134.2,10,153.1,10.677,91.6)
+[2026-11-23T17:21:11Z] S1 sender_check_v2 rc=0 (10000,9000,15.13,594.8,10,182.5,24.833,126.5)
+[2026-11-23T17:29:34Z] I1 rc=0 ([2026-11-23T17:29:33Z] done: 90/90 outcomes as expected)
+[2026-11-23T18:34:17Z] T1 rc=0
+[2026-11-23T18:34:17Z] O1 start (MTU 1500 and 9000)
+[2026-11-23T22:40:42Z] O1 end rc=0
+[2026-11-23T22:40:42Z] O2 start
+[2026-11-24T05:36:26Z] O2 end rc=0
+[2026-11-24T05:36:26Z] O3 start (MOTRA long: missing units)
+[2026-11-24T13:46:22Z] O3 run 1 rc=0
+[2026-11-25T01:59:14Z] O3 run 2 rc=0
+[2026-11-25T22:17:47Z] O3 run 3 rc=0
+[2026-11-25T22:30:39Z] O3 analysis rc=0
+[2026-11-25T22:30:39Z] all done
+[2026-12-07T23:48:00Z] O4 start (long runs: Maynard whole trace x3, OTSEC 4 h x3), git 48869e69 + working tree

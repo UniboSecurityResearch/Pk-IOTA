@@ -1,0 +1,139 @@
+{
+  "name": "ctl",
+  "started": "2026-11-20T20:53:07.373775334Z",
+  "now": "2026-11-20T20:53:37.401960007Z",
+  "ledger": {
+    "backend": "file",
+    "endpoint": "/shared/pkiota/ledger.jsonl",
+    "registry": "/shared/pkiota/ledger.jsonl",
+    "position": "line 8",
+    "head": 8,
+    "events": 8,
+    "rejected": 0,
+    "last_poll": "2026-11-20T20:53:37.375508563Z"
+  },
+  "switches": [
+    {
+      "name": "s1",
+      "address": "100.0.1.1:50051",
+      "device_id": 1,
+      "pipeline": "push",
+      "program": "s1",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-20T20:53:34.230840929Z",
+      "last_sync": "0001-01-01T00:00:00Z",
+      "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+      "thumbprints": 0,
+      "sender_certs": 0,
+      "sender_check": false
+    }
+  ],
+  "certs": [
+    {
+      "id": "30b25967502e70e609225ebbbd53e994c8864007647a860e65d78026531e6c0e",
+      "thumbprint": "d4824f330199c7f01389afd760b3977ae570f2f5",
+      "subject": "CN=server,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 910,
+      "not_before": "2026-11-20T20:31:55Z",
+      "not_after": "2027-11-20T20:36:55Z",
+      "status": "active",
+      "issued": {
+        "tx": "",
+        "block": 1,
+        "index": 0,
+        "chain_time": "0001-01-01T00:00:00Z",
+        "seen_at": "2026-11-20T20:53:07.375382274Z"
+      }
+    },
+    {
+      "id": "9df22e1dea26673b32657e84b0f00a729fa7f31843808fbc2440a449cf3cb0f2",
+      "thumbprint": "d5d57873f09286e5f653a597f1b595f811c7360e",
+      "subject": "CN=client,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 910,
+      "not_before": "2026-11-20T20:31:56Z",
+      "not_after": "2027-11-20T20:36:56Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "",
+        "block": 2,
+        "index": 0,
+        "chain_time": "0001-01-01T00:00:00Z",
+        "seen_at": "2026-11-20T20:53:07.375414971Z"
+      },
+      "revoked": {
+        "tx": "",
+        "block": 3,
+        "index": 0,
+        "chain_time": "0001-01-01T00:00:00Z",
+        "seen_at": "2026-11-20T20:53:07.375441519Z"
+      }
+    },
+    {
+      "id": "e64f6a414f29b1af630978f9fe60df30ee95d466becfbae2b9cd74d7ca9c91c1",
+      "thumbprint": "d0824381274e4be196cb3d61921c7643fefabf4b",
+      "subject": "CN=client2,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 913,
+      "not_before": "2026-11-20T20:31:58Z",
+      "not_after": "2027-11-20T20:36:58Z",
+      "status": "active",
+      "issued": {
+        "tx": "",
+        "block": 4,
+        "index": 0,
+        "chain_time": "0001-01-01T00:00:00Z",
+        "seen_at": "2026-11-20T20:53:07.375469161Z"
+      }
+    },
+    {
+      "id": "313b44f1384725f46ae3a86ddca54c8c317d716996f0625d4ab958d262478935",
+      "thumbprint": "a1af6c3da5b87468084daaaa97cc5a61ad18b2e7",
+      "subject": "CN=client3,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 913,
+      "not_before": "2026-11-20T20:31:59Z",
+      "not_after": "2026-11-20T20:46:43Z",
+      "status": "expired",
+      "issued": {
+        "tx": "",
+        "block": 6,
+        "index": 0,
+        "chain_time": "0001-01-01T00:00:00Z",
+        "seen_at": "2026-11-20T20:53:07.375527477Z"
+      }
+    },
+    {
+      "id": "91dd74ba8a29ad9e2cc7f683a7f3daee8d8167a7347a5ac5354e3445b7c78087",
+      "thumbprint": "9879cc846d632340b7393524c7658110966cd72d",
+      "subject": "CN=weak,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 643,
+      "not_before": "0001-01-01T00:00:00Z",
+      "not_after": "0001-01-01T00:00:00Z",
+      "status": "rejected",
+      "error": "certificate policy: RSA key of 1024 bits, minimum 2048",
+      "issued": {
+        "tx": "",
+        "block": 7,
+        "index": 0,
+        "chain_time": "0001-01-01T00:00:00Z",
+        "seen_at": "2026-11-20T20:53:07.376143605Z"
+      }
+    },
+    {
+      "id": "96fe2196442e522c44705295d04977d09eb337336ccd01ab6c002b693a60090a",
+      "thumbprint": "16b1e3adb873ee4b9906b01a4b71e5d718808c6c",
+      "subject": "CN=client5,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 913,
+      "not_before": "2026-11-20T20:44:08Z",
+      "not_after": "2027-11-20T20:49:08Z",
+      "status": "active",
+      "issued": {
+        "tx": "",
+        "block": 8,
+        "index": 0,
+        "chain_time": "0001-01-01T00:00:00Z",
+        "seen_at": "2026-11-20T20:53:07.376162325Z"
+      }
+    }
+  ],
+  "active": 3
+}

@@ -1,0 +1,123 @@
+{
+  "name": "ctl",
+  "started": "2026-11-20T19:22:04.168582129Z",
+  "now": "2026-11-20T19:26:47.100177564Z",
+  "ledger": {
+    "backend": "evm",
+    "endpoint": "http://100.0.1.20:8545",
+    "registry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "position": "303",
+    "head": 303,
+    "events": 4,
+    "rejected": 0,
+    "last_poll": "2026-11-20T19:26:46.671586374Z",
+    "admin": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+  },
+  "switches": [
+    {
+      "name": "s_it",
+      "address": "100.0.1.1:50051",
+      "device_id": 1,
+      "pipeline": "push",
+      "program": "s_it",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-20T19:22:04.224362225Z",
+      "last_sync": "0001-01-01T00:00:00Z",
+      "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+      "thumbprints": 0,
+      "sender_certs": 0,
+      "sender_check": false
+    },
+    {
+      "name": "s_plc",
+      "address": "100.0.1.2:50051",
+      "device_id": 2,
+      "pipeline": "push",
+      "program": "s_plc",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-20T19:22:04.215208006Z",
+      "last_sync": "0001-01-01T00:00:00Z",
+      "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+      "thumbprints": 0,
+      "sender_certs": 0,
+      "sender_check": false
+    },
+    {
+      "name": "s_ot",
+      "address": "100.0.1.3:50051",
+      "device_id": 3,
+      "pipeline": "push",
+      "program": "s_ot",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-20T19:24:32.935599874Z",
+      "last_sync": "0001-01-01T00:00:00Z",
+      "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+      "thumbprints": 0,
+      "sender_certs": 0,
+      "sender_check": false
+    },
+    {
+      "name": "s_lsensor",
+      "address": "100.0.1.4:50051",
+      "device_id": 4,
+      "pipeline": "push",
+      "program": "s_lsensor",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-20T19:22:04.220918545Z",
+      "last_sync": "0001-01-01T00:00:00Z",
+      "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+      "thumbprints": 0,
+      "sender_certs": 0,
+      "sender_check": false
+    }
+  ],
+  "certs": [
+    {
+      "id": "c1b94fafa66bbf3a970d05663a19f70f74c04bf17a3fd3991d4053e2fdd26430",
+      "thumbprint": "fcb020c671a32a5d25604442e9dd3b0278a9335b",
+      "subject": "CN=motra-opcua-server,O=MOTRA",
+      "der_size": 902,
+      "not_before": "2026-10-29T12:50:11Z",
+      "not_after": "2036-10-26T12:50:11Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x0a9007196b560c70d557aca207bedc24539c4118e36d05431b1a941b273a41a8",
+        "block": 92,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-20T19:23:15Z",
+        "seen_at": "2026-11-20T19:23:15.673747295Z"
+      },
+      "revoked": {
+        "tx": "0x66dac602ce1e88a71a7b7884cce5ca571817dd555a075c789f9a786223dc6b72",
+        "block": 236,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-20T19:25:39Z",
+        "seen_at": "2026-11-20T19:25:39.172090923Z"
+      }
+    },
+    {
+      "id": "65ce109cde4177699fdc9aebacc1e0eeb85d54a77d3e23bea9bbd9f3bd950816",
+      "thumbprint": "83dcfdffe657789d83b2b9ceb6408dbea5de9c85",
+      "subject": "CN=motra-opcua-client,O=MOTRA",
+      "der_size": 919,
+      "not_before": "2026-10-29T12:50:12Z",
+      "not_after": "2036-10-26T12:50:12Z",
+      "status": "active",
+      "issued": {
+        "tx": "0xfb1f66afe3da474a14097dd17adcb2a82064a9a907c5f4c088f1e6e34f0d83d4",
+        "block": 94,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-20T19:23:17Z",
+        "seen_at": "2026-11-20T19:23:17.173632858Z"
+      }
+    }
+  ],
+  "active": 1
+}

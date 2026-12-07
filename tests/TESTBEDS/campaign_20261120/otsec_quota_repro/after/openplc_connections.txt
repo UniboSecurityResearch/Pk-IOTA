@@ -1,0 +1,2 @@
+1749 connections in 465 s
+  1749  opened by host to 10.11.0.20:502: NO own FIN/RST, peer RST unanswered

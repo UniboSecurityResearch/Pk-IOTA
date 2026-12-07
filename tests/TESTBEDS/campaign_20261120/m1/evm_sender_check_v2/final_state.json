@@ -1,0 +1,3973 @@
+{
+  "name": "ctl",
+  "started": "2026-11-23T12:34:37.440848327Z",
+  "now": "2026-11-23T12:46:16.894500507Z",
+  "ledger": {
+    "backend": "evm",
+    "endpoint": "http://100.0.1.20:8545",
+    "registry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "position": "719",
+    "head": 719,
+    "events": 204,
+    "rejected": 0,
+    "last_poll": "2026-11-23T12:46:16.443454573Z",
+    "admin": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+  },
+  "switches": [
+    {
+      "name": "s_it",
+      "address": "100.0.1.1:50051",
+      "device_id": 1,
+      "pipeline": "push",
+      "program": "s_it",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-23T12:34:38.900124205Z",
+      "last_sync": "2026-11-23T12:46:15.987114453Z",
+      "thumbprints": 1,
+      "sender_certs": 1,
+      "sender_check": true,
+      "counters": {
+        "00 OPN allowed": 6,
+        "01 OPN denied": 79,
+        "02 OPN pending": 0,
+        "03 malformed": 0,
+        "04 IPv4 fragment": 0,
+        "05 unsupported L2/L3": 0,
+        "06 denied direction": 1345,
+        "07 out of window": 0,
+        "08 control not alone": 0,
+        "09 sender cert too large": 0,
+        "10 None allowed": 0,
+        "11 None dropped": 0,
+        "12 Sign allowed": 0,
+        "13 Sign dropped": 0,
+        "14 sender cert untrusted": 12,
+        "15 sender cert split": 0,
+        "16 untracked payload": 0,
+        "17 flow table full": 0,
+        "18 resubmit limit": 0,
+        "19 unexpected message": 0,
+        "20 src_guard drop": 0,
+        "21 SYN with data": 0,
+        "22 resubmission": 425,
+        "23 non-OPC UA flow": 0,
+        "24 bad thumbprint length": 0,
+        "25 untracked pending": 0,
+        "26 sender cert mismatch": 0,
+        "27 source quota": 0,
+        "28": 0,
+        "29": 0,
+        "30": 0,
+        "31": 0
+      }
+    },
+    {
+      "name": "s_plc",
+      "address": "100.0.1.2:50051",
+      "device_id": 2,
+      "pipeline": "push",
+      "program": "s_plc",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-23T12:34:38.903346611Z",
+      "last_sync": "2026-11-23T12:46:15.983135426Z",
+      "thumbprints": 1,
+      "sender_certs": 1,
+      "sender_check": true,
+      "counters": {
+        "00 OPN allowed": 12,
+        "01 OPN denied": 78,
+        "02 OPN pending": 0,
+        "03 malformed": 0,
+        "04 IPv4 fragment": 0,
+        "05 unsupported L2/L3": 0,
+        "06 denied direction": 1334,
+        "07 out of window": 0,
+        "08 control not alone": 0,
+        "09 sender cert too large": 0,
+        "10 None allowed": 0,
+        "11 None dropped": 0,
+        "12 Sign allowed": 0,
+        "13 Sign dropped": 0,
+        "14 sender cert untrusted": 13,
+        "15 sender cert split": 0,
+        "16 untracked payload": 0,
+        "17 flow table full": 0,
+        "18 resubmit limit": 0,
+        "19 unexpected message": 0,
+        "20 src_guard drop": 0,
+        "21 SYN with data": 0,
+        "22 resubmission": 450,
+        "23 non-OPC UA flow": 0,
+        "24 bad thumbprint length": 0,
+        "25 untracked pending": 0,
+        "26 sender cert mismatch": 0,
+        "27 source quota": 0,
+        "28": 0,
+        "29": 0,
+        "30": 0,
+        "31": 0
+      }
+    },
+    {
+      "name": "s_ot",
+      "address": "100.0.1.3:50051",
+      "device_id": 3,
+      "pipeline": "push",
+      "program": "s_ot",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-23T12:37:01.314775099Z",
+      "last_sync": "2026-11-23T12:46:15.985750094Z",
+      "thumbprints": 1,
+      "sender_certs": 1,
+      "sender_check": true,
+      "counters": {
+        "00 OPN allowed": 4,
+        "01 OPN denied": 156,
+        "02 OPN pending": 0,
+        "03 malformed": 0,
+        "04 IPv4 fragment": 0,
+        "05 unsupported L2/L3": 0,
+        "06 denied direction": 2286,
+        "07 out of window": 0,
+        "08 control not alone": 0,
+        "09 sender cert too large": 0,
+        "10 None allowed": 0,
+        "11 None dropped": 0,
+        "12 Sign allowed": 0,
+        "13 Sign dropped": 0,
+        "14 sender cert untrusted": 0,
+        "15 sender cert split": 0,
+        "16 untracked payload": 35,
+        "17 flow table full": 0,
+        "18 resubmit limit": 0,
+        "19 unexpected message": 0,
+        "20 src_guard drop": 0,
+        "21 SYN with data": 0,
+        "22 resubmission": 800,
+        "23 non-OPC UA flow": 0,
+        "24 bad thumbprint length": 0,
+        "25 untracked pending": 0,
+        "26 sender cert mismatch": 0,
+        "27 source quota": 0,
+        "28": 0,
+        "29": 0,
+        "30": 0,
+        "31": 0
+      }
+    },
+    {
+      "name": "s_lsensor",
+      "address": "100.0.1.4:50051",
+      "device_id": 4,
+      "pipeline": "push",
+      "program": "s_lsensor",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-23T12:34:38.959877855Z",
+      "last_sync": "2026-11-23T12:46:15.984466211Z",
+      "thumbprints": 1,
+      "sender_certs": 1,
+      "sender_check": true,
+      "counters": {
+        "00 OPN allowed": 6,
+        "01 OPN denied": 79,
+        "02 OPN pending": 0,
+        "03 malformed": 0,
+        "04 IPv4 fragment": 0,
+        "05 unsupported L2/L3": 0,
+        "06 denied direction": 1350,
+        "07 out of window": 0,
+        "08 control not alone": 0,
+        "09 sender cert too large": 0,
+        "10 None allowed": 0,
+        "11 None dropped": 0,
+        "12 Sign allowed": 0,
+        "13 Sign dropped": 0,
+        "14 sender cert untrusted": 13,
+        "15 sender cert split": 0,
+        "16 untracked payload": 0,
+        "17 flow table full": 0,
+        "18 resubmit limit": 0,
+        "19 unexpected message": 0,
+        "20 src_guard drop": 0,
+        "21 SYN with data": 0,
+        "22 resubmission": 425,
+        "23 non-OPC UA flow": 0,
+        "24 bad thumbprint length": 0,
+        "25 untracked pending": 0,
+        "26 sender cert mismatch": 0,
+        "27 source quota": 0,
+        "28": 0,
+        "29": 0,
+        "30": 0,
+        "31": 0
+      }
+    }
+  ],
+  "certs": [
+    {
+      "id": "c1b94fafa66bbf3a970d05663a19f70f74c04bf17a3fd3991d4053e2fdd26430",
+      "thumbprint": "fcb020c671a32a5d25604442e9dd3b0278a9335b",
+      "subject": "CN=motra-opcua-server,O=MOTRA",
+      "der_size": 902,
+      "not_before": "2026-10-29T12:50:11Z",
+      "not_after": "2036-10-26T12:50:11Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x0a9007196b560c70d557aca207bedc24539c4118e36d05431b1a941b273a41a8",
+        "block": 92,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:35:48Z",
+        "seen_at": "2026-11-23T12:35:48.944395787Z"
+      },
+      "revoked": {
+        "tx": "0x66dac602ce1e88a71a7b7884cce5ca571817dd555a075c789f9a786223dc6b72",
+        "block": 231,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:38:07Z",
+        "seen_at": "2026-11-23T12:38:07.94475854Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:35:48.980124347Z",
+        "s_lsensor": "2026-11-23T12:35:48.977538009Z",
+        "s_ot": "2026-11-23T12:35:48.978833115Z",
+        "s_plc": "2026-11-23T12:35:48.976216202Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:38:07.993284138Z",
+        "s_lsensor": "2026-11-23T12:38:07.997382855Z",
+        "s_ot": "2026-11-23T12:38:07.995404552Z",
+        "s_plc": "2026-11-23T12:38:07.991112419Z"
+      }
+    },
+    {
+      "id": "65ce109cde4177699fdc9aebacc1e0eeb85d54a77d3e23bea9bbd9f3bd950816",
+      "thumbprint": "83dcfdffe657789d83b2b9ceb6408dbea5de9c85",
+      "subject": "CN=motra-opcua-client,O=MOTRA",
+      "der_size": 919,
+      "not_before": "2026-10-29T12:50:12Z",
+      "not_after": "2036-10-26T12:50:12Z",
+      "status": "active",
+      "issued": {
+        "tx": "0xfb1f66afe3da474a14097dd17adcb2a82064a9a907c5f4c088f1e6e34f0d83d4",
+        "block": 94,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:35:50Z",
+        "seen_at": "2026-11-23T12:35:50.944804337Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:35:50.998684294Z",
+        "s_lsensor": "2026-11-23T12:35:51.000835096Z",
+        "s_ot": "2026-11-23T12:35:51.002525421Z",
+        "s_plc": "2026-11-23T12:35:50.996881902Z"
+      }
+    },
+    {
+      "id": "0a88451df4a2d7bc01bb35e58a53d7593dd6961d08e0769b88cacd2a161ee251",
+      "thumbprint": "3adcf3ff1465315b13eea2adf42cf15aecae9abe",
+      "subject": "CN=pkiota-m1-p1",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:12Z",
+      "not_after": "2026-12-23T12:39:12Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x850da1c4db1d5a0832966760ffbee9f85da41b37397fb541274bd6efae5511bb",
+        "block": 298,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:14Z",
+        "seen_at": "2026-11-23T12:39:14.9460222Z"
+      },
+      "revoked": {
+        "tx": "0x2a2fdf0c40256162ccd9a53e8528d1436dee22ef371de7ddee9e03ac009be408",
+        "block": 300,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:16Z",
+        "seen_at": "2026-11-23T12:39:16.944875616Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:14.996961447Z",
+        "s_lsensor": "2026-11-23T12:39:15.009142246Z",
+        "s_ot": "2026-11-23T12:39:15.007519466Z",
+        "s_plc": "2026-11-23T12:39:15.00339764Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:16.994226583Z",
+        "s_lsensor": "2026-11-23T12:39:16.992149155Z",
+        "s_ot": "2026-11-23T12:39:16.996317428Z",
+        "s_plc": "2026-11-23T12:39:16.998185761Z"
+      }
+    },
+    {
+      "id": "3024cefa3cbbc959d4376faae1f084105169ecc66df4d5ad3bb3e531670fa9b1",
+      "thumbprint": "3a65ba32455ea731eacc427abbbc026e6d6985a5",
+      "subject": "CN=pkiota-m1-p2",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:17Z",
+      "not_after": "2026-12-23T12:39:17Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x56f1a871a13a183dd6e8f04c4e60f451c47bee03a97607bdfd0c5a4c1761447d",
+        "block": 303,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:19Z",
+        "seen_at": "2026-11-23T12:39:19.945141454Z"
+      },
+      "revoked": {
+        "tx": "0xf4120e61bde01b1126b3ebf27277e3d454c1a33243ac079081ed01dafe8014c1",
+        "block": 305,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:21Z",
+        "seen_at": "2026-11-23T12:39:21.944005932Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:20.002347512Z",
+        "s_lsensor": "2026-11-23T12:39:20.000521689Z",
+        "s_ot": "2026-11-23T12:39:19.998617846Z",
+        "s_plc": "2026-11-23T12:39:20.004154852Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:21.973600971Z",
+        "s_lsensor": "2026-11-23T12:39:21.97126113Z",
+        "s_ot": "2026-11-23T12:39:21.975183744Z",
+        "s_plc": "2026-11-23T12:39:21.972526043Z"
+      }
+    },
+    {
+      "id": "d1347c80a822b366fc087132b807d717045b1c5fa75dd727dd50a083c10bfd9a",
+      "thumbprint": "299bc06dbbe567214f1f12c44da78940942af043",
+      "subject": "CN=pkiota-m1-p3",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:22Z",
+      "not_after": "2026-12-23T12:39:22Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x543f96d736c162147fb5c665fdb38dfe8edcad1a776c1c0f77d86e97c9219d61",
+        "block": 307,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:23Z",
+        "seen_at": "2026-11-23T12:39:23.944130997Z"
+      },
+      "revoked": {
+        "tx": "0xb8a13c00e3687d9b00601e796dc27e7f830954368723ac8de4cb6c041ca2ced6",
+        "block": 309,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:25Z",
+        "seen_at": "2026-11-23T12:39:25.94459724Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:23.97240225Z",
+        "s_lsensor": "2026-11-23T12:39:23.973578867Z",
+        "s_ot": "2026-11-23T12:39:23.975937556Z",
+        "s_plc": "2026-11-23T12:39:23.974997107Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:25.988210255Z",
+        "s_lsensor": "2026-11-23T12:39:25.992455082Z",
+        "s_ot": "2026-11-23T12:39:25.985935981Z",
+        "s_plc": "2026-11-23T12:39:25.990336384Z"
+      }
+    },
+    {
+      "id": "c5bc8936b92194573e91c812c2956f4d5e20aa554bd65c6606acb20574d9a0c4",
+      "thumbprint": "1c43c3a0dd198f309fdb09d12ff693eb2063f3e0",
+      "subject": "CN=pkiota-m1-p4",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:26Z",
+      "not_after": "2026-12-23T12:39:26Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xbabccb7b0752e724e0eb2cafca333b8aab6bedd980e721128f1058525340d1c7",
+        "block": 311,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:27Z",
+        "seen_at": "2026-11-23T12:39:27.945472272Z"
+      },
+      "revoked": {
+        "tx": "0x6a0d0d4cba0d180aa4b5abe9e302b8b158995299a68b86dacc19741da5abea09",
+        "block": 313,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:29Z",
+        "seen_at": "2026-11-23T12:39:29.94493157Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:28.003558655Z",
+        "s_lsensor": "2026-11-23T12:39:28.001739097Z",
+        "s_ot": "2026-11-23T12:39:27.999955213Z",
+        "s_plc": "2026-11-23T12:39:27.998030856Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:29.992470046Z",
+        "s_lsensor": "2026-11-23T12:39:29.997294721Z",
+        "s_ot": "2026-11-23T12:39:29.994556485Z",
+        "s_plc": "2026-11-23T12:39:29.99029454Z"
+      }
+    },
+    {
+      "id": "bc12f68c9c9cc5e78c0998cc5d862c19eb2481df2c40270ff6e1a8c201567377",
+      "thumbprint": "5c6032191787b16970bb8e490eb2d6d22123491b",
+      "subject": "CN=pkiota-m1-p5",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:30Z",
+      "not_after": "2026-12-23T12:39:30Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x5c51caca1ef5b8bb5967dc8aa8c79333582701ad7074ed3b87d822ff10ae572b",
+        "block": 315,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:31Z",
+        "seen_at": "2026-11-23T12:39:31.94663923Z"
+      },
+      "revoked": {
+        "tx": "0x1350376433dc2c569f879745cb419192991c94d6af3318b80cb7fd9c61d3732f",
+        "block": 317,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:33Z",
+        "seen_at": "2026-11-23T12:39:33.944813882Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:32.005244359Z",
+        "s_lsensor": "2026-11-23T12:39:31.999926481Z",
+        "s_ot": "2026-11-23T12:39:32.003497931Z",
+        "s_plc": "2026-11-23T12:39:32.001719453Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:33.99475919Z",
+        "s_lsensor": "2026-11-23T12:39:33.990510556Z",
+        "s_ot": "2026-11-23T12:39:33.997166235Z",
+        "s_plc": "2026-11-23T12:39:33.992700709Z"
+      }
+    },
+    {
+      "id": "ae39b83cb8cb35f88c4185a269b312513e734d4fb68c1d04390fda4085f5147b",
+      "thumbprint": "22c2c55b9e24b5afbda9cfcec3a7b0bf4d4a3952",
+      "subject": "CN=pkiota-m1-p6",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:34Z",
+      "not_after": "2026-12-23T12:39:34Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x5db49b911e4252255d4e771b93b19ee6e87449b7d8c5845bbc43f148b664d0e0",
+        "block": 319,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:35Z",
+        "seen_at": "2026-11-23T12:39:35.944162306Z"
+      },
+      "revoked": {
+        "tx": "0x52578169dff528ea85c8a504ae30f8007ac4b15c702f2b0bf856fdcb6ad51254",
+        "block": 321,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:37Z",
+        "seen_at": "2026-11-23T12:39:37.944447167Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:35.97566516Z",
+        "s_lsensor": "2026-11-23T12:39:35.976946527Z",
+        "s_ot": "2026-11-23T12:39:35.974394419Z",
+        "s_plc": "2026-11-23T12:39:35.978255526Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:37.970433974Z",
+        "s_lsensor": "2026-11-23T12:39:37.971724742Z",
+        "s_ot": "2026-11-23T12:39:37.974289752Z",
+        "s_plc": "2026-11-23T12:39:37.973010971Z"
+      }
+    },
+    {
+      "id": "07e404cfe207696500f343933c3193f6c2c80c2bc7e816c1b103246db361778a",
+      "thumbprint": "5b808f925e3676c036dca5ecfc2e7ff52711f68d",
+      "subject": "CN=pkiota-m1-p7",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:38Z",
+      "not_after": "2026-12-23T12:39:38Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x5b039284c307e02e3528672bba76fb7a564ada0714ea382959e06693c0e62711",
+        "block": 323,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:39Z",
+        "seen_at": "2026-11-23T12:39:39.945493525Z"
+      },
+      "revoked": {
+        "tx": "0xb41947ff559c14527d85614dad981957e9cac31332a40bb6674d766870f130f6",
+        "block": 325,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:41Z",
+        "seen_at": "2026-11-23T12:39:41.94509603Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:40.001431897Z",
+        "s_lsensor": "2026-11-23T12:39:40.004947414Z",
+        "s_ot": "2026-11-23T12:39:40.003204419Z",
+        "s_plc": "2026-11-23T12:39:39.999594185Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:41.996842339Z",
+        "s_lsensor": "2026-11-23T12:39:41.998717468Z",
+        "s_ot": "2026-11-23T12:39:42.000975462Z",
+        "s_plc": "2026-11-23T12:39:41.994798181Z"
+      }
+    },
+    {
+      "id": "5943b597b772bda0c10732d8268480507bfe5434b07f8be6042d1ca980d3dd50",
+      "thumbprint": "ffa42af323323db45b0ad49501648838391bea89",
+      "subject": "CN=pkiota-m1-p8",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:42Z",
+      "not_after": "2026-12-23T12:39:42Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xd920ba1b9dc3746d2ad49a34a5acc5d8101cb28e2120f75361d8b9cb3124d44a",
+        "block": 328,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:44Z",
+        "seen_at": "2026-11-23T12:39:44.945397321Z"
+      },
+      "revoked": {
+        "tx": "0x1ff94b0fb7b5172505ff4a36f765e1357cff10e09909c5cbbeba4e91b7c440e7",
+        "block": 330,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:46Z",
+        "seen_at": "2026-11-23T12:39:46.945296419Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:45.000587118Z",
+        "s_lsensor": "2026-11-23T12:39:45.002319743Z",
+        "s_ot": "2026-11-23T12:39:44.998675692Z",
+        "s_plc": "2026-11-23T12:39:45.004143469Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:46.995149303Z",
+        "s_lsensor": "2026-11-23T12:39:46.998981078Z",
+        "s_ot": "2026-11-23T12:39:46.997152732Z",
+        "s_plc": "2026-11-23T12:39:46.993159641Z"
+      }
+    },
+    {
+      "id": "4e508b154d11ae112225894f4a4539d824a05e9f2dd737974281cd8021e118e9",
+      "thumbprint": "0793b6297c3d8c195b420419851d5f0249dc9f19",
+      "subject": "CN=pkiota-m1-p9",
+      "der_size": 787,
+      "not_before": "2026-11-23T12:39:47Z",
+      "not_after": "2026-12-23T12:39:47Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xf2c862c1aa9409c2a3c21a99c3d35f70a3eda2e2e75195871ae9ace6e7fd2503",
+        "block": 333,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:49Z",
+        "seen_at": "2026-11-23T12:39:49.946278747Z"
+      },
+      "revoked": {
+        "tx": "0x4fcc828ee5659ebd6bcfdf7b56a9755938bb9f26641733fc576873270c271b28",
+        "block": 335,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:51Z",
+        "seen_at": "2026-11-23T12:39:51.945406291Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:50.004261635Z",
+        "s_lsensor": "2026-11-23T12:39:50.000711829Z",
+        "s_ot": "2026-11-23T12:39:50.002488751Z",
+        "s_plc": "2026-11-23T12:39:49.999212357Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:52.000199359Z",
+        "s_lsensor": "2026-11-23T12:39:51.993483436Z",
+        "s_ot": "2026-11-23T12:39:51.997529288Z",
+        "s_plc": "2026-11-23T12:39:51.99551516Z"
+      }
+    },
+    {
+      "id": "24396d464dcf7deb52df43d3b8ddb6f7e72d3e205400adb14f3102b6e3f4d04b",
+      "thumbprint": "e5dc35f10c869a3d021350767933338b9a4cb6dd",
+      "subject": "CN=pkiota-m1-p10",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:39:52Z",
+      "not_after": "2026-12-23T12:39:52Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xfd4b31aed61c1c8d3987f776f3a4672aeda0ab138e9aebcbc1273480d0476038",
+        "block": 337,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:53Z",
+        "seen_at": "2026-11-23T12:39:53.944580049Z"
+      },
+      "revoked": {
+        "tx": "0x717bcd153a19bf0683909ffef2c8011fba46253cf3fa209feaee76477187e659",
+        "block": 339,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:55Z",
+        "seen_at": "2026-11-23T12:39:55.943770417Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:53.977663948Z",
+        "s_lsensor": "2026-11-23T12:39:53.976380484Z",
+        "s_ot": "2026-11-23T12:39:53.975097688Z",
+        "s_plc": "2026-11-23T12:39:53.979246783Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:55.970338179Z",
+        "s_lsensor": "2026-11-23T12:39:55.971897586Z",
+        "s_ot": "2026-11-23T12:39:55.97293368Z",
+        "s_plc": "2026-11-23T12:39:55.97422418Z"
+      }
+    },
+    {
+      "id": "0ab40d1b0bd89806a8c5ee90631f0fcf3e2e36ea4470e65ac0af5533df9c3a47",
+      "thumbprint": "5b126d491c08c581d1fbf7dc769284222f23ad0a",
+      "subject": "CN=pkiota-m1-p11",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:39:56Z",
+      "not_after": "2026-12-23T12:39:56Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xe571854f56380d16ddae86048afbeb6cecb473c6d6c4217a41901b80330f94fb",
+        "block": 341,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:57Z",
+        "seen_at": "2026-11-23T12:39:57.945990338Z"
+      },
+      "revoked": {
+        "tx": "0xc8a8f6a273eb3aed563bf969a1ad74eef5939b1e42688094e1e085ab2be4ed41",
+        "block": 343,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:39:59Z",
+        "seen_at": "2026-11-23T12:39:59.944671892Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:39:58.002820226Z",
+        "s_lsensor": "2026-11-23T12:39:57.999124597Z",
+        "s_ot": "2026-11-23T12:39:58.000991847Z",
+        "s_plc": "2026-11-23T12:39:58.004566887Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:39:59.996398534Z",
+        "s_lsensor": "2026-11-23T12:39:59.991779916Z",
+        "s_ot": "2026-11-23T12:39:59.989667617Z",
+        "s_plc": "2026-11-23T12:39:59.993689426Z"
+      }
+    },
+    {
+      "id": "64c95cc7df93eae32a5c9dc0e64a4dc355532d265c220058deabc7020f36997f",
+      "thumbprint": "973f531ea1f64042d901bf4bf7b44df825ea26f2",
+      "subject": "CN=pkiota-m1-p12",
+      "der_size": 788,
+      "not_before": "2026-11-23T12:40:00Z",
+      "not_after": "2026-12-23T12:40:00Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x87682c64fd7a1228f90cf88bf62ab328616f71c2af1ac959e91e08a15cfb28bc",
+        "block": 345,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:01Z",
+        "seen_at": "2026-11-23T12:40:01.944909579Z"
+      },
+      "revoked": {
+        "tx": "0x517cb336adba83feb9f10734c9516b7c58508a607ba9cf2e8e108886660ac176",
+        "block": 347,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:03Z",
+        "seen_at": "2026-11-23T12:40:03.944828929Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:01.996198042Z",
+        "s_lsensor": "2026-11-23T12:40:01.999818236Z",
+        "s_ot": "2026-11-23T12:40:02.001560128Z",
+        "s_plc": "2026-11-23T12:40:01.998012826Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:03.980768167Z",
+        "s_lsensor": "2026-11-23T12:40:03.986675172Z",
+        "s_ot": "2026-11-23T12:40:03.984791359Z",
+        "s_plc": "2026-11-23T12:40:03.982760468Z"
+      }
+    },
+    {
+      "id": "3113d9380b2caad632babd77613fa652371a903c83127cbd84403e9b1e118dbf",
+      "thumbprint": "bc7eaa4dabf600d07f9a2c62c65c344954655001",
+      "subject": "CN=pkiota-m1-p13",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:04Z",
+      "not_after": "2026-12-23T12:40:04Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xb590b6f0d79dc789ec04d7c19fe579fcd014ba8553a13a0f7b2e6a9c0294cd2f",
+        "block": 349,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:05Z",
+        "seen_at": "2026-11-23T12:40:05.944564864Z"
+      },
+      "revoked": {
+        "tx": "0xc33753b591767e23bdcebb98b53071f8ceb962da0fff96a7dbb2885b2f1462df",
+        "block": 351,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:07Z",
+        "seen_at": "2026-11-23T12:40:07.943927015Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:05.972652548Z",
+        "s_lsensor": "2026-11-23T12:40:05.973943491Z",
+        "s_ot": "2026-11-23T12:40:05.970209383Z",
+        "s_plc": "2026-11-23T12:40:05.976442037Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:07.971427426Z",
+        "s_lsensor": "2026-11-23T12:40:07.974364693Z",
+        "s_ot": "2026-11-23T12:40:07.972788027Z",
+        "s_plc": "2026-11-23T12:40:07.970147096Z"
+      }
+    },
+    {
+      "id": "c9b78f0894e77de32a058a94ca80bdffe6483e940b7b12455c7af613fceb23af",
+      "thumbprint": "5b0a154119272da44e94f090e55131d270dcf16c",
+      "subject": "CN=pkiota-m1-p14",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:08Z",
+      "not_after": "2026-12-23T12:40:08Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xebf9545fd4006c689b3509d83f4aae5b9d096cb62efa1a9fb13a3dc9c314e879",
+        "block": 353,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:09Z",
+        "seen_at": "2026-11-23T12:40:09.944255511Z"
+      },
+      "revoked": {
+        "tx": "0xe7d76356dd1ec541da229396e59d22ddf1292fc98d09642e45ee35509f696e5a",
+        "block": 355,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:11Z",
+        "seen_at": "2026-11-23T12:40:11.945723896Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:09.971756471Z",
+        "s_lsensor": "2026-11-23T12:40:09.972868079Z",
+        "s_ot": "2026-11-23T12:40:09.970437657Z",
+        "s_plc": "2026-11-23T12:40:09.97394884Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:11.995979684Z",
+        "s_lsensor": "2026-11-23T12:40:11.993834102Z",
+        "s_ot": "2026-11-23T12:40:11.991826478Z",
+        "s_plc": "2026-11-23T12:40:11.997918967Z"
+      }
+    },
+    {
+      "id": "72821a50296779b75b33f2fd8ae941fc546febb8eb5a839c3d1ab2ee0820c009",
+      "thumbprint": "a4101cd0429256e73a15a10dfe3a0c298fbbd3ea",
+      "subject": "CN=pkiota-m1-p15",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:12Z",
+      "not_after": "2026-12-23T12:40:12Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xb392e3e5e9d673c8e5b229a92b0ff6ff8b76c9fa95a4ab3368c756e289c809b4",
+        "block": 357,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:13Z",
+        "seen_at": "2026-11-23T12:40:13.94456492Z"
+      },
+      "revoked": {
+        "tx": "0x5c1c93b5d68d410e38091340b8ed5605f91a8ca0523f32061d0527b7171b5d52",
+        "block": 359,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:15Z",
+        "seen_at": "2026-11-23T12:40:15.943972913Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:13.976672018Z",
+        "s_lsensor": "2026-11-23T12:40:13.978317304Z",
+        "s_ot": "2026-11-23T12:40:13.975357118Z",
+        "s_plc": "2026-11-23T12:40:13.979344939Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:15.967111744Z",
+        "s_lsensor": "2026-11-23T12:40:15.969543579Z",
+        "s_ot": "2026-11-23T12:40:15.966002119Z",
+        "s_plc": "2026-11-23T12:40:15.968189999Z"
+      }
+    },
+    {
+      "id": "4821b9335736f5cec053ca7b713e5d91839e36b848eb96e8218396a21dbc036a",
+      "thumbprint": "18f888ad59320e8ab97eea41fdd649da9328c944",
+      "subject": "CN=pkiota-m1-p16",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:16Z",
+      "not_after": "2026-12-23T12:40:16Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xe2558648e3cd1c4788720bdbab1070b79a0032190bef912868055a95425c234a",
+        "block": 361,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:17Z",
+        "seen_at": "2026-11-23T12:40:17.944846503Z"
+      },
+      "revoked": {
+        "tx": "0xd6525c8edafdc4b68e7b0ea3c787f13ffbaaf0ecfbbe9e2e2cf76607324822f7",
+        "block": 363,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:19Z",
+        "seen_at": "2026-11-23T12:40:19.944182881Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:17.997711788Z",
+        "s_lsensor": "2026-11-23T12:40:17.99950623Z",
+        "s_ot": "2026-11-23T12:40:18.001278605Z",
+        "s_plc": "2026-11-23T12:40:17.995964307Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:19.97210406Z",
+        "s_lsensor": "2026-11-23T12:40:19.973531809Z",
+        "s_ot": "2026-11-23T12:40:19.975404442Z",
+        "s_plc": "2026-11-23T12:40:19.970847392Z"
+      }
+    },
+    {
+      "id": "63e064fa1a8f6ec3185d5d6342a7066e0b5bff50ec8dee6a325ba7710c256e17",
+      "thumbprint": "54754bd2757b57f2e08453fb571957f0e623675b",
+      "subject": "CN=pkiota-m1-p17",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:20Z",
+      "not_after": "2026-12-23T12:40:20Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x4aa09022205041326684b3af52662b04dd55e2ad902ebab20cb9dff06f6be13c",
+        "block": 365,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:21Z",
+        "seen_at": "2026-11-23T12:40:21.944252641Z"
+      },
+      "revoked": {
+        "tx": "0x543386caa02347e013f7c158b31cd58c05d5ff2e3069a7ffe9c433ef592672ce",
+        "block": 367,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:23Z",
+        "seen_at": "2026-11-23T12:40:23.944168496Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:21.974588065Z",
+        "s_lsensor": "2026-11-23T12:40:21.975766253Z",
+        "s_ot": "2026-11-23T12:40:21.972368678Z",
+        "s_plc": "2026-11-23T12:40:21.973254481Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:23.971964094Z",
+        "s_lsensor": "2026-11-23T12:40:23.973304654Z",
+        "s_ot": "2026-11-23T12:40:23.970635082Z",
+        "s_plc": "2026-11-23T12:40:23.974355081Z"
+      }
+    },
+    {
+      "id": "8df33bdc2dc834d7b6029446e2847872d5c998c1f42723c2a0d29d921cf79921",
+      "thumbprint": "65a052e2ac12305987562a56646a8cbee8290906",
+      "subject": "CN=pkiota-m1-p18",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:24Z",
+      "not_after": "2026-12-23T12:40:24Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x1a846d9018b70c418e48ff4c9c4ceb17430af892df298d19aebce96f0b18baf4",
+        "block": 369,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:25Z",
+        "seen_at": "2026-11-23T12:40:25.94548185Z"
+      },
+      "revoked": {
+        "tx": "0xdbdc1a36665f3171ab760951e872cc789ae018c0e934bf68175a1f6f2d347599",
+        "block": 371,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:27Z",
+        "seen_at": "2026-11-23T12:40:27.94470134Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:26.00350486Z",
+        "s_lsensor": "2026-11-23T12:40:26.002052082Z",
+        "s_ot": "2026-11-23T12:40:25.9998827Z",
+        "s_plc": "2026-11-23T12:40:26.005226925Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:27.987690328Z",
+        "s_lsensor": "2026-11-23T12:40:27.991786007Z",
+        "s_ot": "2026-11-23T12:40:27.985507375Z",
+        "s_plc": "2026-11-23T12:40:27.989771806Z"
+      }
+    },
+    {
+      "id": "f7e270b835d7d35e1b2917642b5b084151fc11e8586d1ac4ba5a53717b0ee1c7",
+      "thumbprint": "d6c8624e47900097fd315d0d35acb9c40076304c",
+      "subject": "CN=pkiota-m1-p19",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:28Z",
+      "not_after": "2026-12-23T12:40:28Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x9defc0909c4478ab377984f02ce1b02f6ffdf67c9e140e1633dc55153146cabb",
+        "block": 374,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:30Z",
+        "seen_at": "2026-11-23T12:40:30.944573223Z"
+      },
+      "revoked": {
+        "tx": "0x0d06af17b17ce128163ab24c4c3882fcebe96e2b9fb2f908a15125c4c03a3a73",
+        "block": 376,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:32Z",
+        "seen_at": "2026-11-23T12:40:32.943984507Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:30.990449412Z",
+        "s_lsensor": "2026-11-23T12:40:30.986876897Z",
+        "s_ot": "2026-11-23T12:40:30.985128259Z",
+        "s_plc": "2026-11-23T12:40:30.988691209Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:32.986660762Z",
+        "s_lsensor": "2026-11-23T12:40:32.988664489Z",
+        "s_ot": "2026-11-23T12:40:32.984560366Z",
+        "s_plc": "2026-11-23T12:40:32.982392244Z"
+      }
+    },
+    {
+      "id": "fafa57ef1c0fdacee912db4d12ccd46972f0a71d9af28716997ee5aba1fd62e1",
+      "thumbprint": "35b9f65681803c904079f7032600c21cdc9bdc80",
+      "subject": "CN=pkiota-m1-p20",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:33Z",
+      "not_after": "2026-12-23T12:40:33Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x7a5af82bc0388b95eecf7110b6005a52e7833c035c97f1587ce96340e265b6b4",
+        "block": 378,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:34Z",
+        "seen_at": "2026-11-23T12:40:34.945954377Z"
+      },
+      "revoked": {
+        "tx": "0xb23f82aa58837810a4a866f2ef03ed529e05c73098cff12e3d19eee9bba92228",
+        "block": 380,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:36Z",
+        "seen_at": "2026-11-23T12:40:36.945260493Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:35.004197843Z",
+        "s_lsensor": "2026-11-23T12:40:35.00590116Z",
+        "s_ot": "2026-11-23T12:40:35.000582249Z",
+        "s_plc": "2026-11-23T12:40:35.002334044Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:36.998463646Z",
+        "s_lsensor": "2026-11-23T12:40:36.992394107Z",
+        "s_ot": "2026-11-23T12:40:36.994412471Z",
+        "s_plc": "2026-11-23T12:40:36.996489909Z"
+      }
+    },
+    {
+      "id": "232d60b7816c4e91c4db61f574a86395a0fcf1e5b8e10830d3cb15bb07567c9d",
+      "thumbprint": "c94a01c56012f6778ec33776d9ca8ccb961c961f",
+      "subject": "CN=pkiota-m1-p21",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:37Z",
+      "not_after": "2026-12-23T12:40:37Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x898531666dc5a6bcd0478a3620e26e3996b2fbdd58009797aa9b78dcf725f0ac",
+        "block": 382,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:38Z",
+        "seen_at": "2026-11-23T12:40:38.945403341Z"
+      },
+      "revoked": {
+        "tx": "0x5cf9c462ae19c0741d5d6fb43f885b426b82939eef9a7c8d6bf1f9aa79d93649",
+        "block": 384,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:40Z",
+        "seen_at": "2026-11-23T12:40:40.944911725Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:39.002026153Z",
+        "s_lsensor": "2026-11-23T12:40:39.003880869Z",
+        "s_ot": "2026-11-23T12:40:38.998242543Z",
+        "s_plc": "2026-11-23T12:40:39.000218151Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:40.992246058Z",
+        "s_lsensor": "2026-11-23T12:40:40.994247515Z",
+        "s_ot": "2026-11-23T12:40:40.996295163Z",
+        "s_plc": "2026-11-23T12:40:40.998161269Z"
+      }
+    },
+    {
+      "id": "7c2048c2e08840c9fe1e4d1c4f0363326975d0293b5555748312c4de74aced91",
+      "thumbprint": "34b12a2a3e1f58e12a91a362d92278ba6562b967",
+      "subject": "CN=pkiota-m1-p22",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:41Z",
+      "not_after": "2026-12-23T12:40:41Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x26d1b3b8f2747eab966606753b3a2027158aebf1c47c0200ea76d5071ab75e65",
+        "block": 386,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:42Z",
+        "seen_at": "2026-11-23T12:40:42.944712436Z"
+      },
+      "revoked": {
+        "tx": "0xd84c99531da57e86df67a53745fb86a61e5aabd5059f365375a2044bca0efc23",
+        "block": 388,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:44Z",
+        "seen_at": "2026-11-23T12:40:44.944690468Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:42.976577639Z",
+        "s_lsensor": "2026-11-23T12:40:42.977920769Z",
+        "s_ot": "2026-11-23T12:40:42.975231768Z",
+        "s_plc": "2026-11-23T12:40:42.979220756Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:44.968559387Z",
+        "s_lsensor": "2026-11-23T12:40:44.969674668Z",
+        "s_ot": "2026-11-23T12:40:44.967140203Z",
+        "s_plc": "2026-11-23T12:40:44.970724112Z"
+      }
+    },
+    {
+      "id": "3a4d68eab32ab495f88df882bd32c3fbb3e553a64ef5a811141c0d31fd2a516a",
+      "thumbprint": "11247a0730f0fdc256faca7b03fc14de599abc42",
+      "subject": "CN=pkiota-m1-p23",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:45Z",
+      "not_after": "2026-12-23T12:40:45Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xced58b4ebb22a8cdad866337d1f69e3a9c37933c4baabb795b6702b5cf2f8a48",
+        "block": 390,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:46Z",
+        "seen_at": "2026-11-23T12:40:46.944719559Z"
+      },
+      "revoked": {
+        "tx": "0xe8023083b61e0c679b4773392e809f5ee1b7cc80d7dd35ce2fec44e0448cc198",
+        "block": 392,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:48Z",
+        "seen_at": "2026-11-23T12:40:48.944629771Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:46.977717585Z",
+        "s_lsensor": "2026-11-23T12:40:46.980615273Z",
+        "s_ot": "2026-11-23T12:40:46.976363392Z",
+        "s_plc": "2026-11-23T12:40:46.979316083Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:48.974703601Z",
+        "s_lsensor": "2026-11-23T12:40:48.972106068Z",
+        "s_ot": "2026-11-23T12:40:48.973420668Z",
+        "s_plc": "2026-11-23T12:40:48.970780104Z"
+      }
+    },
+    {
+      "id": "a0c37814a5e07d592fcfea6d6f4175ea0b27f979a10b2b4ac2cb90f699b5495e",
+      "thumbprint": "6cfbe592dd83a694bfe82e64bedbe35f2d5215fa",
+      "subject": "CN=pkiota-m1-p24",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:49Z",
+      "not_after": "2026-12-23T12:40:49Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x045cb9c82d559b31f15744f0d5dca020e46669c3ff3cd63fd3dd5b27576c1db6",
+        "block": 394,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:50Z",
+        "seen_at": "2026-11-23T12:40:50.944982857Z"
+      },
+      "revoked": {
+        "tx": "0x0bd24f25724f5978eb0ff7bad40560d7c5c06f1d8925bde78640e9291f36fd94",
+        "block": 396,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:52Z",
+        "seen_at": "2026-11-23T12:40:52.944871778Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:50.982897926Z",
+        "s_lsensor": "2026-11-23T12:40:50.981946632Z",
+        "s_ot": "2026-11-23T12:40:50.978685217Z",
+        "s_plc": "2026-11-23T12:40:50.98603761Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:52.991242591Z",
+        "s_lsensor": "2026-11-23T12:40:52.993309132Z",
+        "s_ot": "2026-11-23T12:40:52.995331443Z",
+        "s_plc": "2026-11-23T12:40:52.9972457Z"
+      }
+    },
+    {
+      "id": "227ab39377e666b7ef7d0e589fce8d907fb404a280510947cba48cff7ee8d4be",
+      "thumbprint": "f6d51898e9a5dde80c8253e86c66491978dc944d",
+      "subject": "CN=pkiota-m1-p25",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:53Z",
+      "not_after": "2026-12-23T12:40:53Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xd69c1bdbc7d6517ef8bf19e091a211f523ca66a7371774a4f6f842b52308d11a",
+        "block": 399,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:55Z",
+        "seen_at": "2026-11-23T12:40:55.94593664Z"
+      },
+      "revoked": {
+        "tx": "0xe5fcc13fa8e880a026af21473c4da9eae6db33be10c8a0bba80eb6c75f84612b",
+        "block": 401,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:40:57Z",
+        "seen_at": "2026-11-23T12:40:57.945218478Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:40:56.012504808Z",
+        "s_lsensor": "2026-11-23T12:40:56.00716638Z",
+        "s_ot": "2026-11-23T12:40:56.009013612Z",
+        "s_plc": "2026-11-23T12:40:56.01075326Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:40:57.993882491Z",
+        "s_lsensor": "2026-11-23T12:40:57.991904991Z",
+        "s_ot": "2026-11-23T12:40:57.997833636Z",
+        "s_plc": "2026-11-23T12:40:57.995897776Z"
+      }
+    },
+    {
+      "id": "5192a401d917f614af7eb448ea9b457a61b21bd0241286314e08d1ecaf59e891",
+      "thumbprint": "a1c902a91be975e2c70f520156f5bd5f8c8cf0ec",
+      "subject": "CN=pkiota-m1-p26",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:40:59Z",
+      "not_after": "2026-12-23T12:40:59Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xa05e9c4365b562aee1922929198571fb173c2a95e445012ab14072e75312126c",
+        "block": 404,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:00Z",
+        "seen_at": "2026-11-23T12:41:00.945266123Z"
+      },
+      "revoked": {
+        "tx": "0x9d5584d92dbf836c2abdb58db8160b310ca3bc7e7058e060820d9b5ae520b441",
+        "block": 406,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:02Z",
+        "seen_at": "2026-11-23T12:41:02.94448431Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:01.007951108Z",
+        "s_lsensor": "2026-11-23T12:41:01.00979616Z",
+        "s_ot": "2026-11-23T12:41:01.013276513Z",
+        "s_plc": "2026-11-23T12:41:01.011551358Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:02.993202957Z",
+        "s_lsensor": "2026-11-23T12:41:02.997644229Z",
+        "s_ot": "2026-11-23T12:41:02.995747623Z",
+        "s_plc": "2026-11-23T12:41:02.991080605Z"
+      }
+    },
+    {
+      "id": "8684d400bdb6aba788815465bc7511894de5f240892dba85d15454df2ede7d06",
+      "thumbprint": "5c3ac230ff6f6f259558955bbc197cb443609a52",
+      "subject": "CN=pkiota-m1-p27",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:03Z",
+      "not_after": "2026-12-23T12:41:03Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xb2c28b8538b40bcd2d0e945d4acf0ec39a495d55e569d6354e6d80b32db70c86",
+        "block": 409,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:05Z",
+        "seen_at": "2026-11-23T12:41:05.946058867Z"
+      },
+      "revoked": {
+        "tx": "0xd38234c518f4c2527b278967de7de13525cd07c228b28055aed6cfe834a7e2f4",
+        "block": 411,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:07Z",
+        "seen_at": "2026-11-23T12:41:07.944126093Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:06.017946354Z",
+        "s_lsensor": "2026-11-23T12:41:06.016182319Z",
+        "s_ot": "2026-11-23T12:41:06.019731606Z",
+        "s_plc": "2026-11-23T12:41:06.014273546Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:07.990786282Z",
+        "s_lsensor": "2026-11-23T12:41:07.99479897Z",
+        "s_ot": "2026-11-23T12:41:07.992993678Z",
+        "s_plc": "2026-11-23T12:41:07.988814735Z"
+      }
+    },
+    {
+      "id": "86dd751d51e4606cdad82cc6140d273026a2f0387bc8da23dd58ffe1b0526224",
+      "thumbprint": "2cae7ce3c58566683d34d962932674a8fa435d93",
+      "subject": "CN=pkiota-m1-p28",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:08Z",
+      "not_after": "2026-12-23T12:41:08Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x12c9327685cc47935b7ce113ad1b5950710e2fe182f42468bbe9cf539cae1396",
+        "block": 413,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:09Z",
+        "seen_at": "2026-11-23T12:41:09.945483755Z"
+      },
+      "revoked": {
+        "tx": "0x2c36f3da493a17bb2b414d3bb28fe83ecad176b48edea09d35a091667d25749a",
+        "block": 415,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:11Z",
+        "seen_at": "2026-11-23T12:41:11.944587854Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:10.005052968Z",
+        "s_lsensor": "2026-11-23T12:41:10.003229636Z",
+        "s_ot": "2026-11-23T12:41:09.999423667Z",
+        "s_plc": "2026-11-23T12:41:10.001375287Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:11.997513275Z",
+        "s_lsensor": "2026-11-23T12:41:11.995239139Z",
+        "s_ot": "2026-11-23T12:41:11.993360202Z",
+        "s_plc": "2026-11-23T12:41:11.991420936Z"
+      }
+    },
+    {
+      "id": "4dc1706c31de282b8e8de7b08a55bb5e4ce8263f936fc1c88962de6633e94ba9",
+      "thumbprint": "42b43ec6a349f89a07140f32400906d52501a4b4",
+      "subject": "CN=pkiota-m1-p29",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:12Z",
+      "not_after": "2026-12-23T12:41:12Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xa6fb4ce77a87ad492552a1ad63c78f8c0ec05c347cdc2e800e853ae5b4add042",
+        "block": 417,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:13Z",
+        "seen_at": "2026-11-23T12:41:13.945239503Z"
+      },
+      "revoked": {
+        "tx": "0x89ad9163ab35f58cfd2ba506a0e94ef936c14c392b95420e25aff9c01a3c0b37",
+        "block": 419,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:15Z",
+        "seen_at": "2026-11-23T12:41:15.944633518Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:14.003329077Z",
+        "s_lsensor": "2026-11-23T12:41:14.000083083Z",
+        "s_ot": "2026-11-23T12:41:14.005054826Z",
+        "s_plc": "2026-11-23T12:41:14.001606132Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:15.975751084Z",
+        "s_lsensor": "2026-11-23T12:41:15.974191938Z",
+        "s_ot": "2026-11-23T12:41:15.973168897Z",
+        "s_plc": "2026-11-23T12:41:15.971591664Z"
+      }
+    },
+    {
+      "id": "49da07c79ee092debc6abd6da858e1d0799d806feb2c1986b9dae644e627abee",
+      "thumbprint": "9bb8e174e2e46725d36bfbca696fbd337a32b597",
+      "subject": "CN=pkiota-m1-p30",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:16Z",
+      "not_after": "2026-12-23T12:41:16Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xd90f4f782f8fbcd5c3219a358c391f3d98fbafde473b1fc9cf595bb0435ab720",
+        "block": 422,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:18Z",
+        "seen_at": "2026-11-23T12:41:18.945104697Z"
+      },
+      "revoked": {
+        "tx": "0x79bb89014e8a89a00a8629484a8af6552872b0a759f58ac22e42ba430b87073e",
+        "block": 424,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:20Z",
+        "seen_at": "2026-11-23T12:41:20.944506834Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:18.997718628Z",
+        "s_lsensor": "2026-11-23T12:41:19.003249298Z",
+        "s_ot": "2026-11-23T12:41:19.00145995Z",
+        "s_plc": "2026-11-23T12:41:18.99960141Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:20.971256895Z",
+        "s_lsensor": "2026-11-23T12:41:20.975451801Z",
+        "s_ot": "2026-11-23T12:41:20.973409385Z",
+        "s_plc": "2026-11-23T12:41:20.969062943Z"
+      }
+    },
+    {
+      "id": "8eae83fa29018e2c1c4ce287564f5cd53ff455b0d0da5c4216ba8368a7ba89df",
+      "thumbprint": "fe41086214584b326005199292bd45b9e70a4012",
+      "subject": "CN=pkiota-m1-p31",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:21Z",
+      "not_after": "2026-12-23T12:41:21Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x8e1d28f18197f11203342c522f36cb22f5d9fb7bf1c4c6791d399cc2bb52fd3e",
+        "block": 427,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:23Z",
+        "seen_at": "2026-11-23T12:41:23.944740953Z"
+      },
+      "revoked": {
+        "tx": "0x38d9c1ab8f213a28740ba26d5a2e89fbaa5163c70828ed01b51189d176c7fea8",
+        "block": 429,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:25Z",
+        "seen_at": "2026-11-23T12:41:25.944010744Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:23.976231307Z",
+        "s_lsensor": "2026-11-23T12:41:23.975133872Z",
+        "s_ot": "2026-11-23T12:41:23.979133117Z",
+        "s_plc": "2026-11-23T12:41:23.977803783Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:25.971729042Z",
+        "s_lsensor": "2026-11-23T12:41:25.970431949Z",
+        "s_ot": "2026-11-23T12:41:25.974389433Z",
+        "s_plc": "2026-11-23T12:41:25.973073639Z"
+      }
+    },
+    {
+      "id": "21281df7ff56a23a0db21dfd50d4a2a49e0b03834f4c960dd59427dc4d8da051",
+      "thumbprint": "b038946bc510019ff180b9c303444c6e641ea902",
+      "subject": "CN=pkiota-m1-p32",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:26Z",
+      "not_after": "2026-12-23T12:41:26Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x1b16d803bc56d98b0bda7cf2665cd5a7f182ff7440b6c77e3d861201a2f1cbe5",
+        "block": 431,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:27Z",
+        "seen_at": "2026-11-23T12:41:27.9443825Z"
+      },
+      "revoked": {
+        "tx": "0xdd85612b1721ddbe31498f0929b122c3174622a5e2983eca67696388ae9231a6",
+        "block": 433,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:29Z",
+        "seen_at": "2026-11-23T12:41:29.943996329Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:27.974623182Z",
+        "s_lsensor": "2026-11-23T12:41:27.977250636Z",
+        "s_ot": "2026-11-23T12:41:27.978595478Z",
+        "s_plc": "2026-11-23T12:41:27.97595992Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:29.970399013Z",
+        "s_lsensor": "2026-11-23T12:41:29.973257143Z",
+        "s_ot": "2026-11-23T12:41:29.971691747Z",
+        "s_plc": "2026-11-23T12:41:29.974527609Z"
+      }
+    },
+    {
+      "id": "0dd2c07eb5adeeb6f42e300806f521394974874bf26d96805d06cd54f267b203",
+      "thumbprint": "0c14112e5c93cb555908f7ab77f1ee8d5eb97c3e",
+      "subject": "CN=pkiota-m1-p33",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:30Z",
+      "not_after": "2026-12-23T12:41:30Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xdaad82bf44dae2425989169b3476017270deabae036df97424f3b28713351c35",
+        "block": 435,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:31Z",
+        "seen_at": "2026-11-23T12:41:31.944999005Z"
+      },
+      "revoked": {
+        "tx": "0x674b15fdf90c9253bde833f70a70b507eae549cd8b3db45014a6ac7c94315f12",
+        "block": 437,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:33Z",
+        "seen_at": "2026-11-23T12:41:33.943671463Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:31.975543488Z",
+        "s_lsensor": "2026-11-23T12:41:31.974474704Z",
+        "s_ot": "2026-11-23T12:41:31.973308878Z",
+        "s_plc": "2026-11-23T12:41:31.976640156Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:33.969774849Z",
+        "s_lsensor": "2026-11-23T12:41:33.968798251Z",
+        "s_ot": "2026-11-23T12:41:33.972314567Z",
+        "s_plc": "2026-11-23T12:41:33.971012158Z"
+      }
+    },
+    {
+      "id": "78581f1cf66ac46a7121a9d595f4c3489d158be2571af0767693bf5083664b40",
+      "thumbprint": "437bc9229172d568cecca3a3d93e0d48a597ee45",
+      "subject": "CN=pkiota-m1-p34",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:34Z",
+      "not_after": "2026-12-23T12:41:34Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xda054f689627708e7863c98ed662ab9f9cab7c4b17d67a279bfccd14555ae2f9",
+        "block": 439,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:35Z",
+        "seen_at": "2026-11-23T12:41:35.944771319Z"
+      },
+      "revoked": {
+        "tx": "0x61370cd368c88e615279f85e050298fa0230e3531ddec1d2403f408c82f8f18e",
+        "block": 441,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:37Z",
+        "seen_at": "2026-11-23T12:41:37.943856188Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:35.974994291Z",
+        "s_lsensor": "2026-11-23T12:41:35.976279357Z",
+        "s_ot": "2026-11-23T12:41:35.977589658Z",
+        "s_plc": "2026-11-23T12:41:35.978923155Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:37.969857832Z",
+        "s_lsensor": "2026-11-23T12:41:37.972209249Z",
+        "s_ot": "2026-11-23T12:41:37.970922803Z",
+        "s_plc": "2026-11-23T12:41:37.973483513Z"
+      }
+    },
+    {
+      "id": "d6020f975a4746711a6cd1d6410d07ba78a7c1cef594b790d9720555308557d2",
+      "thumbprint": "ec9b9164b2f35f0341e6e8a44b9110e00361416f",
+      "subject": "CN=pkiota-m1-p35",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:38Z",
+      "not_after": "2026-12-23T12:41:38Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xdce063adf50634202907a94035acb7f211331bb4e36d9502424730b212490881",
+        "block": 443,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:39Z",
+        "seen_at": "2026-11-23T12:41:39.944784262Z"
+      },
+      "revoked": {
+        "tx": "0x5bbfcced935b1372f867188fde214205e83083e8ddd825254b964965c8553a38",
+        "block": 445,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:41Z",
+        "seen_at": "2026-11-23T12:41:41.944692692Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:39.977804412Z",
+        "s_lsensor": "2026-11-23T12:41:39.979407952Z",
+        "s_ot": "2026-11-23T12:41:39.975503221Z",
+        "s_plc": "2026-11-23T12:41:39.976789541Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:41.973593726Z",
+        "s_lsensor": "2026-11-23T12:41:41.972309216Z",
+        "s_ot": "2026-11-23T12:41:41.971005369Z",
+        "s_plc": "2026-11-23T12:41:41.975128556Z"
+      }
+    },
+    {
+      "id": "38235332ef34ae3df1bfc9be4a03a08abe4749172a3808d2aa190786dc30e823",
+      "thumbprint": "2eef98fd36faf4b28f7505d8d7bc261764adb3a3",
+      "subject": "CN=pkiota-m1-p36",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:42Z",
+      "not_after": "2026-12-23T12:41:42Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xa7072eed9ff0dc204715c66d38c21d87c3ba5cb00d2306da108dc3f0598e5fb9",
+        "block": 447,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:43Z",
+        "seen_at": "2026-11-23T12:41:43.944763008Z"
+      },
+      "revoked": {
+        "tx": "0xb94f00ed2640974feefcfd1b8f8f166823106e819c81521e8849671c6f65daaf",
+        "block": 449,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:45Z",
+        "seen_at": "2026-11-23T12:41:45.944325343Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:44.002862657Z",
+        "s_lsensor": "2026-11-23T12:41:43.999489432Z",
+        "s_ot": "2026-11-23T12:41:44.001224215Z",
+        "s_plc": "2026-11-23T12:41:43.997713382Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:45.992204462Z",
+        "s_lsensor": "2026-11-23T12:41:45.996761903Z",
+        "s_ot": "2026-11-23T12:41:45.994064868Z",
+        "s_plc": "2026-11-23T12:41:45.990182114Z"
+      }
+    },
+    {
+      "id": "5352a4522e495feeceff94631104b96af3d46a88dbcb22c2ceee073b614507eb",
+      "thumbprint": "67fdd73250e65989a768c697d6385f873f5e9517",
+      "subject": "CN=pkiota-m1-p37",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:46Z",
+      "not_after": "2026-12-23T12:41:46Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x867626d8d2960bab2571c11dd1564b8965330516510f15bc00c5da1ad03556c4",
+        "block": 452,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:48Z",
+        "seen_at": "2026-11-23T12:41:48.944729206Z"
+      },
+      "revoked": {
+        "tx": "0x27116e1deb1d7893983f2331e6411717da473db73dbb9649cb91e7a8d0383030",
+        "block": 454,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:50Z",
+        "seen_at": "2026-11-23T12:41:50.944144973Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:48.972885411Z",
+        "s_lsensor": "2026-11-23T12:41:48.974249668Z",
+        "s_ot": "2026-11-23T12:41:48.972009085Z",
+        "s_plc": "2026-11-23T12:41:48.975381547Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:50.98156864Z",
+        "s_lsensor": "2026-11-23T12:41:50.975466444Z",
+        "s_ot": "2026-11-23T12:41:50.979665294Z",
+        "s_plc": "2026-11-23T12:41:50.977577979Z"
+      }
+    },
+    {
+      "id": "8993dad96fe1edf7958248bf799c473a2f1f4bf7452d097a4492a2be350facbe",
+      "thumbprint": "b6420449640402193e1d5e1afa1468aff5978a5f",
+      "subject": "CN=pkiota-m1-p38",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:51Z",
+      "not_after": "2026-12-23T12:41:51Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x808433a0cb5844cc1e93e1775527d0a5afc58b674cf252470e3d50dabb13a63c",
+        "block": 456,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:52Z",
+        "seen_at": "2026-11-23T12:41:52.94619118Z"
+      },
+      "revoked": {
+        "tx": "0x0074bcad7446235d38891e3d1a94474e17c8be8dd3fa440eafa139e1486e51c8",
+        "block": 458,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:54Z",
+        "seen_at": "2026-11-23T12:41:54.9451692Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:53.000078964Z",
+        "s_lsensor": "2026-11-23T12:41:53.003701652Z",
+        "s_ot": "2026-11-23T12:41:53.005495787Z",
+        "s_plc": "2026-11-23T12:41:53.001889043Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:54.992558279Z",
+        "s_lsensor": "2026-11-23T12:41:54.994680771Z",
+        "s_ot": "2026-11-23T12:41:54.998676199Z",
+        "s_plc": "2026-11-23T12:41:54.996671712Z"
+      }
+    },
+    {
+      "id": "e0415eb97ea168404b01df80fa2d8b477aaee5c09f9bd1db5dc8a252130a5962",
+      "thumbprint": "c8b90a8c7260301b25adfd3919fd9ddfdd6bb11c",
+      "subject": "CN=pkiota-m1-p39",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:41:55Z",
+      "not_after": "2026-12-23T12:41:55Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xd4dc862d2fb3d13a66453295497b764ef6f5eed1812e09f9c5a024c2b57e3495",
+        "block": 460,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:56Z",
+        "seen_at": "2026-11-23T12:41:56.945912243Z"
+      },
+      "revoked": {
+        "tx": "0x94cedaf89efae98afaff7a632079b26db722b9e1cac143d5ac9319d9dbd17003",
+        "block": 462,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:41:58Z",
+        "seen_at": "2026-11-23T12:41:58.943938401Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:41:57.005001024Z",
+        "s_lsensor": "2026-11-23T12:41:57.001416391Z",
+        "s_ot": "2026-11-23T12:41:56.999500674Z",
+        "s_plc": "2026-11-23T12:41:57.0032412Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:41:58.985900148Z",
+        "s_lsensor": "2026-11-23T12:41:58.987916867Z",
+        "s_ot": "2026-11-23T12:41:58.982003216Z",
+        "s_plc": "2026-11-23T12:41:58.98401008Z"
+      }
+    },
+    {
+      "id": "95105e67160f72484c7d65ab9059dc56462e234c475b9f7b664319b168ad29ff",
+      "thumbprint": "02eddf3db96449f7526499a227b1f69647bb6e6e",
+      "subject": "CN=pkiota-m1-p40",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:00Z",
+      "not_after": "2026-12-23T12:42:00Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x09751b376735f8e25a959648e7caeb7f916e58ae180a25b6d648eaef949eb49e",
+        "block": 465,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:01Z",
+        "seen_at": "2026-11-23T12:42:01.94459095Z"
+      },
+      "revoked": {
+        "tx": "0xde9906ba5ada9057c02342b10a88b694469013ea18763a9fa53a998df09f7e03",
+        "block": 467,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:03Z",
+        "seen_at": "2026-11-23T12:42:03.944466548Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:01.975181563Z",
+        "s_lsensor": "2026-11-23T12:42:01.977762233Z",
+        "s_ot": "2026-11-23T12:42:01.97647435Z",
+        "s_plc": "2026-11-23T12:42:01.979047016Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:03.975257952Z",
+        "s_lsensor": "2026-11-23T12:42:03.976651655Z",
+        "s_ot": "2026-11-23T12:42:03.973840951Z",
+        "s_plc": "2026-11-23T12:42:03.972449595Z"
+      }
+    },
+    {
+      "id": "a5257df3a139cbaa54ca6c77bb7d6545051655e4d7623d17c6cbac95fba51e22",
+      "thumbprint": "56836607ce52f12f27f1e98096fbdd78dd64a9eb",
+      "subject": "CN=pkiota-m1-p41",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:04Z",
+      "not_after": "2026-12-23T12:42:04Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x31f8583973f98c1cca5914ab60aeb0bd0266668f2474b44fb789d9e2967be3dc",
+        "block": 469,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:05Z",
+        "seen_at": "2026-11-23T12:42:05.945540272Z"
+      },
+      "revoked": {
+        "tx": "0x91293b00616a4e0e097aa8a239f6948c3282d08c319834e12921ce9669b4f44e",
+        "block": 471,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:07Z",
+        "seen_at": "2026-11-23T12:42:07.945569928Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:06.00653684Z",
+        "s_lsensor": "2026-11-23T12:42:06.004822609Z",
+        "s_ot": "2026-11-23T12:42:06.001148304Z",
+        "s_plc": "2026-11-23T12:42:06.002998373Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:07.998045236Z",
+        "s_lsensor": "2026-11-23T12:42:07.994073073Z",
+        "s_ot": "2026-11-23T12:42:07.996173501Z",
+        "s_plc": "2026-11-23T12:42:07.992010952Z"
+      }
+    },
+    {
+      "id": "c8011a20f07085ad89f77f0e92f023bbabe98844deb5aa380b772e6fd9bdb992",
+      "thumbprint": "345ee15d286fffc3caad4cf28e8a4dd59562cbcc",
+      "subject": "CN=pkiota-m1-p42",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:08Z",
+      "not_after": "2026-12-23T12:42:08Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x7995de54b764eb3dd1f40611e922cacc24a54e9ec5ead837363ad3b2f662bd8f",
+        "block": 474,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:10Z",
+        "seen_at": "2026-11-23T12:42:10.945369163Z"
+      },
+      "revoked": {
+        "tx": "0x31220ff8a1b16a34382686aa45cfe3bae11ee4041be3bf6edd48bc6f0e643292",
+        "block": 476,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:12Z",
+        "seen_at": "2026-11-23T12:42:12.94487493Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:11.001763373Z",
+        "s_lsensor": "2026-11-23T12:42:10.999989094Z",
+        "s_ot": "2026-11-23T12:42:11.003591768Z",
+        "s_plc": "2026-11-23T12:42:11.005295056Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:12.99290704Z",
+        "s_lsensor": "2026-11-23T12:42:12.994970391Z",
+        "s_ot": "2026-11-23T12:42:12.997305705Z",
+        "s_plc": "2026-11-23T12:42:12.990773044Z"
+      }
+    },
+    {
+      "id": "f51f87c794122efe8bdd569a1f0b24b1ddcfe7c45bfeebf2e590012e5d5b62f0",
+      "thumbprint": "a9b381f57f9ee2a56c616dc51c5401914d49dacc",
+      "subject": "CN=pkiota-m1-p43",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:14Z",
+      "not_after": "2026-12-23T12:42:14Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x7d8b988d4316381e55691e68ae1c9ec9b26cfeaf3a124dfe0a6a78c9023d3a26",
+        "block": 479,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:15Z",
+        "seen_at": "2026-11-23T12:42:15.945785867Z"
+      },
+      "revoked": {
+        "tx": "0xd7db6b65a66623bad2991bffcadf36bebabc38f895ca7ede74d550aae8462bc0",
+        "block": 481,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:17Z",
+        "seen_at": "2026-11-23T12:42:17.944947127Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:16.000800489Z",
+        "s_lsensor": "2026-11-23T12:42:16.004326866Z",
+        "s_ot": "2026-11-23T12:42:16.002558004Z",
+        "s_plc": "2026-11-23T12:42:15.998962197Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:17.995042321Z",
+        "s_lsensor": "2026-11-23T12:42:17.990887038Z",
+        "s_ot": "2026-11-23T12:42:17.99697878Z",
+        "s_plc": "2026-11-23T12:42:17.992992292Z"
+      }
+    },
+    {
+      "id": "4d60f4a28243bb2350f7d5f59474c554706a4fc1e679de62a510c18245bbc969",
+      "thumbprint": "cd678c13a02c899eab7b31cb0df4419a3f8b8243",
+      "subject": "CN=pkiota-m1-p44",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:19Z",
+      "not_after": "2026-12-23T12:42:19Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x83af298d4795556527d9353bfe6fd09279e41eccd1ecc84461b1d7636169d70b",
+        "block": 484,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:20Z",
+        "seen_at": "2026-11-23T12:42:20.944755159Z"
+      },
+      "revoked": {
+        "tx": "0x9e6070d60416efa9da151821fa87d5c06f95a28ed3fc75f7dd09c648f9fbc27a",
+        "block": 486,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:22Z",
+        "seen_at": "2026-11-23T12:42:22.944024847Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:20.973802737Z",
+        "s_lsensor": "2026-11-23T12:42:20.971554646Z",
+        "s_ot": "2026-11-23T12:42:20.970484747Z",
+        "s_plc": "2026-11-23T12:42:20.972682171Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:22.974382478Z",
+        "s_lsensor": "2026-11-23T12:42:22.97310769Z",
+        "s_ot": "2026-11-23T12:42:22.971831488Z",
+        "s_plc": "2026-11-23T12:42:22.970541308Z"
+      }
+    },
+    {
+      "id": "70594e5201af0d4c07a2d0b5ad2332149f4fa1ff2e1e8c9631e46123daa5b58a",
+      "thumbprint": "1ce4e4722ecc7e3d7dc1a45e4790e41756aae293",
+      "subject": "CN=pkiota-m1-p45",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:23Z",
+      "not_after": "2026-12-23T12:42:23Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x386dab533c1d62a8f2e8b20fe1bc91dde635fd087d7d9e921538d13398771383",
+        "block": 488,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:24Z",
+        "seen_at": "2026-11-23T12:42:24.94628446Z"
+      },
+      "revoked": {
+        "tx": "0x8a9ef3afdeac5dc3431ae3e120c57dd5650204eabd1b9a70c27c850864827f4f",
+        "block": 490,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:26Z",
+        "seen_at": "2026-11-23T12:42:26.945768882Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:25.005093148Z",
+        "s_lsensor": "2026-11-23T12:42:25.001966922Z",
+        "s_ot": "2026-11-23T12:42:25.000223224Z",
+        "s_plc": "2026-11-23T12:42:25.003378117Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:26.994522113Z",
+        "s_lsensor": "2026-11-23T12:42:26.996876344Z",
+        "s_ot": "2026-11-23T12:42:26.999234285Z",
+        "s_plc": "2026-11-23T12:42:26.992520789Z"
+      }
+    },
+    {
+      "id": "69220cd0f23309bd7aea25dcbdfeadc19c986e67e24d65d793ed6e39581bc388",
+      "thumbprint": "14a60ed353753ffd938fd5d5b74c8383ec68cfe3",
+      "subject": "CN=pkiota-m1-p46",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:27Z",
+      "not_after": "2026-12-23T12:42:27Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xc7dd3072f13c74713e9fb4419ce19b9bcd2539fa88d3fbe48cadd446c5f41748",
+        "block": 492,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:28Z",
+        "seen_at": "2026-11-23T12:42:28.944541662Z"
+      },
+      "revoked": {
+        "tx": "0x58a350c4debb6df1ae8b3fb31865bcd37651ecc65e35d058aadbdfd530fc7fd1",
+        "block": 494,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:30Z",
+        "seen_at": "2026-11-23T12:42:30.944646792Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:28.972779217Z",
+        "s_lsensor": "2026-11-23T12:42:28.974027502Z",
+        "s_ot": "2026-11-23T12:42:28.97527309Z",
+        "s_plc": "2026-11-23T12:42:28.976798767Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:30.974736959Z",
+        "s_lsensor": "2026-11-23T12:42:30.973462479Z",
+        "s_ot": "2026-11-23T12:42:30.970612033Z",
+        "s_plc": "2026-11-23T12:42:30.972166079Z"
+      }
+    },
+    {
+      "id": "c10a3fc2272e018888faf7c21cbb6d3b3f14d87c93744c1c3919fd218c1010d2",
+      "thumbprint": "b7cfc3616e56abc3c8ef994e9ee0f599f93e75f4",
+      "subject": "CN=pkiota-m1-p47",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:31Z",
+      "not_after": "2026-12-23T12:42:31Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xeb195827df07800e7251b1fbed1eaf124af632345caf44b36a6af64d0dbf797f",
+        "block": 496,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:32Z",
+        "seen_at": "2026-11-23T12:42:32.944091357Z"
+      },
+      "revoked": {
+        "tx": "0x218b6bbb3da7bef088ca14f2f90db155565268432657157f6ee7af17b8af38ba",
+        "block": 498,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:34Z",
+        "seen_at": "2026-11-23T12:42:34.945720419Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:32.995800558Z",
+        "s_lsensor": "2026-11-23T12:42:32.997552856Z",
+        "s_ot": "2026-11-23T12:42:32.999308228Z",
+        "s_plc": "2026-11-23T12:42:33.000963565Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:34.997474638Z",
+        "s_lsensor": "2026-11-23T12:42:34.993734192Z",
+        "s_ot": "2026-11-23T12:42:34.995628134Z",
+        "s_plc": "2026-11-23T12:42:34.991821258Z"
+      }
+    },
+    {
+      "id": "3568e9333e3aeed3b5a607f8d8bfa3d3288c305c06c9be06f6d43a97941efab9",
+      "thumbprint": "4334c0dab58778126e5be3a8c93efda71790d374",
+      "subject": "CN=pkiota-m1-p48",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:36Z",
+      "not_after": "2026-12-23T12:42:36Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xe469b18cc1c64c6f417b59ef4f1d944f9983a17dd47f0277a2a6fa60fc8a1bf6",
+        "block": 501,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:37Z",
+        "seen_at": "2026-11-23T12:42:37.944591533Z"
+      },
+      "revoked": {
+        "tx": "0x743d530ca50b7f76d067420ace4e5e6d1f155896e24d8f9bef8f9e12912304f0",
+        "block": 503,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:39Z",
+        "seen_at": "2026-11-23T12:42:39.944443767Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:37.976580511Z",
+        "s_lsensor": "2026-11-23T12:42:37.980695543Z",
+        "s_ot": "2026-11-23T12:42:37.977940416Z",
+        "s_plc": "2026-11-23T12:42:37.979310895Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:39.970887738Z",
+        "s_lsensor": "2026-11-23T12:42:39.973501092Z",
+        "s_ot": "2026-11-23T12:42:39.974853179Z",
+        "s_plc": "2026-11-23T12:42:39.972201497Z"
+      }
+    },
+    {
+      "id": "2382855e1f9a42680751e34453c2335a3c83fb3791eb055a388fce95ab5940a9",
+      "thumbprint": "4f6fe680e528bc8cf2b916a924f2afc2d205c43e",
+      "subject": "CN=pkiota-m1-p49",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:40Z",
+      "not_after": "2026-12-23T12:42:40Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x36fb4c1466f094d5653db3facbc7eda481e8dab9df4b81d7cc99ce24536036ea",
+        "block": 505,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:41Z",
+        "seen_at": "2026-11-23T12:42:41.944500673Z"
+      },
+      "revoked": {
+        "tx": "0xec5b9e06695ad6855a05657844a705908f4523f6ce95db92a3ec8a87e886f137",
+        "block": 507,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:43Z",
+        "seen_at": "2026-11-23T12:42:43.944025602Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:41.976489438Z",
+        "s_lsensor": "2026-11-23T12:42:41.979066775Z",
+        "s_ot": "2026-11-23T12:42:41.975170426Z",
+        "s_plc": "2026-11-23T12:42:41.977737693Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:43.989282737Z",
+        "s_lsensor": "2026-11-23T12:42:43.995160802Z",
+        "s_ot": "2026-11-23T12:42:43.993259156Z",
+        "s_plc": "2026-11-23T12:42:43.991312983Z"
+      }
+    },
+    {
+      "id": "fc0a37405c11a1494fa4c8f2a41a31af5965316b24d65da393593f8574ead08d",
+      "thumbprint": "ea2d4605d27fb4543b98aacc108ec2d581f0c1f2",
+      "subject": "CN=pkiota-m1-p50",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:44Z",
+      "not_after": "2026-12-23T12:42:44Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xa85e00c520c659545179f187e5054861cce5db8fa1965eff598f1e93e90f6577",
+        "block": 509,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:45Z",
+        "seen_at": "2026-11-23T12:42:45.946135079Z"
+      },
+      "revoked": {
+        "tx": "0x880e8871b9a19a7ea6b9f2d870ff783fca86bbf5ffdb283e82a58b6bde32b165",
+        "block": 511,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:47Z",
+        "seen_at": "2026-11-23T12:42:47.944214713Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:46.001250588Z",
+        "s_lsensor": "2026-11-23T12:42:45.999478301Z",
+        "s_ot": "2026-11-23T12:42:46.003036961Z",
+        "s_plc": "2026-11-23T12:42:46.004782282Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:47.968863246Z",
+        "s_lsensor": "2026-11-23T12:42:47.967764088Z",
+        "s_ot": "2026-11-23T12:42:47.96662108Z",
+        "s_plc": "2026-11-23T12:42:47.969956814Z"
+      }
+    },
+    {
+      "id": "a361b36a97ce4ca5f55cf85599fa9fa07fcc82f2ae7ccb7546a627c3c035ce61",
+      "thumbprint": "36e93875b815310d5bdfc896fdf923be5dc9ebef",
+      "subject": "CN=pkiota-m1-p51",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:48Z",
+      "not_after": "2026-12-23T12:42:48Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xd1e9fbfcdeaa7114839cca4f312d1352b11defdceec003c35c597441a34b5307",
+        "block": 513,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:49Z",
+        "seen_at": "2026-11-23T12:42:49.944729342Z"
+      },
+      "revoked": {
+        "tx": "0x42c21c139b88e2014e4fa7cc8ce139686465b11d33aa5d12530b6c34ce171696",
+        "block": 515,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:51Z",
+        "seen_at": "2026-11-23T12:42:51.95429207Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:49.997355581Z",
+        "s_lsensor": "2026-11-23T12:42:49.999129549Z",
+        "s_ot": "2026-11-23T12:42:50.000850139Z",
+        "s_plc": "2026-11-23T12:42:50.002603931Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:52.003736034Z",
+        "s_lsensor": "2026-11-23T12:42:51.999632709Z",
+        "s_ot": "2026-11-23T12:42:52.00169501Z",
+        "s_plc": "2026-11-23T12:42:52.005671513Z"
+      }
+    },
+    {
+      "id": "ba52714998c3526edca517a8c8586aed0687f8d9c99448bfebadfba316944b21",
+      "thumbprint": "21fa214dd603e133ffe22755af2f92680c7e4ff8",
+      "subject": "CN=pkiota-m1-p52",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:52Z",
+      "not_after": "2026-12-23T12:42:52Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xf4e2b0df6d8ac73da1fbc0099274a4b811428f3c8323f3c132dc021eb0b732e8",
+        "block": 517,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:53Z",
+        "seen_at": "2026-11-23T12:42:53.944699516Z"
+      },
+      "revoked": {
+        "tx": "0x9a6ce7f828e296ed877450c40ffd1e2764c977b05b0cdb04b8149a96fcf6fb5a",
+        "block": 519,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:55Z",
+        "seen_at": "2026-11-23T12:42:55.943866056Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:53.976431593Z",
+        "s_lsensor": "2026-11-23T12:42:53.980306876Z",
+        "s_ot": "2026-11-23T12:42:53.977945909Z",
+        "s_plc": "2026-11-23T12:42:53.979322843Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:55.972380459Z",
+        "s_lsensor": "2026-11-23T12:42:55.971079776Z",
+        "s_ot": "2026-11-23T12:42:55.969776284Z",
+        "s_plc": "2026-11-23T12:42:55.973965313Z"
+      }
+    },
+    {
+      "id": "a9113c7472972113bc0a4769097ebe3f649c0b201692c80375864c71fbcd4293",
+      "thumbprint": "3cc1c6c7581659cd82dd0b288981c9a7590eef63",
+      "subject": "CN=pkiota-m1-p53",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:42:56Z",
+      "not_after": "2026-12-23T12:42:56Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x6685c5db57daa8ef0a7248373a4c132cbf51958c483cb30f8e8654acc492fa15",
+        "block": 521,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:57Z",
+        "seen_at": "2026-11-23T12:42:57.944676881Z"
+      },
+      "revoked": {
+        "tx": "0xb01b6e6e5bf9002a92c1a74c56919935c3716d27e8fd52c23d6d5addba9d6eb8",
+        "block": 523,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:42:59Z",
+        "seen_at": "2026-11-23T12:42:59.943868423Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:42:57.998831059Z",
+        "s_lsensor": "2026-11-23T12:42:57.995200366Z",
+        "s_ot": "2026-11-23T12:42:57.996993726Z",
+        "s_plc": "2026-11-23T12:42:58.000662298Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:42:59.992557587Z",
+        "s_lsensor": "2026-11-23T12:42:59.990554506Z",
+        "s_ot": "2026-11-23T12:42:59.988575186Z",
+        "s_plc": "2026-11-23T12:42:59.994508464Z"
+      }
+    },
+    {
+      "id": "1ccfbce87873f193dff941c47bae31d7a6add2a436755859aa1e4773b555a65d",
+      "thumbprint": "06e9701c2e968541a500e058dd2030ac8fb3bff8",
+      "subject": "CN=pkiota-m1-p54",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:00Z",
+      "not_after": "2026-12-23T12:43:00Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xb6fe8762e477e46f4f50e3aeb196d20e140745ad412c0f97ee9074833269170c",
+        "block": 525,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:01Z",
+        "seen_at": "2026-11-23T12:43:01.945375886Z"
+      },
+      "revoked": {
+        "tx": "0x1d78d9712f57d645d8a62d5c1e07aa7ed687318e1939f70d3253eea733e54014",
+        "block": 527,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:03Z",
+        "seen_at": "2026-11-23T12:43:03.944802877Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:02.003421852Z",
+        "s_lsensor": "2026-11-23T12:43:02.005175641Z",
+        "s_ot": "2026-11-23T12:43:02.006845591Z",
+        "s_plc": "2026-11-23T12:43:01.991531993Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:03.992757163Z",
+        "s_lsensor": "2026-11-23T12:43:03.994745503Z",
+        "s_ot": "2026-11-23T12:43:03.998685597Z",
+        "s_plc": "2026-11-23T12:43:03.996818948Z"
+      }
+    },
+    {
+      "id": "d9394277f2691de44c1701e81ed8db790053d5e9c6541da328c066d30472e159",
+      "thumbprint": "cfda6cb1d876d6f24e867663ad78d7fae76519bd",
+      "subject": "CN=pkiota-m1-p55",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:04Z",
+      "not_after": "2026-12-23T12:43:04Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xb52c3708a6d57f8bba29d72cf4ca8b2864bd47e4ae1185e668be490cca601fc4",
+        "block": 529,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:05Z",
+        "seen_at": "2026-11-23T12:43:05.944265425Z"
+      },
+      "revoked": {
+        "tx": "0x629d38fe5c86c4a5b86c27aa80644794c22100d4f12829522af632d6b08c3e09",
+        "block": 531,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:07Z",
+        "seen_at": "2026-11-23T12:43:07.944069265Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:05.978821328Z",
+        "s_lsensor": "2026-11-23T12:43:05.980175652Z",
+        "s_ot": "2026-11-23T12:43:05.976473051Z",
+        "s_plc": "2026-11-23T12:43:05.977552332Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:07.974023398Z",
+        "s_lsensor": "2026-11-23T12:43:07.971439122Z",
+        "s_ot": "2026-11-23T12:43:07.972725444Z",
+        "s_plc": "2026-11-23T12:43:07.970158108Z"
+      }
+    },
+    {
+      "id": "cad86ab82a99b7f3e8fbc2caccdd67cafde794ec84767e0d0bc834a81c1c2529",
+      "thumbprint": "eaab89d19d850509eea1705dfa2c1922da1a7032",
+      "subject": "CN=pkiota-m1-p56",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:08Z",
+      "not_after": "2026-12-23T12:43:08Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xaeff439df1ec2b3883b412f27ef431b84b51b76cceb1c751a7de35393e28e96d",
+        "block": 533,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:09Z",
+        "seen_at": "2026-11-23T12:43:09.945002412Z"
+      },
+      "revoked": {
+        "tx": "0xca24860c45a092eb7d6c5ceac47ec144b8eb4d9209df044535c9039b65533da8",
+        "block": 535,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:11Z",
+        "seen_at": "2026-11-23T12:43:11.943846009Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:10.002432337Z",
+        "s_lsensor": "2026-11-23T12:43:09.998792319Z",
+        "s_ot": "2026-11-23T12:43:10.000671342Z",
+        "s_plc": "2026-11-23T12:43:10.004218449Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:11.96974226Z",
+        "s_lsensor": "2026-11-23T12:43:11.967316538Z",
+        "s_ot": "2026-11-23T12:43:11.968415191Z",
+        "s_plc": "2026-11-23T12:43:11.96620372Z"
+      }
+    },
+    {
+      "id": "0f0fc51054570334fa5968a256e046ffb77edfc78ab5e698ab5b222aa36869a2",
+      "thumbprint": "790b6ab4b88e052021df5ced64c532e7bc0824aa",
+      "subject": "CN=pkiota-m1-p57",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:12Z",
+      "not_after": "2026-12-23T12:43:12Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x299481f47f8467a96ba26a6e94132040337bf82e5100c15ccabd69430ebd6973",
+        "block": 537,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:13Z",
+        "seen_at": "2026-11-23T12:43:13.944151081Z"
+      },
+      "revoked": {
+        "tx": "0xbacd9b98d125d9cdd913a10845825511251aebf9259ee9c72624cfe220a5890f",
+        "block": 539,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:15Z",
+        "seen_at": "2026-11-23T12:43:15.945632851Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:13.972462666Z",
+        "s_lsensor": "2026-11-23T12:43:13.973777533Z",
+        "s_ot": "2026-11-23T12:43:13.970303689Z",
+        "s_plc": "2026-11-23T12:43:13.971624266Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:16.001223558Z",
+        "s_lsensor": "2026-11-23T12:43:15.994317471Z",
+        "s_ot": "2026-11-23T12:43:15.98966958Z",
+        "s_plc": "2026-11-23T12:43:15.996330838Z"
+      }
+    },
+    {
+      "id": "72658a824faecebe0830a0fe9e0b42bdcc9c606e9a95373a85ce036159f171b4",
+      "thumbprint": "010fba17a3e0783497efa37970756e7ffd8afe3b",
+      "subject": "CN=pkiota-m1-p58",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:16Z",
+      "not_after": "2026-12-23T12:43:16Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xd2f9ab1bd7f934ce7714539aefa5f9f3b648fe4985733a2dc3bd81eba59e06f8",
+        "block": 541,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:17Z",
+        "seen_at": "2026-11-23T12:43:17.944241476Z"
+      },
+      "revoked": {
+        "tx": "0xf75a44e283f7dfadc3f05256392b8bd24162a1f70103652b8334bddc4341eee6",
+        "block": 543,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:19Z",
+        "seen_at": "2026-11-23T12:43:19.944295842Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:17.976691943Z",
+        "s_lsensor": "2026-11-23T12:43:17.975404519Z",
+        "s_ot": "2026-11-23T12:43:17.97382246Z",
+        "s_plc": "2026-11-23T12:43:17.978009371Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:19.9728793Z",
+        "s_lsensor": "2026-11-23T12:43:19.974499501Z",
+        "s_ot": "2026-11-23T12:43:19.971581559Z",
+        "s_plc": "2026-11-23T12:43:19.975880364Z"
+      }
+    },
+    {
+      "id": "82ca175a00736ac69f54ae26abd7172720c861b650d25dd10083d3732fc0cbbb",
+      "thumbprint": "29d99013b2f41d33c66631cc6c5faf22eb4e061f",
+      "subject": "CN=pkiota-m1-p59",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:20Z",
+      "not_after": "2026-12-23T12:43:20Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xe738be951d3c535ff4fe594cbce030e6f018fb1c69bb06209fdf7dec9b68bb81",
+        "block": 545,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:21Z",
+        "seen_at": "2026-11-23T12:43:21.945604172Z"
+      },
+      "revoked": {
+        "tx": "0xa1e9173b1084374751fa3fe820011e09cd717908b96d728f90047f83903cd8e7",
+        "block": 547,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:23Z",
+        "seen_at": "2026-11-23T12:43:23.944819267Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:22.004610672Z",
+        "s_lsensor": "2026-11-23T12:43:22.001056625Z",
+        "s_ot": "2026-11-23T12:43:22.0028047Z",
+        "s_plc": "2026-11-23T12:43:21.999176779Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:23.99726956Z",
+        "s_lsensor": "2026-11-23T12:43:23.993181608Z",
+        "s_ot": "2026-11-23T12:43:23.995121463Z",
+        "s_plc": "2026-11-23T12:43:23.991278947Z"
+      }
+    },
+    {
+      "id": "3fc692e698dfe50af07596355aa949e41339b8ef5490f24cc7c114dc21c25364",
+      "thumbprint": "0cb3e14edb7ca465246ffa2c2d51ca6765c64385",
+      "subject": "CN=pkiota-m1-p60",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:24Z",
+      "not_after": "2026-12-23T12:43:24Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x2fa43c014aba9e0886f4eb69afe1db51cef26cb335d23a94edc0560a965ed557",
+        "block": 549,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:25Z",
+        "seen_at": "2026-11-23T12:43:25.944072551Z"
+      },
+      "revoked": {
+        "tx": "0x4517f1dfbdca9dde6b95f6f6a20c3fedfa933b5b3a9a1ba5dda52990570c8fce",
+        "block": 551,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:27Z",
+        "seen_at": "2026-11-23T12:43:27.944453165Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:25.976593451Z",
+        "s_lsensor": "2026-11-23T12:43:25.975330968Z",
+        "s_ot": "2026-11-23T12:43:25.974065933Z",
+        "s_plc": "2026-11-23T12:43:25.978172331Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:27.967216445Z",
+        "s_lsensor": "2026-11-23T12:43:27.966134949Z",
+        "s_ot": "2026-11-23T12:43:27.968393165Z",
+        "s_plc": "2026-11-23T12:43:27.969471238Z"
+      }
+    },
+    {
+      "id": "a77d7e38593d662f6a8dd3293704078872fd24cceff33c0c4f67b8ec2a7adcbe",
+      "thumbprint": "338a71d8dc10a11845f8225c797a495f09dec18b",
+      "subject": "CN=pkiota-m1-p61",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:28Z",
+      "not_after": "2026-12-23T12:43:28Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xe710cbad92cac25bb677887c9542e001324ec0272dcd36db66f48bd060d71692",
+        "block": 553,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:29Z",
+        "seen_at": "2026-11-23T12:43:29.945220333Z"
+      },
+      "revoked": {
+        "tx": "0xa0323188edad4de5b791c3fd11f0e1b869d1f88fb70ccf2ec0c6afc258bca420",
+        "block": 555,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:31Z",
+        "seen_at": "2026-11-23T12:43:31.944341172Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:29.999769046Z",
+        "s_lsensor": "2026-11-23T12:43:30.001590138Z",
+        "s_ot": "2026-11-23T12:43:30.005154741Z",
+        "s_plc": "2026-11-23T12:43:30.003339936Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:31.970859823Z",
+        "s_lsensor": "2026-11-23T12:43:31.97505227Z",
+        "s_ot": "2026-11-23T12:43:31.973775627Z",
+        "s_plc": "2026-11-23T12:43:31.972520037Z"
+      }
+    },
+    {
+      "id": "a983f4efb7dae2acd24fdb13a125808c5becd8db4a5ad0e5a82158cb64d10b3e",
+      "thumbprint": "4b634b3984a9dc6ca15bfba9125a351f22cbdaaf",
+      "subject": "CN=pkiota-m1-p62",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:32Z",
+      "not_after": "2026-12-23T12:43:32Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x0f029f471d5b1b1e35a300bf4e438c882c0adfd6266ad370fbd6a0154e21b93d",
+        "block": 557,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:33Z",
+        "seen_at": "2026-11-23T12:43:33.9452151Z"
+      },
+      "revoked": {
+        "tx": "0x35ae724f37a4af48aaf03bbd2a2b40f7643ed77f52ded1917f7d6b1e5d7a22eb",
+        "block": 559,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:35Z",
+        "seen_at": "2026-11-23T12:43:35.94463032Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:34.001888139Z",
+        "s_lsensor": "2026-11-23T12:43:34.003548166Z",
+        "s_ot": "2026-11-23T12:43:33.998345702Z",
+        "s_plc": "2026-11-23T12:43:34.000137089Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:35.973721527Z",
+        "s_lsensor": "2026-11-23T12:43:35.972708463Z",
+        "s_ot": "2026-11-23T12:43:35.971112125Z",
+        "s_plc": "2026-11-23T12:43:35.975277233Z"
+      }
+    },
+    {
+      "id": "bdf3739afa279b6431babcba23d813ec56456acb026f83c4bef97315dbcc7e38",
+      "thumbprint": "0ccf46eefcfa8cf54cdecb8c4e6c39af1cd069fd",
+      "subject": "CN=pkiota-m1-p63",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:36Z",
+      "not_after": "2026-12-23T12:43:36Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x9e5e5c423379459cd16b339ed179e229152d1be8e3c8986dfb7e4e2cfe624a94",
+        "block": 561,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:37Z",
+        "seen_at": "2026-11-23T12:43:37.946212448Z"
+      },
+      "revoked": {
+        "tx": "0x0f8ffd22318631769888b1e211053447a75cee715ca17082c5dd6c55e681660b",
+        "block": 563,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:39Z",
+        "seen_at": "2026-11-23T12:43:39.944355434Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:38.00156816Z",
+        "s_lsensor": "2026-11-23T12:43:37.999769061Z",
+        "s_ot": "2026-11-23T12:43:38.003326888Z",
+        "s_plc": "2026-11-23T12:43:37.997845622Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:39.974121872Z",
+        "s_lsensor": "2026-11-23T12:43:39.975410085Z",
+        "s_ot": "2026-11-23T12:43:39.972838889Z",
+        "s_plc": "2026-11-23T12:43:39.971782234Z"
+      }
+    },
+    {
+      "id": "ea493229b89722d1843c9e6e76ae8205a2dc424d4fdff2def939076152cb75f9",
+      "thumbprint": "e7d36691b4fbc2df1a11d2931c2a901f038fae21",
+      "subject": "CN=pkiota-m1-p64",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:41Z",
+      "not_after": "2026-12-23T12:43:41Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x8aab01887a19a2f6c93fbb608a847788a06550460f2b9b2b35a519727400270c",
+        "block": 566,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:42Z",
+        "seen_at": "2026-11-23T12:43:42.945118277Z"
+      },
+      "revoked": {
+        "tx": "0x93e8b5a8d782d5fa33f8b8f556ab1e30e07263f5575dea66216068d975a65bf9",
+        "block": 568,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:44Z",
+        "seen_at": "2026-11-23T12:43:44.944449457Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:42.978448715Z",
+        "s_lsensor": "2026-11-23T12:43:42.979755122Z",
+        "s_ot": "2026-11-23T12:43:42.975848992Z",
+        "s_plc": "2026-11-23T12:43:42.976893319Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:44.971241539Z",
+        "s_lsensor": "2026-11-23T12:43:44.969985636Z",
+        "s_ot": "2026-11-23T12:43:44.973868236Z",
+        "s_plc": "2026-11-23T12:43:44.972855522Z"
+      }
+    },
+    {
+      "id": "7aedca979b264c282a8e980cf6e3ce71153484556d528816beff3cb9de473d76",
+      "thumbprint": "53d5de3ace8ec569978a996c8efad58b75559992",
+      "subject": "CN=pkiota-m1-p65",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:45Z",
+      "not_after": "2026-12-23T12:43:45Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x79f2d84a8500fadbcdf5870beeeb80f06ca66dc9415eedfc9bf99231bc8b8306",
+        "block": 570,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:46Z",
+        "seen_at": "2026-11-23T12:43:46.945283449Z"
+      },
+      "revoked": {
+        "tx": "0xd4d7af8d42bb448e246a12b8f8f0e884fa8deff5ae077222033c6ce87c236a8a",
+        "block": 572,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:48Z",
+        "seen_at": "2026-11-23T12:43:48.945196439Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:47.00267126Z",
+        "s_lsensor": "2026-11-23T12:43:47.000850206Z",
+        "s_ot": "2026-11-23T12:43:46.998881735Z",
+        "s_plc": "2026-11-23T12:43:47.004450344Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:48.99523895Z",
+        "s_lsensor": "2026-11-23T12:43:48.991135119Z",
+        "s_ot": "2026-11-23T12:43:48.9971625Z",
+        "s_plc": "2026-11-23T12:43:48.993273566Z"
+      }
+    },
+    {
+      "id": "f8a090a8ede942d9dd7e04f216508dd434e096ea3194a211bfdb1a67ddb15045",
+      "thumbprint": "edc4dfc5f7c6a3ca1bd0d130607f2e61963826b8",
+      "subject": "CN=pkiota-m1-p66",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:49Z",
+      "not_after": "2026-12-23T12:43:49Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x82314d3a4d51780f12857438f9a8629cc2bfa77b107497a10bb5446ed60a4482",
+        "block": 574,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:50Z",
+        "seen_at": "2026-11-23T12:43:50.944042535Z"
+      },
+      "revoked": {
+        "tx": "0xc641929056d8b47d1ee9027637a566639bb39cfa5c60fdd752d7790e9da1ee3d",
+        "block": 576,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:52Z",
+        "seen_at": "2026-11-23T12:43:52.944110816Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:50.974301005Z",
+        "s_lsensor": "2026-11-23T12:43:50.976874125Z",
+        "s_ot": "2026-11-23T12:43:50.978170412Z",
+        "s_plc": "2026-11-23T12:43:50.975580618Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:52.973793146Z",
+        "s_lsensor": "2026-11-23T12:43:52.969873124Z",
+        "s_ot": "2026-11-23T12:43:52.971413353Z",
+        "s_plc": "2026-11-23T12:43:52.972445434Z"
+      }
+    },
+    {
+      "id": "0a7bac4f7ebbd4b7f83328ce1cfc926a8a3efb4288675f1da5e398264e25ef4c",
+      "thumbprint": "5f37a93566a9fad3658ea80dc1628cfeff1d3bb1",
+      "subject": "CN=pkiota-m1-p67",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:53Z",
+      "not_after": "2026-12-23T12:43:53Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x43af58e3d8bb0f2c433c911079811c0340e4259f38dfb4d83b4fd248465a03c7",
+        "block": 578,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:54Z",
+        "seen_at": "2026-11-23T12:43:54.944080939Z"
+      },
+      "revoked": {
+        "tx": "0x3932f76abb4f41ada508a303feedfee85f337b6465e7080feb51ef2e0899651b",
+        "block": 580,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:56Z",
+        "seen_at": "2026-11-23T12:43:56.945433566Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:54.997826791Z",
+        "s_lsensor": "2026-11-23T12:43:54.999583113Z",
+        "s_ot": "2026-11-23T12:43:55.003032152Z",
+        "s_plc": "2026-11-23T12:43:55.001369494Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:43:56.998102158Z",
+        "s_lsensor": "2026-11-23T12:43:56.99215257Z",
+        "s_ot": "2026-11-23T12:43:56.994143072Z",
+        "s_plc": "2026-11-23T12:43:56.99622586Z"
+      }
+    },
+    {
+      "id": "4efe2b9658ee74db5693b08618de062707f6462f051ef3102a0cf267219e0c57",
+      "thumbprint": "5bdf0c6cc818d9523aeb58bb2fa0d4d9cb622388",
+      "subject": "CN=pkiota-m1-p68",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:43:57Z",
+      "not_after": "2026-12-23T12:43:57Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x04129facf93355402586ab95becfa601bbc51d6d7606eef4af19a621701f9ab7",
+        "block": 582,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:43:58Z",
+        "seen_at": "2026-11-23T12:43:58.944970527Z"
+      },
+      "revoked": {
+        "tx": "0x0714a477ee7e9568cffa141f73c3328791f81e33a2681b62d13d53e9189874ad",
+        "block": 584,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:00Z",
+        "seen_at": "2026-11-23T12:44:00.944183834Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:43:59.003430958Z",
+        "s_lsensor": "2026-11-23T12:43:59.001617349Z",
+        "s_ot": "2026-11-23T12:43:58.997933124Z",
+        "s_plc": "2026-11-23T12:43:58.999835367Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:00.971473978Z",
+        "s_lsensor": "2026-11-23T12:44:00.970153671Z",
+        "s_ot": "2026-11-23T12:44:00.97409668Z",
+        "s_plc": "2026-11-23T12:44:00.972775852Z"
+      }
+    },
+    {
+      "id": "d551b97d1fc6dedcb01107856da2905e4512000ba6b8d72a27cb163e7c75a2d3",
+      "thumbprint": "cc9273aa655778ced9b8d0d7310a62ee1a72e313",
+      "subject": "CN=pkiota-m1-p69",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:01Z",
+      "not_after": "2026-12-23T12:44:01Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x433e62f47038f5b9c1bd700aae47148871e4d4be69a533c0cf999e8c810675c5",
+        "block": 586,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:02Z",
+        "seen_at": "2026-11-23T12:44:02.945449777Z"
+      },
+      "revoked": {
+        "tx": "0x83bf52fa313643146c6a176480d42507d895fbf220ec8b6b525be105d93bccab",
+        "block": 588,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:04Z",
+        "seen_at": "2026-11-23T12:44:04.943795719Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:03.004744956Z",
+        "s_lsensor": "2026-11-23T12:44:02.999403375Z",
+        "s_ot": "2026-11-23T12:44:03.001205003Z",
+        "s_plc": "2026-11-23T12:44:03.003003168Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:04.974571376Z",
+        "s_lsensor": "2026-11-23T12:44:04.971671401Z",
+        "s_ot": "2026-11-23T12:44:04.970366584Z",
+        "s_plc": "2026-11-23T12:44:04.973003899Z"
+      }
+    },
+    {
+      "id": "b1dff65672a33f9f8cff76dc954b5e32f5ed2bf5ee40dae6d1f8f8554cb68e41",
+      "thumbprint": "994cfee511d6668aa3e634f373a1ac3ac5606dd7",
+      "subject": "CN=pkiota-m1-p70",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:05Z",
+      "not_after": "2026-12-23T12:44:05Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xa5896d487095cc3b5afed0557fdc1d1f0f00a4cc9290a8117f3a967a16342051",
+        "block": 590,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:06Z",
+        "seen_at": "2026-11-23T12:44:06.946066452Z"
+      },
+      "revoked": {
+        "tx": "0x4cd69ce21dae45f902498606de42acbd7d8c1a049c954963efcdbf3eb9fe8fd2",
+        "block": 592,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:08Z",
+        "seen_at": "2026-11-23T12:44:08.944891853Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:06.999733853Z",
+        "s_lsensor": "2026-11-23T12:44:07.001623013Z",
+        "s_ot": "2026-11-23T12:44:07.003400348Z",
+        "s_plc": "2026-11-23T12:44:07.00526931Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:08.995882807Z",
+        "s_lsensor": "2026-11-23T12:44:08.993856829Z",
+        "s_ot": "2026-11-23T12:44:08.991822035Z",
+        "s_plc": "2026-11-23T12:44:08.998142107Z"
+      }
+    },
+    {
+      "id": "e84219592f5e0f4f734d68af75f17519e96607a3d2975601b87f25f8963a2d98",
+      "thumbprint": "a4ffc99156d9d89fa6d36c10023202b761085314",
+      "subject": "CN=pkiota-m1-p71",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:09Z",
+      "not_after": "2026-12-23T12:44:09Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x4597060ccdea3f44b78bbf6c61c8c5dbb2f2e1ae1e9efb42cbadf142b3cf10df",
+        "block": 595,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:11Z",
+        "seen_at": "2026-11-23T12:44:11.944768555Z"
+      },
+      "revoked": {
+        "tx": "0xf2022f0ec7fd2d9e5837b230be9a79af786f5d5e7f7c176a7d717fd951a0d03d",
+        "block": 597,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:13Z",
+        "seen_at": "2026-11-23T12:44:13.944674682Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:11.97821493Z",
+        "s_lsensor": "2026-11-23T12:44:11.977094503Z",
+        "s_ot": "2026-11-23T12:44:11.975114809Z",
+        "s_plc": "2026-11-23T12:44:11.976028521Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:13.997945772Z",
+        "s_lsensor": "2026-11-23T12:44:13.992886323Z",
+        "s_ot": "2026-11-23T12:44:13.995032169Z",
+        "s_plc": "2026-11-23T12:44:13.990692632Z"
+      }
+    },
+    {
+      "id": "2d8b27abdfd430417862969596d296f23bada2f97ae86c8d414ed9ecc721a42c",
+      "thumbprint": "20f3c02a74b80cc90eb639ef45e7df78bae368a9",
+      "subject": "CN=pkiota-m1-p72",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:14Z",
+      "not_after": "2026-12-23T12:44:14Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xf77e1b794ca206190120a53833661e51d503226faaa2d352029656d304c4fdb3",
+        "block": 599,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:15Z",
+        "seen_at": "2026-11-23T12:44:15.944666687Z"
+      },
+      "revoked": {
+        "tx": "0x236f1b35172438a4da92e6c51ff23f7063eb32a50f88cdb05826ea20e64bebe2",
+        "block": 601,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:17Z",
+        "seen_at": "2026-11-23T12:44:17.9444067Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:15.976170235Z",
+        "s_lsensor": "2026-11-23T12:44:15.977431574Z",
+        "s_ot": "2026-11-23T12:44:15.978721698Z",
+        "s_plc": "2026-11-23T12:44:15.980106385Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:17.99076994Z",
+        "s_lsensor": "2026-11-23T12:44:17.992721976Z",
+        "s_ot": "2026-11-23T12:44:17.994597704Z",
+        "s_plc": "2026-11-23T12:44:17.988722072Z"
+      }
+    },
+    {
+      "id": "288324c92adcb94391be7083e03fb3ff854f6c48bf7d2129fc5e58b97b48c3e8",
+      "thumbprint": "3edf8acf669e332c5a9e404ebe8c2ee8bf926880",
+      "subject": "CN=pkiota-m1-p73",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:18Z",
+      "not_after": "2026-12-23T12:44:18Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x41ab1f2f71fb670438c11394075fa7fb8bb9ca71fc67c4b1f50d8d3b60fb2a79",
+        "block": 603,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:19Z",
+        "seen_at": "2026-11-23T12:44:19.945268506Z"
+      },
+      "revoked": {
+        "tx": "0x6da5b0a6380205d28b92d2008de095f6b91bad22059496bc71921b561132bb97",
+        "block": 605,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:21Z",
+        "seen_at": "2026-11-23T12:44:21.94551303Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:20.005011071Z",
+        "s_lsensor": "2026-11-23T12:44:19.999668179Z",
+        "s_ot": "2026-11-23T12:44:20.001520958Z",
+        "s_plc": "2026-11-23T12:44:20.003283387Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:21.997528117Z",
+        "s_lsensor": "2026-11-23T12:44:21.995546137Z",
+        "s_ot": "2026-11-23T12:44:21.99357873Z",
+        "s_plc": "2026-11-23T12:44:21.99132313Z"
+      }
+    },
+    {
+      "id": "25b9190257ef175010272a26e2a9cca26bcc7e939995ad0932d9c867c16ad3c6",
+      "thumbprint": "bec75df03c17745e7d9716b56580e910fa2b0809",
+      "subject": "CN=pkiota-m1-p74",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:23Z",
+      "not_after": "2026-12-23T12:44:23Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x843ac0f907957ae909080cfa331ec7b5d981a10f9b36d9903521a549fc6ceffd",
+        "block": 608,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:24Z",
+        "seen_at": "2026-11-23T12:44:24.944410617Z"
+      },
+      "revoked": {
+        "tx": "0xa150a350bb976e3de98a46107daf5d7afd2ab7b238d2facb0e98677fbe8d10da",
+        "block": 610,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:26Z",
+        "seen_at": "2026-11-23T12:44:26.944557129Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:24.999977458Z",
+        "s_lsensor": "2026-11-23T12:44:24.99819504Z",
+        "s_ot": "2026-11-23T12:44:24.996437382Z",
+        "s_plc": "2026-11-23T12:44:25.001676279Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:26.99025922Z",
+        "s_lsensor": "2026-11-23T12:44:26.988318268Z",
+        "s_ot": "2026-11-23T12:44:26.992206955Z",
+        "s_plc": "2026-11-23T12:44:26.986282417Z"
+      }
+    },
+    {
+      "id": "5523613d4870b230047f823256f30500d2850696ed8203edf30acd870f1b6f2c",
+      "thumbprint": "320be1ae3a90ecd1bb999416d10399dfa7ce3077",
+      "subject": "CN=pkiota-m1-p75",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:27Z",
+      "not_after": "2026-12-23T12:44:27Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x25d85646adfbfba3b993fc52b5848405d662812ad3287a612ca5b85094660d74",
+        "block": 612,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:28Z",
+        "seen_at": "2026-11-23T12:44:28.944309228Z"
+      },
+      "revoked": {
+        "tx": "0xbc6a5ad1b88fdeebcc92a44ad5d567918594ca693187ea9d97d61fd38aa4c3a2",
+        "block": 614,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:30Z",
+        "seen_at": "2026-11-23T12:44:30.943856536Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:28.978440977Z",
+        "s_lsensor": "2026-11-23T12:44:28.977122012Z",
+        "s_ot": "2026-11-23T12:44:28.974769969Z",
+        "s_plc": "2026-11-23T12:44:28.975804854Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:30.973049536Z",
+        "s_lsensor": "2026-11-23T12:44:30.975048917Z",
+        "s_ot": "2026-11-23T12:44:30.977171279Z",
+        "s_plc": "2026-11-23T12:44:30.979019528Z"
+      }
+    },
+    {
+      "id": "212c8a7ba3f4d650a4736e7e176cbd53d979e09f6e70d02f725cde31c4a065e0",
+      "thumbprint": "c60904a5bb5a89a3383edf9b08ce22e533cfcd87",
+      "subject": "CN=pkiota-m1-p76",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:31Z",
+      "not_after": "2026-12-23T12:44:31Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x70d4ed6240e97fb1239ad1ef1adb7af14e6ef8db59e8987e5c590dece42d0199",
+        "block": 616,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:32Z",
+        "seen_at": "2026-11-23T12:44:32.94511557Z"
+      },
+      "revoked": {
+        "tx": "0x5c039020e0bb782e94660e30296032416358318161fc422413ca4cd013f4a91e",
+        "block": 618,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:34Z",
+        "seen_at": "2026-11-23T12:44:34.943852516Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:32.978525222Z",
+        "s_lsensor": "2026-11-23T12:44:32.976951429Z",
+        "s_ot": "2026-11-23T12:44:32.975674726Z",
+        "s_plc": "2026-11-23T12:44:32.97954296Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:34.972522713Z",
+        "s_lsensor": "2026-11-23T12:44:34.974199944Z",
+        "s_ot": "2026-11-23T12:44:34.969824498Z",
+        "s_plc": "2026-11-23T12:44:34.971457195Z"
+      }
+    },
+    {
+      "id": "78b065b1b1cd003aedceeccff89ff54443474adaebcfab7aa72288bed69e47df",
+      "thumbprint": "ace918a7891ffdbb26c78fc49d94f8527c7eb4b5",
+      "subject": "CN=pkiota-m1-p77",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:35Z",
+      "not_after": "2026-12-23T12:44:35Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xfb840c6bc32a251e0f46df566f38e96f1a96dd5362eeaf18dcfebb703fc01e6c",
+        "block": 620,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:36Z",
+        "seen_at": "2026-11-23T12:44:36.944313252Z"
+      },
+      "revoked": {
+        "tx": "0x90b149c6159ad77bfceae0d3f0decf99407f3c7f96f25446917401991f921db6",
+        "block": 622,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:38Z",
+        "seen_at": "2026-11-23T12:44:38.944948516Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:36.985179427Z",
+        "s_lsensor": "2026-11-23T12:44:36.988746644Z",
+        "s_ot": "2026-11-23T12:44:36.986977912Z",
+        "s_plc": "2026-11-23T12:44:36.990439811Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:38.991197924Z",
+        "s_lsensor": "2026-11-23T12:44:38.995409308Z",
+        "s_ot": "2026-11-23T12:44:38.997380198Z",
+        "s_plc": "2026-11-23T12:44:38.993313739Z"
+      }
+    },
+    {
+      "id": "2d5a0013cf75e8443052b1d9ffa95e738c1c4d762bb17b34c7d713048fd353dd",
+      "thumbprint": "e86cd0327ad8f82ffb4d928aea85cc49dd36c9db",
+      "subject": "CN=pkiota-m1-p78",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:39Z",
+      "not_after": "2026-12-23T12:44:39Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x7a2c6a2def56825a3647a6d3f10b354a1f4250f40dc74eff3e7b775df5f0a24e",
+        "block": 624,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:40Z",
+        "seen_at": "2026-11-23T12:44:40.944556895Z"
+      },
+      "revoked": {
+        "tx": "0xfd8dd3898a7fd3abb99c4630b91d37bf563715002b57dad9e955f659142d5ca7",
+        "block": 626,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:42Z",
+        "seen_at": "2026-11-23T12:44:42.945106617Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:40.993733027Z",
+        "s_lsensor": "2026-11-23T12:44:40.992022966Z",
+        "s_ot": "2026-11-23T12:44:40.995424658Z",
+        "s_plc": "2026-11-23T12:44:40.990200867Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:42.997015984Z",
+        "s_lsensor": "2026-11-23T12:44:42.992999529Z",
+        "s_ot": "2026-11-23T12:44:42.995059424Z",
+        "s_plc": "2026-11-23T12:44:42.990886667Z"
+      }
+    },
+    {
+      "id": "bee098af416925d95e03c2e718b1144b4a0e876ce8a10dd0ae43251b03a59394",
+      "thumbprint": "98bd20e0c9f3d44f9c63424db797e6c20817cf2a",
+      "subject": "CN=pkiota-m1-p79",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:44Z",
+      "not_after": "2026-12-23T12:44:44Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xf588f6991e4855391275c4155ac45660b0edf1cc0e05e4209087d4ad166417f7",
+        "block": 629,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:45Z",
+        "seen_at": "2026-11-23T12:44:45.944872853Z"
+      },
+      "revoked": {
+        "tx": "0x320402a849c05d5680074d9acb747192d6dfd7546e1c9f0ff101c1b764f6303e",
+        "block": 631,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:47Z",
+        "seen_at": "2026-11-23T12:44:47.944735512Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:45.975634409Z",
+        "s_lsensor": "2026-11-23T12:44:45.982898714Z",
+        "s_ot": "2026-11-23T12:44:45.980048073Z",
+        "s_plc": "2026-11-23T12:44:45.97846116Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:47.971815591Z",
+        "s_lsensor": "2026-11-23T12:44:47.973111145Z",
+        "s_ot": "2026-11-23T12:44:47.974712289Z",
+        "s_plc": "2026-11-23T12:44:47.970529736Z"
+      }
+    },
+    {
+      "id": "da0232d785cf111fe93087d801a93ca58e3659cf15492441f0e2ab25b0c784f8",
+      "thumbprint": "313117e7d6c047d5107e0825e2531c224d0b36c4",
+      "subject": "CN=pkiota-m1-p80",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:48Z",
+      "not_after": "2026-12-23T12:44:48Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xe8beb8e0f5a7395e87807dd78271b7f18f7654dd62bf1b348cd29d4f9d3d6bdd",
+        "block": 633,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:49Z",
+        "seen_at": "2026-11-23T12:44:49.945755929Z"
+      },
+      "revoked": {
+        "tx": "0x7902e25e46ac18336dc685c256315455768ceb2aca72b828fa0e768ae3354bf0",
+        "block": 635,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:51Z",
+        "seen_at": "2026-11-23T12:44:51.944218965Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:50.00454626Z",
+        "s_lsensor": "2026-11-23T12:44:50.000962997Z",
+        "s_ot": "2026-11-23T12:44:50.002713995Z",
+        "s_plc": "2026-11-23T12:44:49.999082747Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:51.972855207Z",
+        "s_lsensor": "2026-11-23T12:44:51.971528967Z",
+        "s_ot": "2026-11-23T12:44:51.970236879Z",
+        "s_plc": "2026-11-23T12:44:51.974140531Z"
+      }
+    },
+    {
+      "id": "7e6512bf69f8c83b385976f92765e915d4668a42f9fc1f7b7590dd07a250e567",
+      "thumbprint": "c574d3cdb5b38133bda7c447cd4824c9631577cd",
+      "subject": "CN=pkiota-m1-p81",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:52Z",
+      "not_after": "2026-12-23T12:44:52Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xea7ffe950fd292ba0598730edbea8e226e4670c226bc2aa3fd8c1636ac6defbd",
+        "block": 637,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:53Z",
+        "seen_at": "2026-11-23T12:44:53.945116255Z"
+      },
+      "revoked": {
+        "tx": "0xaa1dd90302468a6430e3d33ce1241087f561b6cdf6ecdfa7eb402a688f11bb24",
+        "block": 639,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:55Z",
+        "seen_at": "2026-11-23T12:44:55.945080804Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:53.998594614Z",
+        "s_lsensor": "2026-11-23T12:44:54.004062571Z",
+        "s_ot": "2026-11-23T12:44:54.002304599Z",
+        "s_plc": "2026-11-23T12:44:54.000533201Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:44:55.992305492Z",
+        "s_lsensor": "2026-11-23T12:44:55.996364806Z",
+        "s_ot": "2026-11-23T12:44:55.998223109Z",
+        "s_plc": "2026-11-23T12:44:55.994301142Z"
+      }
+    },
+    {
+      "id": "34d394720940265680bfea71a0ec31692d4b730c797f72c09b81cada92c7c164",
+      "thumbprint": "6d39b34d61c8f49619d8116d150cb138c7e8589b",
+      "subject": "CN=pkiota-m1-p82",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:44:56Z",
+      "not_after": "2026-12-23T12:44:56Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x1a5da7b300041502334e81acdbd9ecd737a159a8488d6073037da7ccc287b82a",
+        "block": 642,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:44:58Z",
+        "seen_at": "2026-11-23T12:44:58.945419437Z"
+      },
+      "revoked": {
+        "tx": "0xe0a0e0fd214f09b702beb070ebe88c4d032763f4a5bfbb4813bc6e16155ea6ed",
+        "block": 644,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:00Z",
+        "seen_at": "2026-11-23T12:45:00.944652498Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:44:59.0031867Z",
+        "s_lsensor": "2026-11-23T12:44:58.999511765Z",
+        "s_ot": "2026-11-23T12:44:59.001347184Z",
+        "s_plc": "2026-11-23T12:44:58.997569765Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:00.971469157Z",
+        "s_lsensor": "2026-11-23T12:45:00.97301158Z",
+        "s_ot": "2026-11-23T12:45:00.974029547Z",
+        "s_plc": "2026-11-23T12:45:00.970192861Z"
+      }
+    },
+    {
+      "id": "99c68c88e20a21097196edfd44ab34a02ab0f110e95511ffc86144554e83b17e",
+      "thumbprint": "dfa5ae26cd1e627fdad0d2430d4972aaa80a624f",
+      "subject": "CN=pkiota-m1-p83",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:01Z",
+      "not_after": "2026-12-23T12:45:01Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xb0ffb844cfa1805202fbf6f787fe05eda42eb8caad9296620fb7bad6f1183ae6",
+        "block": 646,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:02Z",
+        "seen_at": "2026-11-23T12:45:02.945833527Z"
+      },
+      "revoked": {
+        "tx": "0x18601661b73f02d650866a09eb9563db138b345254d186d0abe13ba793a0f00e",
+        "block": 648,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:04Z",
+        "seen_at": "2026-11-23T12:45:04.944622806Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:03.005480488Z",
+        "s_lsensor": "2026-11-23T12:45:03.002024316Z",
+        "s_ot": "2026-11-23T12:45:03.000257214Z",
+        "s_plc": "2026-11-23T12:45:03.003813907Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:04.996982884Z",
+        "s_lsensor": "2026-11-23T12:45:04.993204189Z",
+        "s_ot": "2026-11-23T12:45:04.991225055Z",
+        "s_plc": "2026-11-23T12:45:04.995038835Z"
+      }
+    },
+    {
+      "id": "7c3f074d5f653d0fd15b8a5e179d548ad4bc837883d8564eddb875aad98c8c5d",
+      "thumbprint": "6f1e3a8b8441f22b8f5c211aad0c3fe17628d7d0",
+      "subject": "CN=pkiota-m1-p84",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:05Z",
+      "not_after": "2026-12-23T12:45:05Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x52f6447dc782ca8e63afeac36c9a513ab758740375a8ab8803311903f9b83b05",
+        "block": 651,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:07Z",
+        "seen_at": "2026-11-23T12:45:07.945439035Z"
+      },
+      "revoked": {
+        "tx": "0x755dc67b0c1602b502671f099932a47a7bc9bdf5683f88e5c7edf17692f811a4",
+        "block": 653,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:09Z",
+        "seen_at": "2026-11-23T12:45:09.944338545Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:08.00258983Z",
+        "s_lsensor": "2026-11-23T12:45:07.9970608Z",
+        "s_ot": "2026-11-23T12:45:07.998935536Z",
+        "s_plc": "2026-11-23T12:45:08.000802522Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:09.994152151Z",
+        "s_lsensor": "2026-11-23T12:45:09.996448948Z",
+        "s_ot": "2026-11-23T12:45:09.992249785Z",
+        "s_plc": "2026-11-23T12:45:09.990178324Z"
+      }
+    },
+    {
+      "id": "b4a16ca31082ea3ef8af60ce2770d0b6b1dc0b43a75915a6ae08ccf52f985a1e",
+      "thumbprint": "12e7e98ea36e951619e13ba4b9936a60cb279f52",
+      "subject": "CN=pkiota-m1-p85",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:10Z",
+      "not_after": "2026-12-23T12:45:10Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x7c3f14c98070914be79b06e4a18176c6773e4aa78f554d35af960b172326687a",
+        "block": 655,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:11Z",
+        "seen_at": "2026-11-23T12:45:11.944947687Z"
+      },
+      "revoked": {
+        "tx": "0x7fa4d44b6a81d65d8fcde5f899cdf7ca7e356558556e1ec099c49bb7d9eb1b30",
+        "block": 657,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:13Z",
+        "seen_at": "2026-11-23T12:45:13.944616596Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:11.980423961Z",
+        "s_lsensor": "2026-11-23T12:45:11.97809674Z",
+        "s_ot": "2026-11-23T12:45:11.97649106Z",
+        "s_plc": "2026-11-23T12:45:11.979360737Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:13.974190615Z",
+        "s_lsensor": "2026-11-23T12:45:13.971448279Z",
+        "s_ot": "2026-11-23T12:45:13.973086764Z",
+        "s_plc": "2026-11-23T12:45:13.970147632Z"
+      }
+    },
+    {
+      "id": "b0a684bb77d347adbca637da0b3b7d4d5ffbd451b098ea89eb6d2533b049da96",
+      "thumbprint": "18802d5db386c930fb2f2c4d8db51592094c1cad",
+      "subject": "CN=pkiota-m1-p86",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:14Z",
+      "not_after": "2026-12-23T12:45:14Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xb51c12ce0b1bc45ddec663a31b91a04ac85abb135c9a5b9b007e08f2185c821a",
+        "block": 659,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:15Z",
+        "seen_at": "2026-11-23T12:45:15.945427726Z"
+      },
+      "revoked": {
+        "tx": "0xd08c28b11f0642990fd76667d3e86ba385e7db585df590ea5e6c7b2dfbeae8a4",
+        "block": 661,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:17Z",
+        "seen_at": "2026-11-23T12:45:17.944801713Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:16.004698177Z",
+        "s_lsensor": "2026-11-23T12:45:16.001132866Z",
+        "s_ot": "2026-11-23T12:45:16.002899957Z",
+        "s_plc": "2026-11-23T12:45:15.999266407Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:17.986764866Z",
+        "s_lsensor": "2026-11-23T12:45:17.98876464Z",
+        "s_ot": "2026-11-23T12:45:17.990748687Z",
+        "s_plc": "2026-11-23T12:45:17.984700928Z"
+      }
+    },
+    {
+      "id": "9af18e9268f061a8da8a6b7a6baf4b4335a5878a71a351e2d1480f7d57674dd0",
+      "thumbprint": "dce8c1608b57a9a590314e06932cff81e7597abb",
+      "subject": "CN=pkiota-m1-p87",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:18Z",
+      "not_after": "2026-12-23T12:45:18Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x92cdd3c9b16590c1d146ef5b12da50956cfbd3d882efe0a6109317da5fc41e95",
+        "block": 663,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:19Z",
+        "seen_at": "2026-11-23T12:45:19.944702846Z"
+      },
+      "revoked": {
+        "tx": "0x0f8e459cab35160d4cfcf6c6850bd9ea33f7c3b3dfa4ab9ee3bc7e5570a0fd8c",
+        "block": 665,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:21Z",
+        "seen_at": "2026-11-23T12:45:21.944889179Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:20.003356563Z",
+        "s_lsensor": "2026-11-23T12:45:19.99816765Z",
+        "s_ot": "2026-11-23T12:45:20.001692972Z",
+        "s_plc": "2026-11-23T12:45:19.999986442Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:21.990698744Z",
+        "s_lsensor": "2026-11-23T12:45:21.997334739Z",
+        "s_ot": "2026-11-23T12:45:21.994897987Z",
+        "s_plc": "2026-11-23T12:45:21.99284359Z"
+      }
+    },
+    {
+      "id": "f2609b50e3b07658443937ac12a25e6578c68ef568ca5c44ac86b552f493b9bb",
+      "thumbprint": "c9b97d76e7e83c7b70cee012dd43e7983fffcf9f",
+      "subject": "CN=pkiota-m1-p88",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:22Z",
+      "not_after": "2026-12-23T12:45:22Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x92dd5a8a73a94a10d76b87be09ccf509fecc10ab10dbe03b3ae18c8d6a3a7246",
+        "block": 667,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:23Z",
+        "seen_at": "2026-11-23T12:45:23.945224983Z"
+      },
+      "revoked": {
+        "tx": "0x83b460cdc7783459fc6627de09cca5ef555e1feb04e3f9c47356882ecfa045c8",
+        "block": 669,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:25Z",
+        "seen_at": "2026-11-23T12:45:25.94391226Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:23.997488128Z",
+        "s_lsensor": "2026-11-23T12:45:23.99923907Z",
+        "s_ot": "2026-11-23T12:45:24.000982697Z",
+        "s_plc": "2026-11-23T12:45:24.002680462Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:25.973092255Z",
+        "s_lsensor": "2026-11-23T12:45:25.971526969Z",
+        "s_ot": "2026-11-23T12:45:25.970167905Z",
+        "s_plc": "2026-11-23T12:45:25.974151846Z"
+      }
+    },
+    {
+      "id": "37e59d42830299a6002bfcf14d02d5963d5abdaf92be5944b5770ed9857daf61",
+      "thumbprint": "0ec6f6bdcd31ca313e9d1380b2e7cd088edb7af7",
+      "subject": "CN=pkiota-m1-p89",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:26Z",
+      "not_after": "2026-12-23T12:45:26Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x82ebdeee5f37c708cf096ce30cc3fdfb102bca92a0c50442db32889bb8442e19",
+        "block": 671,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:27Z",
+        "seen_at": "2026-11-23T12:45:27.94498996Z"
+      },
+      "revoked": {
+        "tx": "0x923b8e4b543f49112f1db6ccc2f51f47415a2c45c6a2cd9e2f47b0e94e4ad6f0",
+        "block": 673,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:29Z",
+        "seen_at": "2026-11-23T12:45:29.944629778Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:27.971826686Z",
+        "s_lsensor": "2026-11-23T12:45:27.972970796Z",
+        "s_ot": "2026-11-23T12:45:27.974078069Z",
+        "s_plc": "2026-11-23T12:45:27.975235761Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:29.972792947Z",
+        "s_lsensor": "2026-11-23T12:45:29.970256361Z",
+        "s_ot": "2026-11-23T12:45:29.974287395Z",
+        "s_plc": "2026-11-23T12:45:29.971518333Z"
+      }
+    },
+    {
+      "id": "5c41428c873a2e204175025daf03969d742a9dff4d2d959d1edf96b033572dfa",
+      "thumbprint": "a8879e1b23aede88d43551ef4d8717d253d897b9",
+      "subject": "CN=pkiota-m1-p90",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:30Z",
+      "not_after": "2026-12-23T12:45:30Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x834be3f9591795f2d48db37620a16aed6bfa276f0af908b38aaea3c6501c6807",
+        "block": 675,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:31Z",
+        "seen_at": "2026-11-23T12:45:31.945629453Z"
+      },
+      "revoked": {
+        "tx": "0x3889c2c79cdc0257f12e9a3241c77103c1248e1c7137b66f08a22f04fe467c2e",
+        "block": 677,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:33Z",
+        "seen_at": "2026-11-23T12:45:33.953550222Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:32.002705477Z",
+        "s_lsensor": "2026-11-23T12:45:32.004484439Z",
+        "s_ot": "2026-11-23T12:45:32.000861297Z",
+        "s_plc": "2026-11-23T12:45:31.998977923Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:33.977732067Z",
+        "s_lsensor": "2026-11-23T12:45:33.975554452Z",
+        "s_ot": "2026-11-23T12:45:33.978857439Z",
+        "s_plc": "2026-11-23T12:45:33.976633106Z"
+      }
+    },
+    {
+      "id": "d7ef4a7749c4d5564cdaebd89056aa1a36a79cc88c91b6589acf94b345601e96",
+      "thumbprint": "bcd485217418ecca6ea73cc66458d0db1e79884e",
+      "subject": "CN=pkiota-m1-p91",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:34Z",
+      "not_after": "2026-12-23T12:45:34Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x38c95b8088b633ac1118609056da69a40bdb64f2e4c5d39408a4e450d87e62df",
+        "block": 679,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:35Z",
+        "seen_at": "2026-11-23T12:45:35.946180177Z"
+      },
+      "revoked": {
+        "tx": "0x987f0254e96112ef208d31c595e308e1eaee8fef023e91ade181efe0df3f130f",
+        "block": 681,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:37Z",
+        "seen_at": "2026-11-23T12:45:37.944910768Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:36.001420842Z",
+        "s_lsensor": "2026-11-23T12:45:36.003171737Z",
+        "s_ot": "2026-11-23T12:45:36.004924405Z",
+        "s_plc": "2026-11-23T12:45:35.999568607Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:37.998635325Z",
+        "s_lsensor": "2026-11-23T12:45:37.995049978Z",
+        "s_ot": "2026-11-23T12:45:38.00079927Z",
+        "s_plc": "2026-11-23T12:45:37.996876427Z"
+      }
+    },
+    {
+      "id": "02f26f7e60551815d2d9ca2543160c98399cf56a10a2f8c3d5263d4c4e1242e0",
+      "thumbprint": "82d2d30ede85d7f5e13aa415ae1c35719db44573",
+      "subject": "CN=pkiota-m1-p92",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:38Z",
+      "not_after": "2026-12-23T12:45:38Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xebf19dab6d545ef9e03e1357db2b59ca470c59bac1fcfaa3e8122daf8fc3f8e8",
+        "block": 684,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:40Z",
+        "seen_at": "2026-11-23T12:45:40.945423269Z"
+      },
+      "revoked": {
+        "tx": "0x12d16c98273eed289e3d82c40f10ea868e99090f7eaf76b702a7eda6ae354634",
+        "block": 686,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:42Z",
+        "seen_at": "2026-11-23T12:45:42.943852113Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:41.002228804Z",
+        "s_lsensor": "2026-11-23T12:45:41.004051976Z",
+        "s_ot": "2026-11-23T12:45:40.998526816Z",
+        "s_plc": "2026-11-23T12:45:41.000392912Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:42.99463438Z",
+        "s_lsensor": "2026-11-23T12:45:42.992630423Z",
+        "s_ot": "2026-11-23T12:45:42.988665592Z",
+        "s_plc": "2026-11-23T12:45:42.990655269Z"
+      }
+    },
+    {
+      "id": "9d9dcaec9c120087388b94e0682a4237153723472969fe2dd3090015921ac024",
+      "thumbprint": "f10bbfab61dfc1d2530194e0768c3cf072cf1b69",
+      "subject": "CN=pkiota-m1-p93",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:43Z",
+      "not_after": "2026-12-23T12:45:43Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x03fa41b2bd9e98112feccacf67f234256a11c5a18815c18433554fd18140d2fc",
+        "block": 688,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:44Z",
+        "seen_at": "2026-11-23T12:45:44.946060359Z"
+      },
+      "revoked": {
+        "tx": "0x6e1591185b9bb0d233861ea199c98b21da94be74aa7f04b0d7f372a4c7b7f108",
+        "block": 690,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:46Z",
+        "seen_at": "2026-11-23T12:45:46.944891439Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:45.003858165Z",
+        "s_lsensor": "2026-11-23T12:45:45.002051196Z",
+        "s_ot": "2026-11-23T12:45:45.000283611Z",
+        "s_plc": "2026-11-23T12:45:45.005509572Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:46.998161351Z",
+        "s_lsensor": "2026-11-23T12:45:46.992061682Z",
+        "s_ot": "2026-11-23T12:45:46.994130479Z",
+        "s_plc": "2026-11-23T12:45:46.996262428Z"
+      }
+    },
+    {
+      "id": "48aadc4aaf59a6810843d6a8eb2c79b79659a3a7d378993af819a0123babddcc",
+      "thumbprint": "9d245f618a21c72ede9ea0fc1c676e6f9ca0886d",
+      "subject": "CN=pkiota-m1-p94",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:47Z",
+      "not_after": "2026-12-23T12:45:47Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x8d792223da8386925592082983f4703a0c13c3342ad80d0fdcea2d1464a794eb",
+        "block": 693,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:49Z",
+        "seen_at": "2026-11-23T12:45:49.945693197Z"
+      },
+      "revoked": {
+        "tx": "0xa82e40e98e1b58032a58a56605249cfa511d23aaaeecb175ca9116d4b92b9e1b",
+        "block": 695,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:51Z",
+        "seen_at": "2026-11-23T12:45:51.94393114Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:50.002855296Z",
+        "s_lsensor": "2026-11-23T12:45:49.999231285Z",
+        "s_ot": "2026-11-23T12:45:50.001052357Z",
+        "s_plc": "2026-11-23T12:45:50.004637807Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:51.974535887Z",
+        "s_lsensor": "2026-11-23T12:45:51.971914739Z",
+        "s_ot": "2026-11-23T12:45:51.970282899Z",
+        "s_plc": "2026-11-23T12:45:51.97297064Z"
+      }
+    },
+    {
+      "id": "8cf7ffbcea416146182806f404c0490d72019bd67e1903e6e1b5a89b44acf78a",
+      "thumbprint": "1f5f42d6798152d9e7903d088dd1672ff1e9fb34",
+      "subject": "CN=pkiota-m1-p95",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:52Z",
+      "not_after": "2026-12-23T12:45:52Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xe960572fb1966a95fa536d1c368451f79f59ded1207c895fc432dbda690f3c31",
+        "block": 697,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:53Z",
+        "seen_at": "2026-11-23T12:45:53.94459872Z"
+      },
+      "revoked": {
+        "tx": "0xda2daeb7f9d1c04440cdc47e048a0d61d09997e247badbe28163220a76625a80",
+        "block": 699,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:55Z",
+        "seen_at": "2026-11-23T12:45:55.944442908Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:53.973947131Z",
+        "s_lsensor": "2026-11-23T12:45:53.972846323Z",
+        "s_ot": "2026-11-23T12:45:53.970331502Z",
+        "s_plc": "2026-11-23T12:45:53.971742058Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:55.970649379Z",
+        "s_lsensor": "2026-11-23T12:45:55.968364782Z",
+        "s_ot": "2026-11-23T12:45:55.967265261Z",
+        "s_plc": "2026-11-23T12:45:55.969492365Z"
+      }
+    },
+    {
+      "id": "8a24ac6571716d637f869682894b33d6711208f1b0736ddd87af69da8fb12b5c",
+      "thumbprint": "e412cc8adcd9b5058472e7005cdb4d4952edd3b6",
+      "subject": "CN=pkiota-m1-p96",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:45:56Z",
+      "not_after": "2026-12-23T12:45:56Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xa48ad613dddde16b076563fd6913cbc5a9938805917c46b0dea3530e4ec85be1",
+        "block": 701,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:57Z",
+        "seen_at": "2026-11-23T12:45:57.94432599Z"
+      },
+      "revoked": {
+        "tx": "0x945da04add81e4b2f10eba857dbdc9e53cf7f205d998a88990ce93a2f40f1b41",
+        "block": 703,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:45:59Z",
+        "seen_at": "2026-11-23T12:45:59.945303537Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:45:57.977622634Z",
+        "s_lsensor": "2026-11-23T12:45:57.975034913Z",
+        "s_ot": "2026-11-23T12:45:57.97375072Z",
+        "s_plc": "2026-11-23T12:45:57.976342643Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:45:59.9992489Z",
+        "s_lsensor": "2026-11-23T12:45:59.993384976Z",
+        "s_ot": "2026-11-23T12:45:59.995374949Z",
+        "s_plc": "2026-11-23T12:45:59.997388877Z"
+      }
+    },
+    {
+      "id": "3b71a2bd1d68f295a381953c61671aae3a4f8a7cadf94e14e4b5af1a1cac3459",
+      "thumbprint": "8437efc0198289aecf2578d3bbe2ea3f4f03d966",
+      "subject": "CN=pkiota-m1-p97",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:46:00Z",
+      "not_after": "2026-12-23T12:46:00Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x3a391be05319902136e0683ff886e865358b27d3c12208be7527e4891675c7f5",
+        "block": 705,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:01Z",
+        "seen_at": "2026-11-23T12:46:01.945980305Z"
+      },
+      "revoked": {
+        "tx": "0x1671bc0a6c4eebdf1edb5ac3d8510b21a4c682e8e38d43b608075a345953587f",
+        "block": 707,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:03Z",
+        "seen_at": "2026-11-23T12:46:03.944323601Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:46:02.003580065Z",
+        "s_lsensor": "2026-11-23T12:46:02.005298082Z",
+        "s_ot": "2026-11-23T12:46:02.00175513Z",
+        "s_plc": "2026-11-23T12:46:01.999966888Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:46:03.974307492Z",
+        "s_lsensor": "2026-11-23T12:46:03.971705245Z",
+        "s_ot": "2026-11-23T12:46:03.973279075Z",
+        "s_plc": "2026-11-23T12:46:03.970396778Z"
+      }
+    },
+    {
+      "id": "c32575cecdaf1ce6338ef71379e088f89a5355864743e4f6c8a23b586b0b15b2",
+      "thumbprint": "f69a34847642e61384a68526643f424b844def21",
+      "subject": "CN=pkiota-m1-p98",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:46:04Z",
+      "not_after": "2026-12-23T12:46:04Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x3b6ea76c940e5cf24d6795e706a93b802068fe649f024eb460f253e790c3dc29",
+        "block": 709,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:05Z",
+        "seen_at": "2026-11-23T12:46:05.945231856Z"
+      },
+      "revoked": {
+        "tx": "0x357824f8590e406deda33a55a6671a717b3ae47c471381f2f067f6ae8960f6d1",
+        "block": 711,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:07Z",
+        "seen_at": "2026-11-23T12:46:07.943976364Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:46:06.005539062Z",
+        "s_lsensor": "2026-11-23T12:46:06.002091087Z",
+        "s_ot": "2026-11-23T12:46:06.003918578Z",
+        "s_plc": "2026-11-23T12:46:06.000292962Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:46:07.973762886Z",
+        "s_lsensor": "2026-11-23T12:46:07.971129538Z",
+        "s_ot": "2026-11-23T12:46:07.970086317Z",
+        "s_plc": "2026-11-23T12:46:07.972440181Z"
+      }
+    },
+    {
+      "id": "2de65c245bc7dee97f9a34482da02dd1ad429764ae3dd00c3720c3c2701eaaa9",
+      "thumbprint": "6adab307358202b9ce35a77f888acae08e391957",
+      "subject": "CN=pkiota-m1-p99",
+      "der_size": 789,
+      "not_before": "2026-11-23T12:46:08Z",
+      "not_after": "2026-12-23T12:46:08Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0xeef12184cbe77e8ae5c0cdbeba7e4aaaf6b12dd36192c497832fe5e86ce94812",
+        "block": 713,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:09Z",
+        "seen_at": "2026-11-23T12:46:09.98959905Z"
+      },
+      "revoked": {
+        "tx": "0x8b09d2c46afdecb1f18dfb542e9c74b8588d43551ff7e5bd89313518ed125bfa",
+        "block": 715,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:11Z",
+        "seen_at": "2026-11-23T12:46:11.945241466Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:46:10.045878868Z",
+        "s_lsensor": "2026-11-23T12:46:10.049406909Z",
+        "s_ot": "2026-11-23T12:46:10.047669893Z",
+        "s_plc": "2026-11-23T12:46:10.044138004Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:46:11.997505038Z",
+        "s_lsensor": "2026-11-23T12:46:11.991399818Z",
+        "s_ot": "2026-11-23T12:46:11.993523505Z",
+        "s_plc": "2026-11-23T12:46:11.995559321Z"
+      }
+    },
+    {
+      "id": "88adf1eb6d769e125c07af4173e85f5c644b6068ff76835c5decf1e731e360a3",
+      "thumbprint": "ec7a58945e4ed610fa0abdddd132993a621cbb8d",
+      "subject": "CN=pkiota-m1-p100",
+      "der_size": 791,
+      "not_before": "2026-11-23T12:46:12Z",
+      "not_after": "2026-12-23T12:46:12Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "0x7109a0033f47f4aa367d9ee7dfd4e5c47921cb5b96cb5556d73b05f0e3e38ba1",
+        "block": 717,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:13Z",
+        "seen_at": "2026-11-23T12:46:13.945126931Z"
+      },
+      "revoked": {
+        "tx": "0xc839b1f279653e127151ea98e40245d91d5e7065bdc92476b87daa2e8a334f6c",
+        "block": 719,
+        "index": 0,
+        "sender": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "chain_time": "2026-11-23T12:46:15Z",
+        "seen_at": "2026-11-23T12:46:15.944058892Z"
+      },
+      "installed": {
+        "s_it": "2026-11-23T12:46:14.000564488Z",
+        "s_lsensor": "2026-11-23T12:46:14.004165225Z",
+        "s_ot": "2026-11-23T12:46:14.002332313Z",
+        "s_plc": "2026-11-23T12:46:13.998681779Z"
+      },
+      "removed": {
+        "s_it": "2026-11-23T12:46:15.974430003Z",
+        "s_lsensor": "2026-11-23T12:46:15.971855312Z",
+        "s_ot": "2026-11-23T12:46:15.973135921Z",
+        "s_plc": "2026-11-23T12:46:15.970809339Z"
+      }
+    }
+  ],
+  "active": 1
+}

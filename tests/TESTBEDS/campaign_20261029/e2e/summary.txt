@@ -1,0 +1,67 @@
+| scenario | description | evm_extraction | evm_extraction_v2 | evm_ip_forward | evm_sender_check | evm_sender_check_v2 | file_extraction | file_extraction_v2 | file_ip_forward | file_sender_check | file_sender_check_v2 | move_extraction | move_extraction_v2 | move_ip_forward | move_sender_check | move_sender_check_v2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E1 | legitimate session, empty ledger | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E2 | legitimate session, certificates issued | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ |
+| E2b | legitimate session, OPN split over TCP segments (MSS 536) | ok ✓ | ok ✓ | ok ✓ | fail ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | fail ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | fail ✓ | ok ✓ |
+| E3 | rogue server (own certificate) | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E4 | rogue client (own certificate) | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E11 | rogue OPN (with certificate) delivered to the server | ok ✓ | ok ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | ok ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | ok ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E5 | middleperson (rogue certificates on both sides) | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E10a | rogue client advertising MSS 536 | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E10b | rogue server on port 4841 | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E10c | rogue server advertising MSS 536 | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E12 | SecurityPolicy None session | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ |
+| E6 | new session after revocation of the client certificate | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E6b | session held across renewals survives the revocation | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E7 | new client certificate after a revocation | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ |
+| E7r | re-issuing a revoked certificate is refused | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ | refused ✓ |
+| E8 | session after the ledger notAfter | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| E9 | rogue client after a non-administrator issuance attempt (rc=1) | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |  |  |  |  |  | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| R1legit | legitimate session after a controller restart | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ |
+| R1rogue | rogue client after a controller restart | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| R1held | session open across a controller restart | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ |
+| R2legit | legitimate session after a switch restart | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ |
+| R2rogue | rogue client after a switch restart | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ | fail ✓ | fail ✓ | ok ✓ | fail ✓ | fail ✓ |
+| G1 | GUI published on the host port 3333 with authentication | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ | ok ✓ |
+
+340/340 scenario outcomes as expected.
+
+| ledger | variant | action | metric | n | mean (s) | std | min | median | p95 | max | failed |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| evm | extraction_v2 | issue | confirm_s | 300 | 0.646 | 0.299 | 0.269 | 0.526 | 1.023 | 1.273 | 0 |
+| evm | extraction_v2 | issue | seen_s | 300 | 0.604 | 0.301 | 0.101 | 0.596 | 1.054 | 1.104 | 0 |
+| evm | extraction_v2 | issue | installed_s | 300 | 0.611 | 0.301 | 0.106 | 0.604 | 1.060 | 1.110 | 0 |
+| evm | extraction_v2 | revoke | confirm_s | 300 | 0.662 | 0.287 | 0.267 | 0.524 | 1.022 | 1.286 | 0 |
+| evm | extraction_v2 | revoke | seen_s | 300 | 0.620 | 0.291 | 0.121 | 0.602 | 1.072 | 1.114 | 0 |
+| evm | extraction_v2 | revoke | installed_s | 300 | 0.626 | 0.291 | 0.125 | 0.606 | 1.077 | 1.119 | 0 |
+| evm | sender_check_v2 | issue | confirm_s | 300 | 0.664 | 0.284 | 0.268 | 0.770 | 1.031 | 1.060 | 0 |
+| evm | sender_check_v2 | issue | seen_s | 300 | 0.720 | 0.291 | 0.222 | 0.727 | 1.174 | 1.221 | 0 |
+| evm | sender_check_v2 | issue | installed_s | 300 | 0.734 | 0.291 | 0.235 | 0.741 | 1.189 | 1.234 | 0 |
+| evm | sender_check_v2 | revoke | confirm_s | 300 | 0.662 | 0.277 | 0.267 | 0.769 | 1.027 | 1.048 | 0 |
+| evm | sender_check_v2 | revoke | seen_s | 300 | 0.719 | 0.286 | 0.224 | 0.726 | 1.150 | 1.213 | 0 |
+| evm | sender_check_v2 | revoke | installed_s | 300 | 0.730 | 0.285 | 0.236 | 0.737 | 1.161 | 1.223 | 0 |
+| file | extraction_v2 | issue | confirm_s | 300 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0 |
+| file | extraction_v2 | issue | seen_s | 300 | 0.256 | 0.141 | 0.004 | 0.260 | 0.474 | 0.498 | 0 |
+| file | extraction_v2 | issue | installed_s | 300 | 0.261 | 0.141 | 0.009 | 0.264 | 0.479 | 0.506 | 0 |
+| file | extraction_v2 | revoke | confirm_s | 300 | 0.000 | 0.002 | 0.000 | 0.000 | 0.000 | 0.034 | 0 |
+| file | extraction_v2 | revoke | seen_s | 300 | 0.260 | 0.144 | 0.002 | 0.266 | 0.464 | 0.494 | 0 |
+| file | extraction_v2 | revoke | installed_s | 300 | 0.265 | 0.145 | 0.006 | 0.270 | 0.473 | 0.500 | 0 |
+| file | sender_check_v2 | issue | confirm_s | 300 | 0.000 | 0.003 | 0.000 | 0.000 | 0.000 | 0.044 | 0 |
+| file | sender_check_v2 | issue | seen_s | 300 | 0.252 | 0.145 | 0.000 | 0.246 | 0.464 | 0.499 | 0 |
+| file | sender_check_v2 | issue | installed_s | 300 | 0.268 | 0.146 | 0.016 | 0.261 | 0.480 | 0.515 | 0 |
+| file | sender_check_v2 | revoke | confirm_s | 300 | 0.000 | 0.002 | 0.000 | 0.000 | 0.000 | 0.025 | 0 |
+| file | sender_check_v2 | revoke | seen_s | 300 | 0.258 | 0.148 | 0.001 | 0.263 | 0.471 | 0.497 | 0 |
+| file | sender_check_v2 | revoke | installed_s | 300 | 0.271 | 0.148 | 0.014 | 0.277 | 0.488 | 0.511 | 0 |
+| move | extraction_v2 | issue | confirm_s | 300 | 0.533 | 0.408 | 0.124 | 0.464 | 0.943 | 3.029 | 0 |
+| move | extraction_v2 | issue | seen_s | 300 | 0.735 | 0.445 | 0.150 | 0.640 | 1.374 | 3.319 | 0 |
+| move | extraction_v2 | issue | installed_s | 300 | 0.740 | 0.444 | 0.154 | 0.646 | 1.377 | 3.323 | 0 |
+| move | extraction_v2 | revoke | confirm_s | 300 | 0.508 | 0.408 | 0.110 | 0.423 | 1.173 | 2.846 | 0 |
+| move | extraction_v2 | revoke | seen_s | 300 | 0.738 | 0.435 | 0.150 | 0.659 | 1.274 | 3.254 | 0 |
+| move | extraction_v2 | revoke | installed_s | 300 | 0.742 | 0.435 | 0.153 | 0.663 | 1.277 | 3.258 | 0 |
+| move | sender_check_v2 | issue | confirm_s | 300 | 0.509 | 0.329 | 0.239 | 0.436 | 0.816 | 2.534 | 0 |
+| move | sender_check_v2 | issue | seen_s | 300 | 0.728 | 0.356 | 0.283 | 0.681 | 1.104 | 2.789 | 0 |
+| move | sender_check_v2 | issue | installed_s | 300 | 0.742 | 0.357 | 0.297 | 0.696 | 1.161 | 2.799 | 0 |
+| move | sender_check_v2 | revoke | confirm_s | 300 | 0.484 | 0.306 | 0.095 | 0.415 | 0.797 | 2.332 | 0 |
+| move | sender_check_v2 | revoke | seen_s | 300 | 0.720 | 0.331 | 0.306 | 0.691 | 1.156 | 2.567 | 0 |
+| move | sender_check_v2 | revoke | installed_s | 300 | 0.732 | 0.331 | 0.315 | 0.705 | 1.171 | 2.576 | 0 |
+

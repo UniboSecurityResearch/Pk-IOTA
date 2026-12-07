@@ -1,0 +1,4 @@
+2026-11-21T03:10:31Z pkiotatput_sw cpu_us=307117097 mem_bytes=238010368
+2026-11-21T03:10:41Z pkiotatput_replay cpu_us=9299221 mem_bytes=5603328
+2026-11-21T03:10:41Z pkiotatput_sw cpu_us=308936669 mem_bytes=239439872
+2026-11-21T03:10:48Z pkiotatput_sw cpu_us=310321798 mem_bytes=240050176

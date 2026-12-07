@@ -1,0 +1,8 @@
+variant=sender_check_v2
+ledger=file
+date=2026-11-23T13:23:59+00:00
+git=48869e69+dirty
+image kathara/p4 sha256:9102302f9fb307d80339c3db7b1cbf7f50d741b117b23f0222d36a70b21bf5f8
+image loriringhio97/asyncua:v1 sha256:09e917b6a65646bf386ca112bc392f1ec617b0ed6425925b60397cdee2dd9f9e
+image loriringhio97/pkiota-controller:v1 sha256:7c858b4738638a19d077caf53d7657e498524fa58664e81d9bf726c397ad7982
+image loriringhio97/pkiota-ledger:v1 sha256:0625203d8b3b449988540b7262d144e2374a97b821824b8d159a280c24c33a37

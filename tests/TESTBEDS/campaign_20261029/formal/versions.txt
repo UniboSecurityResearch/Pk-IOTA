@@ -1,0 +1,3 @@
+ checking version: tamarin-prover 1.12.0, (C) David Basin, Cas Cremers, Jannik Dreier, Simon Meier, Ralf Sasse, Benedikt Schmidt, 2010-2023
+'https://github.com/tamarin-prover/tamarin-prover/blob/master/LICENSE'.
+Maude version 3.1

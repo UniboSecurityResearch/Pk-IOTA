@@ -1,0 +1,62 @@
+[
+  {
+    "name": "s_it",
+    "address": "100.0.1.1:50051",
+    "device_id": 1,
+    "pipeline": "push",
+    "program": "s_it",
+    "tls": true,
+    "ready": true,
+    "configured_at": "2026-11-20T19:22:04.224362225Z",
+    "last_sync": "0001-01-01T00:00:00Z",
+    "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+    "thumbprints": 0,
+    "sender_certs": 0,
+    "sender_check": false
+  },
+  {
+    "name": "s_plc",
+    "address": "100.0.1.2:50051",
+    "device_id": 2,
+    "pipeline": "push",
+    "program": "s_plc",
+    "tls": true,
+    "ready": true,
+    "configured_at": "2026-11-20T19:22:04.215208006Z",
+    "last_sync": "0001-01-01T00:00:00Z",
+    "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+    "thumbprints": 0,
+    "sender_certs": 0,
+    "sender_check": false
+  },
+  {
+    "name": "s_ot",
+    "address": "100.0.1.3:50051",
+    "device_id": 3,
+    "pipeline": "push",
+    "program": "s_ot",
+    "tls": true,
+    "ready": true,
+    "configured_at": "2026-11-20T19:24:32.935599874Z",
+    "last_sync": "0001-01-01T00:00:00Z",
+    "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+    "thumbprints": 0,
+    "sender_certs": 0,
+    "sender_check": false
+  },
+  {
+    "name": "s_lsensor",
+    "address": "100.0.1.4:50051",
+    "device_id": 4,
+    "pipeline": "push",
+    "program": "s_lsensor",
+    "tls": true,
+    "ready": true,
+    "configured_at": "2026-11-20T19:22:04.220918545Z",
+    "last_sync": "0001-01-01T00:00:00Z",
+    "last_error": "program without thumbprint_table: no table \"thumbprint_table\" in the P4Info",
+    "thumbprints": 0,
+    "sender_certs": 0,
+    "sender_check": false
+  }
+]

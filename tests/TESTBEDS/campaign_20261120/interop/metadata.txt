@@ -1,0 +1,6 @@
+date=2026-11-23T17:21:11+00:00
+git=48869e69+dirty
+image kathara/p4 sha256:9102302f9fb307d80339c3db7b1cbf7f50d741b117b23f0222d36a70b21bf5f8
+image loriringhio97/asyncua:v1 sha256:09e917b6a65646bf386ca112bc392f1ec617b0ed6425925b60397cdee2dd9f9e
+image loriringhio97/open62541:v1 sha256:e695061078b3ea2c25ca9f8d75d13037ddad17c874cc84bfbfb675e63bc5a1e0
+image loriringhio97/opc-plc:v1 sha256:a353cf3fab9c5b005dad8613c3d33fb8c6f1ce36ce6834c061bb30271c27d75b

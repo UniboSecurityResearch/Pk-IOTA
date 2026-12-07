@@ -1,0 +1,1 @@
+{"scenario":"E2","description":"legitimate session, certificates issued","ledger":"file","variant":"sender_check_v2","expected":"ok","observed":"ok","pass":true,"detail":{"ok": true, "phase": "read", "error": "", "url": "opc.tcp://10.0.0.2:4840/", "reads": 1, "t_start": 1795453967.6044478, "t_end": 1795453967.8020954, "t_session": 1795453967.7957435}}

@@ -1,0 +1,325 @@
+run,ledger,variant,scenario,description,expected,observed,pass
+evm_extraction,evm,extraction,E1,"legitimate session, empty ledger",fail,fail,True
+evm_extraction,evm,extraction,E2,"legitimate session, certificates issued",ok,ok,True
+evm_extraction,evm,extraction,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+evm_extraction,evm,extraction,E3,rogue server (own certificate),fail,fail,True
+evm_extraction,evm,extraction,E4,rogue client (own certificate),fail,fail,True
+evm_extraction,evm,extraction,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+evm_extraction,evm,extraction,E5,middleperson (rogue certificates on both sides),fail,fail,True
+evm_extraction,evm,extraction,E10a,rogue client advertising MSS 536,ok,ok,True
+evm_extraction,evm,extraction,E10b,rogue server on port 4841,ok,ok,True
+evm_extraction,evm,extraction,E10c,rogue server advertising MSS 536,ok,ok,True
+evm_extraction,evm,extraction,E12,SecurityPolicy None session,fail,fail,True
+evm_extraction,evm,extraction,E6,new session after revocation of the client certificate,fail,fail,True
+evm_extraction,evm,extraction,E6b,session held across renewals survives the revocation,fail,fail,True
+evm_extraction,evm,extraction,E7,new client certificate after a revocation,ok,ok,True
+evm_extraction,evm,extraction,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+evm_extraction,evm,extraction,E8,session after the ledger notAfter,fail,fail,True
+evm_extraction,evm,extraction,E9,rogue client after a non-administrator issuance attempt (rc=1),fail,fail,True
+evm_extraction,evm,extraction,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+evm_extraction,evm,extraction,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+evm_extraction,evm,extraction,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+evm_extraction,evm,extraction,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+evm_extraction,evm,extraction,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+evm_extraction,evm,extraction,R1legit,legitimate session after a controller restart,ok,ok,True
+evm_extraction,evm,extraction,R1rogue,rogue client after a controller restart,fail,fail,True
+evm_extraction,evm,extraction,R1held,session open across a controller restart,ok,ok,True
+evm_extraction,evm,extraction,R2legit,legitimate session after a switch restart,ok,ok,True
+evm_extraction,evm,extraction,R2rogue,rogue client after a switch restart,fail,fail,True
+evm_extraction,evm,extraction,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,E1,"legitimate session, empty ledger",fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E2,"legitimate session, certificates issued",ok,ok,True
+evm_extraction_v2,evm,extraction_v2,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+evm_extraction_v2,evm,extraction_v2,E3,rogue server (own certificate),fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E4,rogue client (own certificate),fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,E5,middleperson (rogue certificates on both sides),fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E10a,rogue client advertising MSS 536,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E10b,rogue server on port 4841,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E10c,rogue server advertising MSS 536,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E12,SecurityPolicy None session,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E6,new session after revocation of the client certificate,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E6b,session held across renewals survives the revocation,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E7,new client certificate after a revocation,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+evm_extraction_v2,evm,extraction_v2,E8,session after the ledger notAfter,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,E9,rogue client after a non-administrator issuance attempt (rc=1),fail,fail,True
+evm_extraction_v2,evm,extraction_v2,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+evm_extraction_v2,evm,extraction_v2,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+evm_extraction_v2,evm,extraction_v2,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+evm_extraction_v2,evm,extraction_v2,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,R1legit,legitimate session after a controller restart,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,R1rogue,rogue client after a controller restart,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,R1held,session open across a controller restart,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,R2legit,legitimate session after a switch restart,ok,ok,True
+evm_extraction_v2,evm,extraction_v2,R2rogue,rogue client after a switch restart,fail,fail,True
+evm_extraction_v2,evm,extraction_v2,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+evm_ip_forward,evm,ip_forward,E1,"legitimate session, empty ledger",ok,ok,True
+evm_ip_forward,evm,ip_forward,E2,"legitimate session, certificates issued",ok,ok,True
+evm_ip_forward,evm,ip_forward,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+evm_ip_forward,evm,ip_forward,E3,rogue server (own certificate),ok,ok,True
+evm_ip_forward,evm,ip_forward,E4,rogue client (own certificate),ok,ok,True
+evm_ip_forward,evm,ip_forward,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+evm_ip_forward,evm,ip_forward,E5,middleperson (rogue certificates on both sides),ok,ok,True
+evm_ip_forward,evm,ip_forward,E10a,rogue client advertising MSS 536,ok,ok,True
+evm_ip_forward,evm,ip_forward,E10b,rogue server on port 4841,ok,ok,True
+evm_ip_forward,evm,ip_forward,E10c,rogue server advertising MSS 536,ok,ok,True
+evm_ip_forward,evm,ip_forward,E12,SecurityPolicy None session,fail,fail,True
+evm_ip_forward,evm,ip_forward,E6,new session after revocation of the client certificate,ok,ok,True
+evm_ip_forward,evm,ip_forward,E6b,session held across renewals survives the revocation,ok,ok,True
+evm_ip_forward,evm,ip_forward,E7,new client certificate after a revocation,ok,ok,True
+evm_ip_forward,evm,ip_forward,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+evm_ip_forward,evm,ip_forward,E8,session after the ledger notAfter,ok,ok,True
+evm_ip_forward,evm,ip_forward,E9,rogue client after a non-administrator issuance attempt (rc=1),ok,ok,True
+evm_ip_forward,evm,ip_forward,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+evm_ip_forward,evm,ip_forward,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+evm_ip_forward,evm,ip_forward,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+evm_ip_forward,evm,ip_forward,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+evm_ip_forward,evm,ip_forward,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+evm_ip_forward,evm,ip_forward,R1legit,legitimate session after a controller restart,ok,ok,True
+evm_ip_forward,evm,ip_forward,R1rogue,rogue client after a controller restart,ok,ok,True
+evm_ip_forward,evm,ip_forward,R1held,session open across a controller restart,ok,ok,True
+evm_ip_forward,evm,ip_forward,R2legit,legitimate session after a switch restart,ok,ok,True
+evm_ip_forward,evm,ip_forward,R2rogue,rogue client after a switch restart,ok,ok,True
+evm_ip_forward,evm,ip_forward,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,E1,"legitimate session, empty ledger",fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E2,"legitimate session, certificates issued",ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,E3,rogue server (own certificate),fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E4,rogue client (own certificate),fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E11,rogue OPN (with certificate) delivered to the server,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E5,middleperson (rogue certificates on both sides),fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E10a,rogue client advertising MSS 536,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E10b,rogue server on port 4841,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E10c,rogue server advertising MSS 536,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E12,SecurityPolicy None session,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E6,new session after revocation of the client certificate,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E6b,session held across renewals survives the revocation,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E7,new client certificate after a revocation,ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+evm_sender_check_v2,evm,sender_check_v2,E8,session after the ledger notAfter,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,E9,rogue client after a non-administrator issuance attempt (rc=1),fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+evm_sender_check_v2,evm,sender_check_v2,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+evm_sender_check_v2,evm,sender_check_v2,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,R1legit,legitimate session after a controller restart,ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,R1rogue,rogue client after a controller restart,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,R1held,session open across a controller restart,ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,R2legit,legitimate session after a switch restart,ok,ok,True
+evm_sender_check_v2,evm,sender_check_v2,R2rogue,rogue client after a switch restart,fail,fail,True
+evm_sender_check_v2,evm,sender_check_v2,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+file_extraction,file,extraction,E1,"legitimate session, empty ledger",fail,fail,True
+file_extraction,file,extraction,E2,"legitimate session, certificates issued",ok,ok,True
+file_extraction,file,extraction,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+file_extraction,file,extraction,E3,rogue server (own certificate),fail,fail,True
+file_extraction,file,extraction,E4,rogue client (own certificate),fail,fail,True
+file_extraction,file,extraction,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+file_extraction,file,extraction,E5,middleperson (rogue certificates on both sides),fail,fail,True
+file_extraction,file,extraction,E10a,rogue client advertising MSS 536,ok,ok,True
+file_extraction,file,extraction,E10b,rogue server on port 4841,ok,ok,True
+file_extraction,file,extraction,E10c,rogue server advertising MSS 536,ok,ok,True
+file_extraction,file,extraction,E12,SecurityPolicy None session,fail,fail,True
+file_extraction,file,extraction,E6,new session after revocation of the client certificate,fail,fail,True
+file_extraction,file,extraction,E6b,session held across renewals survives the revocation,fail,fail,True
+file_extraction,file,extraction,E7,new client certificate after a revocation,ok,ok,True
+file_extraction,file,extraction,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+file_extraction,file,extraction,E8,session after the ledger notAfter,fail,fail,True
+file_extraction,file,extraction,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+file_extraction,file,extraction,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+file_extraction,file,extraction,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+file_extraction,file,extraction,R1legit,legitimate session after a controller restart,ok,ok,True
+file_extraction,file,extraction,R1rogue,rogue client after a controller restart,fail,fail,True
+file_extraction,file,extraction,R1held,session open across a controller restart,ok,ok,True
+file_extraction,file,extraction,R2legit,legitimate session after a switch restart,ok,ok,True
+file_extraction,file,extraction,R2rogue,rogue client after a switch restart,fail,fail,True
+file_extraction,file,extraction,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+file_extraction_v2,file,extraction_v2,E1,"legitimate session, empty ledger",fail,fail,True
+file_extraction_v2,file,extraction_v2,E2,"legitimate session, certificates issued",ok,ok,True
+file_extraction_v2,file,extraction_v2,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+file_extraction_v2,file,extraction_v2,E3,rogue server (own certificate),fail,fail,True
+file_extraction_v2,file,extraction_v2,E4,rogue client (own certificate),fail,fail,True
+file_extraction_v2,file,extraction_v2,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+file_extraction_v2,file,extraction_v2,E5,middleperson (rogue certificates on both sides),fail,fail,True
+file_extraction_v2,file,extraction_v2,E10a,rogue client advertising MSS 536,fail,fail,True
+file_extraction_v2,file,extraction_v2,E10b,rogue server on port 4841,fail,fail,True
+file_extraction_v2,file,extraction_v2,E10c,rogue server advertising MSS 536,fail,fail,True
+file_extraction_v2,file,extraction_v2,E12,SecurityPolicy None session,fail,fail,True
+file_extraction_v2,file,extraction_v2,E6,new session after revocation of the client certificate,fail,fail,True
+file_extraction_v2,file,extraction_v2,E6b,session held across renewals survives the revocation,fail,fail,True
+file_extraction_v2,file,extraction_v2,E7,new client certificate after a revocation,ok,ok,True
+file_extraction_v2,file,extraction_v2,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+file_extraction_v2,file,extraction_v2,E8,session after the ledger notAfter,fail,fail,True
+file_extraction_v2,file,extraction_v2,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+file_extraction_v2,file,extraction_v2,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+file_extraction_v2,file,extraction_v2,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+file_extraction_v2,file,extraction_v2,R1legit,legitimate session after a controller restart,ok,ok,True
+file_extraction_v2,file,extraction_v2,R1rogue,rogue client after a controller restart,fail,fail,True
+file_extraction_v2,file,extraction_v2,R1held,session open across a controller restart,ok,ok,True
+file_extraction_v2,file,extraction_v2,R2legit,legitimate session after a switch restart,ok,ok,True
+file_extraction_v2,file,extraction_v2,R2rogue,rogue client after a switch restart,fail,fail,True
+file_extraction_v2,file,extraction_v2,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+file_ip_forward,file,ip_forward,E1,"legitimate session, empty ledger",ok,ok,True
+file_ip_forward,file,ip_forward,E2,"legitimate session, certificates issued",ok,ok,True
+file_ip_forward,file,ip_forward,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+file_ip_forward,file,ip_forward,E3,rogue server (own certificate),ok,ok,True
+file_ip_forward,file,ip_forward,E4,rogue client (own certificate),ok,ok,True
+file_ip_forward,file,ip_forward,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+file_ip_forward,file,ip_forward,E5,middleperson (rogue certificates on both sides),ok,ok,True
+file_ip_forward,file,ip_forward,E10a,rogue client advertising MSS 536,ok,ok,True
+file_ip_forward,file,ip_forward,E10b,rogue server on port 4841,ok,ok,True
+file_ip_forward,file,ip_forward,E10c,rogue server advertising MSS 536,ok,ok,True
+file_ip_forward,file,ip_forward,E12,SecurityPolicy None session,fail,fail,True
+file_ip_forward,file,ip_forward,E6,new session after revocation of the client certificate,ok,ok,True
+file_ip_forward,file,ip_forward,E6b,session held across renewals survives the revocation,ok,ok,True
+file_ip_forward,file,ip_forward,E7,new client certificate after a revocation,ok,ok,True
+file_ip_forward,file,ip_forward,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+file_ip_forward,file,ip_forward,E8,session after the ledger notAfter,ok,ok,True
+file_ip_forward,file,ip_forward,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+file_ip_forward,file,ip_forward,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+file_ip_forward,file,ip_forward,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+file_ip_forward,file,ip_forward,R1legit,legitimate session after a controller restart,ok,ok,True
+file_ip_forward,file,ip_forward,R1rogue,rogue client after a controller restart,ok,ok,True
+file_ip_forward,file,ip_forward,R1held,session open across a controller restart,ok,ok,True
+file_ip_forward,file,ip_forward,R2legit,legitimate session after a switch restart,ok,ok,True
+file_ip_forward,file,ip_forward,R2rogue,rogue client after a switch restart,ok,ok,True
+file_ip_forward,file,ip_forward,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+file_sender_check_v2,file,sender_check_v2,E1,"legitimate session, empty ledger",fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E2,"legitimate session, certificates issued",ok,ok,True
+file_sender_check_v2,file,sender_check_v2,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+file_sender_check_v2,file,sender_check_v2,E3,rogue server (own certificate),fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E4,rogue client (own certificate),fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E11,rogue OPN (with certificate) delivered to the server,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E5,middleperson (rogue certificates on both sides),fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E10a,rogue client advertising MSS 536,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E10b,rogue server on port 4841,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E10c,rogue server advertising MSS 536,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E12,SecurityPolicy None session,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E6,new session after revocation of the client certificate,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E6b,session held across renewals survives the revocation,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,E7,new client certificate after a revocation,ok,ok,True
+file_sender_check_v2,file,sender_check_v2,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+file_sender_check_v2,file,sender_check_v2,E8,session after the ledger notAfter,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+file_sender_check_v2,file,sender_check_v2,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+file_sender_check_v2,file,sender_check_v2,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+file_sender_check_v2,file,sender_check_v2,R1legit,legitimate session after a controller restart,ok,ok,True
+file_sender_check_v2,file,sender_check_v2,R1rogue,rogue client after a controller restart,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,R1held,session open across a controller restart,ok,ok,True
+file_sender_check_v2,file,sender_check_v2,R2legit,legitimate session after a switch restart,ok,ok,True
+file_sender_check_v2,file,sender_check_v2,R2rogue,rogue client after a switch restart,fail,fail,True
+file_sender_check_v2,file,sender_check_v2,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+move_extraction,move,extraction,E1,"legitimate session, empty ledger",fail,fail,True
+move_extraction,move,extraction,E2,"legitimate session, certificates issued",ok,ok,True
+move_extraction,move,extraction,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+move_extraction,move,extraction,E3,rogue server (own certificate),fail,fail,True
+move_extraction,move,extraction,E4,rogue client (own certificate),fail,fail,True
+move_extraction,move,extraction,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+move_extraction,move,extraction,E5,middleperson (rogue certificates on both sides),fail,fail,True
+move_extraction,move,extraction,E10a,rogue client advertising MSS 536,ok,ok,True
+move_extraction,move,extraction,E10b,rogue server on port 4841,ok,ok,True
+move_extraction,move,extraction,E10c,rogue server advertising MSS 536,ok,ok,True
+move_extraction,move,extraction,E12,SecurityPolicy None session,fail,fail,True
+move_extraction,move,extraction,E6,new session after revocation of the client certificate,fail,fail,True
+move_extraction,move,extraction,E6b,session held across renewals survives the revocation,fail,fail,True
+move_extraction,move,extraction,E7,new client certificate after a revocation,ok,ok,True
+move_extraction,move,extraction,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+move_extraction,move,extraction,E8,session after the ledger notAfter,fail,fail,True
+move_extraction,move,extraction,E9,rogue client after a non-administrator issuance attempt (rc=1),fail,fail,True
+move_extraction,move,extraction,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+move_extraction,move,extraction,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+move_extraction,move,extraction,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+move_extraction,move,extraction,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+move_extraction,move,extraction,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+move_extraction,move,extraction,R1legit,legitimate session after a controller restart,ok,ok,True
+move_extraction,move,extraction,R1rogue,rogue client after a controller restart,fail,fail,True
+move_extraction,move,extraction,R1held,session open across a controller restart,ok,ok,True
+move_extraction,move,extraction,R2legit,legitimate session after a switch restart,ok,ok,True
+move_extraction,move,extraction,R2rogue,rogue client after a switch restart,fail,fail,True
+move_extraction,move,extraction,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+move_extraction_v2,move,extraction_v2,E1,"legitimate session, empty ledger",fail,fail,True
+move_extraction_v2,move,extraction_v2,E2,"legitimate session, certificates issued",ok,ok,True
+move_extraction_v2,move,extraction_v2,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+move_extraction_v2,move,extraction_v2,E3,rogue server (own certificate),fail,fail,True
+move_extraction_v2,move,extraction_v2,E4,rogue client (own certificate),fail,fail,True
+move_extraction_v2,move,extraction_v2,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+move_extraction_v2,move,extraction_v2,E5,middleperson (rogue certificates on both sides),fail,fail,True
+move_extraction_v2,move,extraction_v2,E10a,rogue client advertising MSS 536,fail,fail,True
+move_extraction_v2,move,extraction_v2,E10b,rogue server on port 4841,fail,fail,True
+move_extraction_v2,move,extraction_v2,E10c,rogue server advertising MSS 536,fail,fail,True
+move_extraction_v2,move,extraction_v2,E12,SecurityPolicy None session,fail,fail,True
+move_extraction_v2,move,extraction_v2,E6,new session after revocation of the client certificate,fail,fail,True
+move_extraction_v2,move,extraction_v2,E6b,session held across renewals survives the revocation,fail,fail,True
+move_extraction_v2,move,extraction_v2,E7,new client certificate after a revocation,ok,ok,True
+move_extraction_v2,move,extraction_v2,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+move_extraction_v2,move,extraction_v2,E8,session after the ledger notAfter,fail,fail,True
+move_extraction_v2,move,extraction_v2,E9,rogue client after a non-administrator issuance attempt (rc=1),fail,fail,True
+move_extraction_v2,move,extraction_v2,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+move_extraction_v2,move,extraction_v2,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+move_extraction_v2,move,extraction_v2,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+move_extraction_v2,move,extraction_v2,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+move_extraction_v2,move,extraction_v2,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+move_extraction_v2,move,extraction_v2,R1legit,legitimate session after a controller restart,ok,ok,True
+move_extraction_v2,move,extraction_v2,R1rogue,rogue client after a controller restart,fail,fail,True
+move_extraction_v2,move,extraction_v2,R1held,session open across a controller restart,ok,ok,True
+move_extraction_v2,move,extraction_v2,R2legit,legitimate session after a switch restart,ok,ok,True
+move_extraction_v2,move,extraction_v2,R2rogue,rogue client after a switch restart,fail,fail,True
+move_extraction_v2,move,extraction_v2,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+move_ip_forward,move,ip_forward,E1,"legitimate session, empty ledger",ok,ok,True
+move_ip_forward,move,ip_forward,E2,"legitimate session, certificates issued",ok,ok,True
+move_ip_forward,move,ip_forward,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+move_ip_forward,move,ip_forward,E3,rogue server (own certificate),ok,ok,True
+move_ip_forward,move,ip_forward,E4,rogue client (own certificate),ok,ok,True
+move_ip_forward,move,ip_forward,E11,rogue OPN (with certificate) delivered to the server,ok,ok,True
+move_ip_forward,move,ip_forward,E5,middleperson (rogue certificates on both sides),ok,ok,True
+move_ip_forward,move,ip_forward,E10a,rogue client advertising MSS 536,ok,ok,True
+move_ip_forward,move,ip_forward,E10b,rogue server on port 4841,ok,ok,True
+move_ip_forward,move,ip_forward,E10c,rogue server advertising MSS 536,ok,ok,True
+move_ip_forward,move,ip_forward,E12,SecurityPolicy None session,fail,fail,True
+move_ip_forward,move,ip_forward,E6,new session after revocation of the client certificate,ok,ok,True
+move_ip_forward,move,ip_forward,E6b,session held across renewals survives the revocation,ok,ok,True
+move_ip_forward,move,ip_forward,E7,new client certificate after a revocation,ok,ok,True
+move_ip_forward,move,ip_forward,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+move_ip_forward,move,ip_forward,E8,session after the ledger notAfter,ok,ok,True
+move_ip_forward,move,ip_forward,E9,rogue client after a non-administrator issuance attempt (rc=1),ok,ok,True
+move_ip_forward,move,ip_forward,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+move_ip_forward,move,ip_forward,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+move_ip_forward,move,ip_forward,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+move_ip_forward,move,ip_forward,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+move_ip_forward,move,ip_forward,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+move_ip_forward,move,ip_forward,R1legit,legitimate session after a controller restart,ok,ok,True
+move_ip_forward,move,ip_forward,R1rogue,rogue client after a controller restart,ok,ok,True
+move_ip_forward,move,ip_forward,R1held,session open across a controller restart,ok,ok,True
+move_ip_forward,move,ip_forward,R2legit,legitimate session after a switch restart,ok,ok,True
+move_ip_forward,move,ip_forward,R2rogue,rogue client after a switch restart,ok,ok,True
+move_ip_forward,move,ip_forward,G1,GUI published on the host port 3333 with authentication,ok,ok,True
+move_sender_check_v2,move,sender_check_v2,E1,"legitimate session, empty ledger",fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E2,"legitimate session, certificates issued",ok,ok,True
+move_sender_check_v2,move,sender_check_v2,E2b,"legitimate session, OPN split over TCP segments (MSS 536)",ok,ok,True
+move_sender_check_v2,move,sender_check_v2,E3,rogue server (own certificate),fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E4,rogue client (own certificate),fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E11,rogue OPN (with certificate) delivered to the server,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E5,middleperson (rogue certificates on both sides),fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E10a,rogue client advertising MSS 536,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E10b,rogue server on port 4841,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E10c,rogue server advertising MSS 536,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E12,SecurityPolicy None session,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E6,new session after revocation of the client certificate,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E6b,session held across renewals survives the revocation,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E7,new client certificate after a revocation,ok,ok,True
+move_sender_check_v2,move,sender_check_v2,E7r,re-issuing a revoked certificate is refused,refused,refused,True
+move_sender_check_v2,move,sender_check_v2,E8,session after the ledger notAfter,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,E9,rogue client after a non-administrator issuance attempt (rc=1),fail,fail,True
+move_sender_check_v2,move,sender_check_v2,W1,certificate with a 1024-bit RSA key refused by the controller policy,rejected,rejected,True
+move_sender_check_v2,move,sender_check_v2,A1,certificate issued by the new administrator after a rotation (rc transfer=0 new=0),ok,ok,True
+move_sender_check_v2,move,sender_check_v2,A1old,issuance by the old administrator after the rotation is refused,refused,refused,True
+move_sender_check_v2,move,sender_check_v2,D1,legitimate session after a 30 s SYN flood from the adversary's address,ok,ok,True
+move_sender_check_v2,move,sender_check_v2,D2,legitimate session after a 30 s SYN flood with spoofed source addresses,ok,ok,True
+move_sender_check_v2,move,sender_check_v2,R1legit,legitimate session after a controller restart,ok,ok,True
+move_sender_check_v2,move,sender_check_v2,R1rogue,rogue client after a controller restart,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,R1held,session open across a controller restart,ok,ok,True
+move_sender_check_v2,move,sender_check_v2,R2legit,legitimate session after a switch restart,ok,ok,True
+move_sender_check_v2,move,sender_check_v2,R2rogue,rogue client after a switch restart,fail,fail,True
+move_sender_check_v2,move,sender_check_v2,G1,GUI published on the host port 3333 with authentication,ok,ok,True

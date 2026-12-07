@@ -1,0 +1,5 @@
+date=2026-11-23T17:29:35+00:00
+git=48869e69+dirty
+p4_image=kathara/p4@sha256:62d4511908530028e275420b644d05e45ed9b4f5d786b56a63b5fb287dcce6ef sha256:9102302f9fb307d80339c3db7b1cbf7f50d741b117b23f0222d36a70b21bf5f8
+replay_image=loriringhio97/tcpreplay:v1 sha256:d7f1ffbb6e35d7b1722246e6791acacc95a8bf25f45ef2c3c8a1137daeb4baf2
+variants=extraction_v2,sender_check_v2 rates=100,250,500,1000,2000,4000,8000,16000 connections=1000 msg_pairs=10

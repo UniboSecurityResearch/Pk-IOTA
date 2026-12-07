@@ -1,0 +1,1 @@
+{"ok": false, "phase": "read", "error": "TimeoutError: ", "url": "opc.tcp://10.0.0.2:4840/", "reads": 18, "t_start": 1795445225.0792708, "t_end": 1795445247.3805096, "t_session": 1795445225.2625475}

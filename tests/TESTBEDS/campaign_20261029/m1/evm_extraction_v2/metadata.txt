@@ -1,0 +1,8 @@
+variant=extraction_v2
+ledger=evm
+date=2026-10-31T03:39:04+00:00
+git=48869e69+dirty
+image kathara/p4 sha256:9102302f9fb307d80339c3db7b1cbf7f50d741b117b23f0222d36a70b21bf5f8
+image loriringhio97/pkiota-controller:v1 sha256:924b678cc553c31f5f88dc325981a7957c8d463050a7f06c7af5c4e5938ef49d
+image loriringhio97/pkiota-ledger:v1 sha256:0625203d8b3b449988540b7262d144e2374a97b821824b8d159a280c24c33a37
+image plc-server:kathara-net sha256:ace3f549932b7fc464c495a53cb3835efa0bc24542568ef3d62da4268f4abc2a

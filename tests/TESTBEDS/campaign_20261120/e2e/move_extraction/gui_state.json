@@ -1,0 +1,175 @@
+{
+  "name": "ctl",
+  "started": "2026-11-21T00:35:28.669035389Z",
+  "now": "2026-11-21T00:36:07.829675372Z",
+  "ledger": {
+    "backend": "move",
+    "endpoint": "http://100.0.1.20:9000",
+    "registry": "0xc7e7a8eeaeb72874a592805c225b98c726a44d1d0cba6fc7cb2653c1e9853083::registry",
+    "position": "{\"txDigest\":\"3x1gwGWFTEgQrRy71ovsEAxvx1gSuUoFxwFMYNUJho5g\",\"eventSeq\":\"0\"}",
+    "head": 0,
+    "events": 10,
+    "rejected": 0,
+    "last_poll": "2026-11-21T00:36:07.672384499Z",
+    "admin": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a"
+  },
+  "switches": [
+    {
+      "name": "s1",
+      "address": "100.0.1.1:50051",
+      "device_id": 1,
+      "pipeline": "push",
+      "program": "s1",
+      "tls": true,
+      "ready": true,
+      "configured_at": "2026-11-21T00:35:55.625015116Z",
+      "last_sync": "2026-11-21T00:35:58.676146656Z",
+      "thumbprints": 4,
+      "sender_certs": 0,
+      "sender_check": false
+    }
+  ],
+  "certs": [
+    {
+      "id": "35dd13fff2ce734815137f11884461b92d6ed3c628eb2de113a9966219d6bc60",
+      "thumbprint": "d5013c54e21453a97e3b9573d79afc46d04ec733",
+      "subject": "CN=server,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 910,
+      "not_before": "2026-11-21T00:25:18Z",
+      "not_after": "2027-11-21T00:30:18Z",
+      "status": "active",
+      "issued": {
+        "tx": "Hce4khSG3ZK6F1SyyHinTrNNG4x6XVYmQczU2e1NWPfh",
+        "block": 0,
+        "index": 0,
+        "sender": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a",
+        "chain_time": "2026-11-21T00:30:48.945Z",
+        "seen_at": "2026-11-21T00:35:28.710061804Z"
+      },
+      "installed": {
+        "s1": "2026-11-21T00:35:28.731212195Z"
+      }
+    },
+    {
+      "id": "649f3942e393c3adad34800f4f4c0556d4ad50555fc54109c3c790ac076fbfed",
+      "thumbprint": "97dd4b45e6be57c26ba20a6685b80b8edec5b588",
+      "subject": "CN=client,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 910,
+      "not_before": "2026-11-21T00:25:19Z",
+      "not_after": "2027-11-21T00:30:19Z",
+      "status": "revoked",
+      "issued": {
+        "tx": "5PMQQhGmUJmN1uYNaM5968Rv33MCLeFk3j9UMxRNN2nF",
+        "block": 0,
+        "index": 0,
+        "sender": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a",
+        "chain_time": "2026-11-21T00:30:50.231Z",
+        "seen_at": "2026-11-21T00:35:28.710622985Z"
+      },
+      "revoked": {
+        "tx": "GPkNn9a9JEyXm2YyhzWoQNaHvk1qrPujRFsATeyMEy4m",
+        "block": 0,
+        "index": 0,
+        "sender": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a",
+        "chain_time": "2026-11-21T00:32:03.11Z",
+        "seen_at": "2026-11-21T00:35:28.711146005Z"
+      }
+    },
+    {
+      "id": "c7ce116973a493c1d7acdb3dcacd381084a01e5ae981c8aea2dc5d984a660416",
+      "thumbprint": "c8c6e54c0db626a142ceefb15840d1432ce7d2c8",
+      "subject": "CN=client2,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 913,
+      "not_before": "2026-11-21T00:25:21Z",
+      "not_after": "2027-11-21T00:30:21Z",
+      "status": "active",
+      "issued": {
+        "tx": "GVgEMUVyBK3i9aR2rVVkFuNPQU1WoB12krehjWk2DH2d",
+        "block": 0,
+        "index": 0,
+        "sender": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a",
+        "chain_time": "2026-11-21T00:32:17.944Z",
+        "seen_at": "2026-11-21T00:35:28.711184523Z"
+      },
+      "installed": {
+        "s1": "2026-11-21T00:35:28.731212195Z"
+      }
+    },
+    {
+      "id": "76dd56693e17f396071150fdfc75a66a2650852d54093279c1262c7d96da7b91",
+      "thumbprint": "455436f9dc03b08a505523c1c06fd2b98a7dc835",
+      "subject": "CN=client3,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 913,
+      "not_before": "2026-11-21T00:25:22Z",
+      "not_after": "2026-11-21T00:32:56Z",
+      "status": "expired",
+      "issued": {
+        "tx": "tvPtHcM2zCZeBBRywkscjqJn6YtvjM876LSakbyR2we",
+        "block": 0,
+        "index": 0,
+        "sender": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a",
+        "chain_time": "2026-11-21T00:32:27.763Z",
+        "seen_at": "2026-11-21T00:35:28.711729264Z"
+      }
+    },
+    {
+      "id": "16ef486a1f72bc763b8660fcd0f5dfe6e684d5c1fec90fe1ac247664d7d6a354",
+      "thumbprint": "d742c9f3c2566d957781673a637f81733fb990ed",
+      "subject": "CN=weak,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 643,
+      "not_before": "0001-01-01T00:00:00Z",
+      "not_after": "0001-01-01T00:00:00Z",
+      "status": "rejected",
+      "error": "certificate policy: RSA key of 1024 bits, minimum 2048",
+      "issued": {
+        "tx": "6yzaj5hZR7gibRRLpnPqNNP6EjR5DH8RWKmHvbagARfJ",
+        "block": 0,
+        "index": 0,
+        "sender": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a",
+        "chain_time": "2026-11-21T00:33:35.922Z",
+        "seen_at": "2026-11-21T00:35:28.712242637Z"
+      }
+    },
+    {
+      "id": "bf6555cecb84d515f6bf2ab261a0b478c7a60bfa0110716e8b69a6a692bd1ef4",
+      "thumbprint": "75fe8f4cd61021111b60edcd46f835bab0807501",
+      "subject": "CN=client4,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 913,
+      "not_before": "2026-11-21T00:28:50Z",
+      "not_after": "2027-11-21T00:33:50Z",
+      "status": "active",
+      "issued": {
+        "tx": "ESaCXgMFdvYvLBZqA8sdeCgjNwr7e1YTn8QjaGCvSxsk",
+        "block": 0,
+        "index": 0,
+        "sender": "0x93526903ab04d45757479f4407ad4e6bd5856a90e304ef392601cf04fdca6519",
+        "chain_time": "2026-11-21T00:34:03.133Z",
+        "seen_at": "2026-11-21T00:35:28.71260668Z"
+      },
+      "installed": {
+        "s1": "2026-11-21T00:35:28.731212195Z"
+      }
+    },
+    {
+      "id": "aafdb0ce56f2402b58050f29b9579bc441cc7a50bc465e74344df268f693573c",
+      "thumbprint": "92d7f1ed75857b71ac777386ab2a60a662e1eebf",
+      "subject": "CN=client5,O=UniBo Pk-IOTA e2e,L=Bologna,C=IT",
+      "der_size": 913,
+      "not_before": "2026-11-21T00:29:11Z",
+      "not_after": "2027-11-21T00:34:11Z",
+      "status": "active",
+      "issued": {
+        "tx": "3x1gwGWFTEgQrRy71ovsEAxvx1gSuUoFxwFMYNUJho5g",
+        "block": 0,
+        "index": 0,
+        "sender": "0x35c006b47b9e094f35111122342f9afc3a96d7e2ffc73619440a279dd188968a",
+        "chain_time": "2026-11-21T00:34:13.323Z",
+        "seen_at": "2026-11-21T00:35:28.719115596Z"
+      },
+      "installed": {
+        "s1": "2026-11-21T00:35:28.731212195Z"
+      }
+    }
+  ],
+  "active": 4
+}

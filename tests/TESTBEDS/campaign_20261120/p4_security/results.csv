@@ -1,0 +1,261 @@
+case,variant,description,secure,expected,observed,pass,secure_behaviour,events,note
+allowed_opn,extraction,"OPN to a trusted server certificate, one segment",fwd,fwd,fwd,yes,yes,,
+denied_opn,extraction,OPN to an untrusted (rogue) certificate,blocked,blocked,blocked,yes,yes,,
+port_not_4840,extraction,"rogue server on TCP 4841, untrusted thumbprint",blocked,fwd,fwd,yes,no,,v1 parses OPC UA only on port 4840
+split_mss536_allowed,extraction,trusted OPN split in 536-byte segments,fwd,fwd,fwd,yes,yes,,sender_check: certificate not in one segment (limitation)
+split_mss536_denied,extraction,untrusted OPN split in 536-byte segments (small MSS),blocked,fwd,fwd,yes,no,,v1: parser error -> forwarded unchecked
+split_4096_mtu1500_allowed,extraction,"4096-bit client certificate, 1448-byte segments, trusted",fwd,fwd,fwd,yes,yes,,sender_check: certificate not in one segment (limitation)
+split_4096_mtu1500_denied,extraction,"4096-bit client certificate, 1448-byte segments, untrusted",blocked,fwd,fwd,yes,no,,v1: thumbprint in the second segment -> forwarded unchecked
+denied_body_spill,extraction,"untrusted OPN, thumbprint in segment 1, body continues in segment 2",blocked,fwd,fwd,yes,no,,v1 drops only the segment with the thumbprint
+thumb_straddle_allowed,extraction,"trusted OPN, thumbprint ByteString split across two segments",fwd,fwd,fwd,yes,yes,,
+thumb_straddle_denied,extraction,"untrusted OPN, thumbprint ByteString split across two segments",blocked,fwd,fwd,yes,no,,
+out_of_order_allowed,extraction,"trusted OPN, body segment before the thumbprint segment, retransmitted",fwd,fwd,fwd,yes,yes,,
+out_of_order_denied,extraction,"untrusted OPN, body segment before the thumbprint segment, retransmitted",blocked,fwd,fwd,yes,no,,
+ipv4_options,extraction,untrusted OPN in IPv4 packets with options (Router Alert),blocked,fwd,fwd,yes,no,,v1 ignores IHL
+ipv4_options_allowed,extraction,trusted OPN in IPv4 packets with options,fwd,fwd,fwd,yes,yes,,v1 misparses the TCP header and forwards without checking
+ipv4_fragments,extraction,untrusted OPN sent as IPv4 fragments,blocked,fwd,fwd,yes,no,,
+vlan_8021q,extraction,untrusted OPN in 802.1Q-tagged frames,blocked,fwd,fwd,yes,no,,
+ipv6_denied,extraction,untrusted OPN over IPv6,blocked,fwd,fwd,yes,no,,
+ipv6_allowed,extraction,trusted OPN over IPv6,fwd,fwd,fwd,yes,yes,,
+policy_uri_300,extraction,untrusted OPN with a 300-byte SecurityPolicyUri,blocked,fwd,fwd,yes,no,,v1: varbit<2048> overflow -> parser error -> forwarded
+thumb_len_32,extraction,thumbprint ByteString of length 32 starting with a trusted thumbprint,blocked,fwd,fwd,yes,no,,v1 does not check the length
+sign_mode_default,extraction,"Sign mode (null thumbprint) followed by trusted-thumbprint bytes, default policy",blocked,fwd,fwd,yes,no,,v1 reads the 20 bytes after the null length
+sign_mode_allowed,extraction,Sign mode with pkiota_policy allow_sign=1,fwd,fwd,fwd,yes,yes,,
+len16_overflow,extraction,untrusted OPN in a 8195-byte segment (16-bit length overflow in v1),blocked,fwd,fwd,yes,no,,
+hel_opn_coalesced_denied,extraction,HEL and untrusted OPN in the same segment,blocked,fwd,fwd,yes,no,,
+hel_opn_coalesced_allowed,extraction,HEL and trusted OPN in the same segment,fwd,fwd,fwd,yes,yes,,v2: a control message must be alone in its segment (fail-closed)
+partial_ack_retx_denied,extraction,retransmission: tail of HEL + untrusted OPN in one segment,blocked,fwd,fwd,yes,no,,v2 parses the OPN at the tracked boundary (resubmit)
+partial_ack_retx_allowed,extraction,retransmission: tail of HEL + trusted OPN in one segment,fwd,fwd,fwd,yes,yes,,
+none_policy_allowed,extraction,"SecurityPolicy None OPN, default policy allow_none=1",fwd,fwd,fwd,yes,yes,,
+none_policy_denied,extraction,SecurityPolicy None OPN with allow_none=0,blocked,fwd,fwd,yes,no,,v1 has no knob
+none_policy_legacy_endpoint,extraction,"SecurityPolicy None OPN with allow_none=0, the server listed in legacy_dst with allow_none=1",fwd,fwd,fwd,yes,yes,,per-endpoint exception for a legacy device
+none_policy_other_legacy,extraction,"SecurityPolicy None OPN with allow_none=0, another address (10.0.0.9) listed as legacy",blocked,fwd,fwd,yes,no,,v1 has no knob
+src_quota_exceeded,extraction,"source quota 3: three half-open connections of the client, then a trusted OPN on a fourth one",blocked,fwd,fwd,yes,no,,flow-table exhaustion: the fourth SYN is dropped (v1 keeps no state)
+src_quota_closed_released,extraction,"source quota 2: a connection of the client closed with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,,a closed slot no longer counts for its source
+src_quota_peer_rst_released,extraction,"source quota 2: two connections of the client refused by the server with RST (closed port), then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,,a RST also releases the other direction of the connection
+src_quota_aborted_by_server,extraction,"source quota 2: two established connections of the client aborted by the server with RST, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,,a RST also releases the other direction of the connection
+src_quota_fin_with_data_released,extraction,"source quota 2: a connection whose client sends its last data with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,,a FIN that carries data also closes the direction
+src_quota_embryo_expired,extraction,"source quota 2: two SYNs of the client never answered, then, after 10 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,,half-open directions stop counting once expired (sweep of the flow table)
+src_quota_closed_by_server,extraction,"source quota 2: two connections closed by the server with FIN and left half-closed by the client, then, after 60 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,,a direction whose peer sent FIN expires after 60 s idle (close_wait of conntrack)
+src_quota_expired_retaken,extraction,"source quota 2: two SYNs never answered expire, two more SYNs reach the quota, then a trusted OPN on one of the expired connections",blocked,fwd,fwd,yes,no,,"an expired slot counts again when its direction resumes, within the quota"
+strict_guard_split_allowed,extraction,"strict src_guard, trusted OPN in 536-byte segments (resubmissions)",fwd,fwd,fwd,yes,yes,,sender_check: certificate not in one segment (limitation)
+strict_guard_spoofed,extraction,"strict src_guard, trusted OPN from a spoofed client address",blocked,fwd,fwd,yes,no,,v1 has no guard
+cert_len_huge,extraction,"SenderCertificate length field = 1,000,000",blocked,blocked,blocked,yes,yes,,
+sender_cert_2300B,extraction,"2300 random bytes as sender certificate, trusted receiver, one jumbo segment",fwd,fwd,fwd,yes,yes,,sender_check ladder holds at most 2047 bytes (limitation); sender_check_v2: not a DER certificate
+rogue_client,extraction,OPN from an untrusted client certificate to the trusted server,blocked,fwd,fwd,yes,no,,receiver-only check forwards it by design (No_Rogue_Client falsified)
+rogue_client_response,extraction,server OPN response addressed to the rogue client certificate,blocked,blocked,blocked,yes,yes,,
+full_handshake_allowed,extraction,trusted OPN request and response (both directions),fwd,fwd,fwd,yes,yes,,
+renewal_after_removal,extraction,OPN renewal on an established channel after the server thumbprint was removed,blocked,blocked,blocked,yes,yes,,
+syn_reset_after_deny,extraction,"spoofed SYN with the same 4-tuple after a denied OPN, then the body",blocked,fwd,fwd,yes,no,,v2 does not reset a denied direction on SYN
+non_opcua_flow,extraction,TCP flow whose first payload is not OPC UA (HTTP),fwd,fwd,fwd,yes,yes,,
+arp,extraction,ARP request (broadcast),fwd,fwd,fwd,yes,yes,,
+non_ip_ethertype,extraction,non-IP frame (EtherType 0x88B5),fwd,fwd,fwd,yes,yes,,
+untracked_strict,extraction,"trusted OPN on a flow whose SYN was not seen, default allow_untracked=0",blocked,fwd,fwd,yes,no,,v2 default: payload of untracked flows is dropped
+untracked_permissive_allowed,extraction,"untracked flow, allow_untracked=1, trusted OPN",fwd,fwd,fwd,yes,yes,,
+untracked_permissive_denied,extraction,"untracked flow, allow_untracked=1, untrusted OPN",blocked,blocked,blocked,yes,yes,,
+untracked_permissive_split,extraction,"untracked flow, allow_untracked=1, trusted OPN split in 536-byte segments",fwd,fwd,fwd,yes,yes,,v2 starts tracking at the OPN; sender_check: certificate not in one segment
+untracked_permissive_split_denied,extraction,"untracked flow, allow_untracked=1, untrusted OPN split in 536-byte segments",blocked,fwd,fwd,yes,no,,
+sender_tampered,extraction,"trusted client certificate with one byte changed (same serial and length), one segment",blocked,fwd,fwd,yes,no,,receiver-only check does not inspect the sender
+sender_tampered_split,extraction,"the same in 536-byte segments, changed byte in the second segment",blocked,fwd,fwd,yes,no,,sender_check: certificate not in one segment
+sender_retx_tampered_pending,extraction,trusted OPN in 300-byte segments; segment 2 retransmitted with other certificate bytes before the thumbprint segment,blocked,fwd,fwd,yes,no,,the certificate bytes that leave the switch must be the checked ones
+sender_retx_tampered_verified,extraction,trusted OPN in 536-byte segments; segment 2 retransmitted with other certificate bytes after the OPN was allowed,blocked,fwd,fwd,yes,no,,the certificate bytes that leave the switch must be the checked ones
+sender_chain_appended,extraction,"trusted client certificate followed by a CA certificate in the SenderCertificate (OPC UA Part 6), one segment",fwd,fwd,fwd,yes,yes,,sender_check compares the whole ByteString; sender_check_v2 only the leaf
+sender_removed_mid_compare,extraction,trusted OPN in 536-byte segments; the client certificate is removed from the switch after the first segment,blocked,fwd,fwd,yes,no,,receiver-only check: the server certificate is still trusted
+sender_large_trusted,extraction,"trusted client certificate above 2047 bytes, one jumbo segment",fwd,fwd,fwd,yes,yes,,sender_check ladder holds at most 2047 bytes (limitation)
+sender_large_split,extraction,the same in 1448-byte segments (MTU 1500),fwd,fwd,fwd,yes,yes,,sender_check: certificate not in one segment (limitation)
+sender_unknown_split,extraction,"untrusted client certificate, trusted server, 536-byte segments",blocked,fwd,fwd,yes,no,,receiver-only check forwards it by design
+allowed_opn,extraction_v2,"OPN to a trusted server certificate, one segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,
+denied_opn,extraction_v2,OPN to an untrusted (rogue) certificate,blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+port_not_4840,extraction_v2,"rogue server on TCP 4841, untrusted thumbprint",blocked,blocked,blocked,yes,yes,OPN_DENIED=1,v1 parses OPC UA only on port 4840
+split_mss536_allowed,extraction_v2,trusted OPN split in 536-byte segments,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,sender_check: certificate not in one segment (limitation)
+split_mss536_denied,extraction_v2,untrusted OPN split in 536-byte segments (small MSS),blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 OPN_PENDING=1 RESUBMIT=1,v1: parser error -> forwarded unchecked
+split_4096_mtu1500_allowed,extraction_v2,"4096-bit client certificate, 1448-byte segments, trusted",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,sender_check: certificate not in one segment (limitation)
+split_4096_mtu1500_denied,extraction_v2,"4096-bit client certificate, 1448-byte segments, untrusted",blocked,blocked,blocked,yes,yes,OPN_DENIED=1 OPN_PENDING=1 RESUBMIT=1,v1: thumbprint in the second segment -> forwarded unchecked
+denied_body_spill,extraction_v2,"untrusted OPN, thumbprint in segment 1, body continues in segment 2",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1,v1 drops only the segment with the thumbprint
+thumb_straddle_allowed,extraction_v2,"trusted OPN, thumbprint ByteString split across two segments",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,
+thumb_straddle_denied,extraction_v2,"untrusted OPN, thumbprint ByteString split across two segments",blocked,blocked,blocked,yes,yes,OPN_DENIED=1 OPN_PENDING=1 RESUBMIT=1,
+out_of_order_allowed,extraction_v2,"trusted OPN, body segment before the thumbprint segment, retransmitted",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 OUT_OF_WINDOW=1 RESUBMIT=1,
+out_of_order_denied,extraction_v2,"untrusted OPN, body segment before the thumbprint segment, retransmitted",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 OPN_PENDING=1 OUT_OF_WINDOW=1 RESUBMIT=1,
+ipv4_options,extraction_v2,untrusted OPN in IPv4 packets with options (Router Alert),blocked,blocked,blocked,yes,yes,OPN_DENIED=1,v1 ignores IHL
+ipv4_options_allowed,extraction_v2,trusted OPN in IPv4 packets with options,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,v1 misparses the TCP header and forwards without checking
+ipv4_fragments,extraction_v2,untrusted OPN sent as IPv4 fragments,blocked,blocked,blocked,yes,yes,FRAGMENT=3,
+vlan_8021q,extraction_v2,untrusted OPN in 802.1Q-tagged frames,blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+ipv6_denied,extraction_v2,untrusted OPN over IPv6,blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+ipv6_allowed,extraction_v2,trusted OPN over IPv6,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,
+policy_uri_300,extraction_v2,untrusted OPN with a 300-byte SecurityPolicyUri,blocked,blocked,blocked,yes,yes,MALFORMED=1,v1: varbit<2048> overflow -> parser error -> forwarded
+thumb_len_32,extraction_v2,thumbprint ByteString of length 32 starting with a trusted thumbprint,blocked,blocked,blocked,yes,yes,THUMB_LEN_INVALID=1,v1 does not check the length
+sign_mode_default,extraction_v2,"Sign mode (null thumbprint) followed by trusted-thumbprint bytes, default policy",blocked,blocked,blocked,yes,yes,SIGN_DROP=1,v1 reads the 20 bytes after the null length
+sign_mode_allowed,extraction_v2,Sign mode with pkiota_policy allow_sign=1,fwd,fwd,fwd,yes,yes,SIGN_ALLOWED=1,
+len16_overflow,extraction_v2,untrusted OPN in a 8195-byte segment (16-bit length overflow in v1),blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+hel_opn_coalesced_denied,extraction_v2,HEL and untrusted OPN in the same segment,blocked,blocked,blocked,yes,yes,CTRL_INCOMPLETE=1,
+hel_opn_coalesced_allowed,extraction_v2,HEL and trusted OPN in the same segment,fwd,blocked,blocked,yes,no,CTRL_INCOMPLETE=1,v2: a control message must be alone in its segment (fail-closed)
+partial_ack_retx_denied,extraction_v2,retransmission: tail of HEL + untrusted OPN in one segment,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=1,v2 parses the OPN at the tracked boundary (resubmit)
+partial_ack_retx_allowed,extraction_v2,retransmission: tail of HEL + trusted OPN in one segment,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=1,
+none_policy_allowed,extraction_v2,"SecurityPolicy None OPN, default policy allow_none=1",fwd,fwd,fwd,yes,yes,NONE_ALLOWED=1,
+none_policy_denied,extraction_v2,SecurityPolicy None OPN with allow_none=0,blocked,blocked,blocked,yes,yes,NONE_DROP=1,v1 has no knob
+none_policy_legacy_endpoint,extraction_v2,"SecurityPolicy None OPN with allow_none=0, the server listed in legacy_dst with allow_none=1",fwd,fwd,fwd,yes,yes,NONE_ALLOWED=1,per-endpoint exception for a legacy device
+none_policy_other_legacy,extraction_v2,"SecurityPolicy None OPN with allow_none=0, another address (10.0.0.9) listed as legacy",blocked,blocked,blocked,yes,yes,NONE_DROP=1,v1 has no knob
+src_quota_exceeded,extraction_v2,"source quota 3: three half-open connections of the client, then a trusted OPN on a fourth one",blocked,blocked,blocked,yes,yes,SRC_QUOTA=1 UNTRACKED=2,flow-table exhaustion: the fourth SYN is dropped (v1 keeps no state)
+src_quota_closed_released,extraction_v2,"source quota 2: a connection of the client closed with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a closed slot no longer counts for its source
+src_quota_peer_rst_released,extraction_v2,"source quota 2: two connections of the client refused by the server with RST (closed port), then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a RST also releases the other direction of the connection
+src_quota_aborted_by_server,extraction_v2,"source quota 2: two established connections of the client aborted by the server with RST, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a RST also releases the other direction of the connection
+src_quota_fin_with_data_released,extraction_v2,"source quota 2: a connection whose client sends its last data with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a FIN that carries data also closes the direction
+src_quota_embryo_expired,extraction_v2,"source quota 2: two SYNs of the client never answered, then, after 10 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,half-open directions stop counting once expired (sweep of the flow table)
+src_quota_closed_by_server,extraction_v2,"source quota 2: two connections closed by the server with FIN and left half-closed by the client, then, after 60 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a direction whose peer sent FIN expires after 60 s idle (close_wait of conntrack)
+src_quota_expired_retaken,extraction_v2,"source quota 2: two SYNs never answered expire, two more SYNs reach the quota, then a trusted OPN on one of the expired connections",blocked,blocked,blocked,yes,yes,SRC_QUOTA=2,"an expired slot counts again when its direction resumes, within the quota"
+strict_guard_split_allowed,extraction_v2,"strict src_guard, trusted OPN in 536-byte segments (resubmissions)",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,sender_check: certificate not in one segment (limitation)
+strict_guard_spoofed,extraction_v2,"strict src_guard, trusted OPN from a spoofed client address",blocked,blocked,blocked,yes,yes,SRC_GUARD=3,v1 has no guard
+cert_len_huge,extraction_v2,"SenderCertificate length field = 1,000,000",blocked,blocked,blocked,yes,yes,CERT_TOO_LARGE=1,
+sender_cert_2300B,extraction_v2,"2300 random bytes as sender certificate, trusted receiver, one jumbo segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,sender_check ladder holds at most 2047 bytes (limitation); sender_check_v2: not a DER certificate
+rogue_client,extraction_v2,OPN from an untrusted client certificate to the trusted server,blocked,fwd,fwd,yes,no,OPN_ALLOWED=1,receiver-only check forwards it by design (No_Rogue_Client falsified)
+rogue_client_response,extraction_v2,server OPN response addressed to the rogue client certificate,blocked,blocked,blocked,yes,yes,OPN_ALLOWED=1 OPN_DENIED=1,
+full_handshake_allowed,extraction_v2,trusted OPN request and response (both directions),fwd,fwd,fwd,yes,yes,OPN_ALLOWED=2,
+renewal_after_removal,extraction_v2,OPN renewal on an established channel after the server thumbprint was removed,blocked,blocked,blocked,yes,yes,OPN_ALLOWED=1 OPN_DENIED=1,
+syn_reset_after_deny,extraction_v2,"spoofed SYN with the same 4-tuple after a denied OPN, then the body",blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 OPN_DENIED=1,v2 does not reset a denied direction on SYN
+non_opcua_flow,extraction_v2,TCP flow whose first payload is not OPC UA (HTTP),fwd,fwd,fwd,yes,yes,NON_OPCUA=1,
+arp,extraction_v2,ARP request (broadcast),fwd,fwd,fwd,yes,yes,,
+non_ip_ethertype,extraction_v2,non-IP frame (EtherType 0x88B5),fwd,fwd,fwd,yes,yes,,
+untracked_strict,extraction_v2,"trusted OPN on a flow whose SYN was not seen, default allow_untracked=0",blocked,blocked,blocked,yes,yes,UNTRACKED=2,v2 default: payload of untracked flows is dropped
+untracked_permissive_allowed,extraction_v2,"untracked flow, allow_untracked=1, trusted OPN",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,
+untracked_permissive_denied,extraction_v2,"untracked flow, allow_untracked=1, untrusted OPN",blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+untracked_permissive_split,extraction_v2,"untracked flow, allow_untracked=1, trusted OPN split in 536-byte segments",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,v2 starts tracking at the OPN; sender_check: certificate not in one segment
+untracked_permissive_split_denied,extraction_v2,"untracked flow, allow_untracked=1, untrusted OPN split in 536-byte segments",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 OPN_PENDING=1 RESUBMIT=1,
+sender_tampered,extraction_v2,"trusted client certificate with one byte changed (same serial and length), one segment",blocked,fwd,fwd,yes,no,OPN_ALLOWED=1,receiver-only check does not inspect the sender
+sender_tampered_split,extraction_v2,"the same in 536-byte segments, changed byte in the second segment",blocked,fwd,fwd,yes,no,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,sender_check: certificate not in one segment
+sender_retx_tampered_pending,extraction_v2,trusted OPN in 300-byte segments; segment 2 retransmitted with other certificate bytes before the thumbprint segment,blocked,fwd,fwd,yes,no,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,the certificate bytes that leave the switch must be the checked ones
+sender_retx_tampered_verified,extraction_v2,trusted OPN in 536-byte segments; segment 2 retransmitted with other certificate bytes after the OPN was allowed,blocked,fwd,fwd,yes,no,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,the certificate bytes that leave the switch must be the checked ones
+sender_chain_appended,extraction_v2,"trusted client certificate followed by a CA certificate in the SenderCertificate (OPC UA Part 6), one segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,sender_check compares the whole ByteString; sender_check_v2 only the leaf
+sender_removed_mid_compare,extraction_v2,trusted OPN in 536-byte segments; the client certificate is removed from the switch after the first segment,blocked,fwd,fwd,yes,no,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,receiver-only check: the server certificate is still trusted
+sender_large_trusted,extraction_v2,"trusted client certificate above 2047 bytes, one jumbo segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,sender_check ladder holds at most 2047 bytes (limitation)
+sender_large_split,extraction_v2,the same in 1448-byte segments (MTU 1500),fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,sender_check: certificate not in one segment (limitation)
+sender_unknown_split,extraction_v2,"untrusted client certificate, trusted server, 536-byte segments",blocked,fwd,fwd,yes,no,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,receiver-only check forwards it by design
+allowed_opn,sender_check,"OPN to a trusted server certificate, one segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,
+denied_opn,sender_check,OPN to an untrusted (rogue) certificate,blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+port_not_4840,sender_check,"rogue server on TCP 4841, untrusted thumbprint",blocked,blocked,blocked,yes,yes,OPN_DENIED=1,v1 parses OPC UA only on port 4840
+split_mss536_allowed,sender_check,trusted OPN split in 536-byte segments,fwd,blocked,blocked,yes,no,FLOW_DENIED=2 SENDER_INCOMPLETE=1,sender_check: certificate not in one segment (limitation)
+split_mss536_denied,sender_check,untrusted OPN split in 536-byte segments (small MSS),blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 SENDER_INCOMPLETE=1,v1: parser error -> forwarded unchecked
+split_4096_mtu1500_allowed,sender_check,"4096-bit client certificate, 1448-byte segments, trusted",fwd,blocked,blocked,yes,no,FLOW_DENIED=1 SENDER_INCOMPLETE=1,sender_check: certificate not in one segment (limitation)
+split_4096_mtu1500_denied,sender_check,"4096-bit client certificate, 1448-byte segments, untrusted",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 SENDER_INCOMPLETE=1,v1: thumbprint in the second segment -> forwarded unchecked
+denied_body_spill,sender_check,"untrusted OPN, thumbprint in segment 1, body continues in segment 2",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1,v1 drops only the segment with the thumbprint
+thumb_straddle_allowed,sender_check,"trusted OPN, thumbprint ByteString split across two segments",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 RESUBMIT=1,
+thumb_straddle_denied,sender_check,"untrusted OPN, thumbprint ByteString split across two segments",blocked,blocked,blocked,yes,yes,OPN_DENIED=1 OPN_PENDING=1 RESUBMIT=1,
+out_of_order_allowed,sender_check,"trusted OPN, body segment before the thumbprint segment, retransmitted",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OPN_PENDING=1 OUT_OF_WINDOW=1 RESUBMIT=1,
+out_of_order_denied,sender_check,"untrusted OPN, body segment before the thumbprint segment, retransmitted",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 OPN_PENDING=1 OUT_OF_WINDOW=1 RESUBMIT=1,
+ipv4_options,sender_check,untrusted OPN in IPv4 packets with options (Router Alert),blocked,blocked,blocked,yes,yes,OPN_DENIED=1,v1 ignores IHL
+ipv4_options_allowed,sender_check,trusted OPN in IPv4 packets with options,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,v1 misparses the TCP header and forwards without checking
+ipv4_fragments,sender_check,untrusted OPN sent as IPv4 fragments,blocked,blocked,blocked,yes,yes,FRAGMENT=3,
+vlan_8021q,sender_check,untrusted OPN in 802.1Q-tagged frames,blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+ipv6_denied,sender_check,untrusted OPN over IPv6,blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+ipv6_allowed,sender_check,trusted OPN over IPv6,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,
+policy_uri_300,sender_check,untrusted OPN with a 300-byte SecurityPolicyUri,blocked,blocked,blocked,yes,yes,MALFORMED=1,v1: varbit<2048> overflow -> parser error -> forwarded
+thumb_len_32,sender_check,thumbprint ByteString of length 32 starting with a trusted thumbprint,blocked,blocked,blocked,yes,yes,THUMB_LEN_INVALID=1,v1 does not check the length
+sign_mode_default,sender_check,"Sign mode (null thumbprint) followed by trusted-thumbprint bytes, default policy",blocked,blocked,blocked,yes,yes,SIGN_DROP=1,v1 reads the 20 bytes after the null length
+sign_mode_allowed,sender_check,Sign mode with pkiota_policy allow_sign=1,fwd,fwd,fwd,yes,yes,SIGN_ALLOWED=1,
+len16_overflow,sender_check,untrusted OPN in a 8195-byte segment (16-bit length overflow in v1),blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+hel_opn_coalesced_denied,sender_check,HEL and untrusted OPN in the same segment,blocked,blocked,blocked,yes,yes,CTRL_INCOMPLETE=1,
+hel_opn_coalesced_allowed,sender_check,HEL and trusted OPN in the same segment,fwd,blocked,blocked,yes,no,CTRL_INCOMPLETE=1,v2: a control message must be alone in its segment (fail-closed)
+partial_ack_retx_denied,sender_check,retransmission: tail of HEL + untrusted OPN in one segment,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=1,v2 parses the OPN at the tracked boundary (resubmit)
+partial_ack_retx_allowed,sender_check,retransmission: tail of HEL + trusted OPN in one segment,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=1,
+none_policy_allowed,sender_check,"SecurityPolicy None OPN, default policy allow_none=1",fwd,fwd,fwd,yes,yes,NONE_ALLOWED=1,
+none_policy_denied,sender_check,SecurityPolicy None OPN with allow_none=0,blocked,blocked,blocked,yes,yes,NONE_DROP=1,v1 has no knob
+none_policy_legacy_endpoint,sender_check,"SecurityPolicy None OPN with allow_none=0, the server listed in legacy_dst with allow_none=1",fwd,fwd,fwd,yes,yes,NONE_ALLOWED=1,per-endpoint exception for a legacy device
+none_policy_other_legacy,sender_check,"SecurityPolicy None OPN with allow_none=0, another address (10.0.0.9) listed as legacy",blocked,blocked,blocked,yes,yes,NONE_DROP=1,v1 has no knob
+src_quota_exceeded,sender_check,"source quota 3: three half-open connections of the client, then a trusted OPN on a fourth one",blocked,blocked,blocked,yes,yes,SRC_QUOTA=1 UNTRACKED=2,flow-table exhaustion: the fourth SYN is dropped (v1 keeps no state)
+src_quota_closed_released,sender_check,"source quota 2: a connection of the client closed with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a closed slot no longer counts for its source
+src_quota_peer_rst_released,sender_check,"source quota 2: two connections of the client refused by the server with RST (closed port), then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a RST also releases the other direction of the connection
+src_quota_aborted_by_server,sender_check,"source quota 2: two established connections of the client aborted by the server with RST, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a RST also releases the other direction of the connection
+src_quota_fin_with_data_released,sender_check,"source quota 2: a connection whose client sends its last data with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a FIN that carries data also closes the direction
+src_quota_embryo_expired,sender_check,"source quota 2: two SYNs of the client never answered, then, after 10 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,half-open directions stop counting once expired (sweep of the flow table)
+src_quota_closed_by_server,sender_check,"source quota 2: two connections closed by the server with FIN and left half-closed by the client, then, after 60 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,a direction whose peer sent FIN expires after 60 s idle (close_wait of conntrack)
+src_quota_expired_retaken,sender_check,"source quota 2: two SYNs never answered expire, two more SYNs reach the quota, then a trusted OPN on one of the expired connections",blocked,blocked,blocked,yes,yes,SRC_QUOTA=2,"an expired slot counts again when its direction resumes, within the quota"
+strict_guard_split_allowed,sender_check,"strict src_guard, trusted OPN in 536-byte segments (resubmissions)",fwd,blocked,blocked,yes,no,FLOW_DENIED=2 SENDER_INCOMPLETE=1,sender_check: certificate not in one segment (limitation)
+strict_guard_spoofed,sender_check,"strict src_guard, trusted OPN from a spoofed client address",blocked,blocked,blocked,yes,yes,SRC_GUARD=3,v1 has no guard
+cert_len_huge,sender_check,"SenderCertificate length field = 1,000,000",blocked,blocked,blocked,yes,yes,CERT_TOO_LARGE=1,
+sender_cert_2300B,sender_check,"2300 random bytes as sender certificate, trusted receiver, one jumbo segment",fwd,blocked,blocked,yes,no,CERT_TOO_LARGE=1,sender_check ladder holds at most 2047 bytes (limitation); sender_check_v2: not a DER certificate
+rogue_client,sender_check,OPN from an untrusted client certificate to the trusted server,blocked,blocked,blocked,yes,yes,SENDER_DENIED=1,receiver-only check forwards it by design (No_Rogue_Client falsified)
+rogue_client_response,sender_check,server OPN response addressed to the rogue client certificate,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 SENDER_DENIED=1,
+full_handshake_allowed,sender_check,trusted OPN request and response (both directions),fwd,fwd,fwd,yes,yes,OPN_ALLOWED=2,
+renewal_after_removal,sender_check,OPN renewal on an established channel after the server thumbprint was removed,blocked,blocked,blocked,yes,yes,OPN_ALLOWED=1 OPN_DENIED=1,
+syn_reset_after_deny,sender_check,"spoofed SYN with the same 4-tuple after a denied OPN, then the body",blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 OPN_DENIED=1,v2 does not reset a denied direction on SYN
+non_opcua_flow,sender_check,TCP flow whose first payload is not OPC UA (HTTP),fwd,fwd,fwd,yes,yes,NON_OPCUA=1,
+arp,sender_check,ARP request (broadcast),fwd,fwd,fwd,yes,yes,,
+non_ip_ethertype,sender_check,non-IP frame (EtherType 0x88B5),fwd,fwd,fwd,yes,yes,,
+untracked_strict,sender_check,"trusted OPN on a flow whose SYN was not seen, default allow_untracked=0",blocked,blocked,blocked,yes,yes,UNTRACKED=2,v2 default: payload of untracked flows is dropped
+untracked_permissive_allowed,sender_check,"untracked flow, allow_untracked=1, trusted OPN",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1,
+untracked_permissive_denied,sender_check,"untracked flow, allow_untracked=1, untrusted OPN",blocked,blocked,blocked,yes,yes,OPN_DENIED=1,
+untracked_permissive_split,sender_check,"untracked flow, allow_untracked=1, trusted OPN split in 536-byte segments",fwd,blocked,blocked,yes,no,FLOW_DENIED=2 SENDER_INCOMPLETE=1,v2 starts tracking at the OPN; sender_check: certificate not in one segment
+untracked_permissive_split_denied,sender_check,"untracked flow, allow_untracked=1, untrusted OPN split in 536-byte segments",blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 SENDER_INCOMPLETE=1,
+sender_tampered,sender_check,"trusted client certificate with one byte changed (same serial and length), one segment",blocked,blocked,blocked,yes,yes,SENDER_DENIED=1,receiver-only check does not inspect the sender
+sender_tampered_split,sender_check,"the same in 536-byte segments, changed byte in the second segment",blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 SENDER_INCOMPLETE=1,sender_check: certificate not in one segment
+sender_retx_tampered_pending,sender_check,trusted OPN in 300-byte segments; segment 2 retransmitted with other certificate bytes before the thumbprint segment,blocked,blocked,blocked,yes,yes,FLOW_DENIED=5 SENDER_INCOMPLETE=1,the certificate bytes that leave the switch must be the checked ones
+sender_retx_tampered_verified,sender_check,trusted OPN in 536-byte segments; segment 2 retransmitted with other certificate bytes after the OPN was allowed,blocked,blocked,blocked,yes,yes,FLOW_DENIED=3 SENDER_INCOMPLETE=1,the certificate bytes that leave the switch must be the checked ones
+sender_chain_appended,sender_check,"trusted client certificate followed by a CA certificate in the SenderCertificate (OPC UA Part 6), one segment",fwd,blocked,blocked,yes,no,SENDER_DENIED=1,sender_check compares the whole ByteString; sender_check_v2 only the leaf
+sender_removed_mid_compare,sender_check,trusted OPN in 536-byte segments; the client certificate is removed from the switch after the first segment,blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 SENDER_INCOMPLETE=1,receiver-only check: the server certificate is still trusted
+sender_large_trusted,sender_check,"trusted client certificate above 2047 bytes, one jumbo segment",fwd,blocked,blocked,yes,no,CERT_TOO_LARGE=1,sender_check ladder holds at most 2047 bytes (limitation)
+sender_large_split,sender_check,the same in 1448-byte segments (MTU 1500),fwd,blocked,blocked,yes,no,CERT_TOO_LARGE=1 FLOW_DENIED=2,sender_check: certificate not in one segment (limitation)
+sender_unknown_split,sender_check,"untrusted client certificate, trusted server, 536-byte segments",blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 SENDER_INCOMPLETE=1,receiver-only check forwards it by design
+allowed_opn,sender_check_v2,"OPN to a trusted server certificate, one segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,
+denied_opn,sender_check_v2,OPN to an untrusted (rogue) certificate,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5,
+port_not_4840,sender_check_v2,"rogue server on TCP 4841, untrusted thumbprint",blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5,v1 parses OPC UA only on port 4840
+split_mss536_allowed,sender_check_v2,trusted OPN split in 536-byte segments,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=6,sender_check: certificate not in one segment (limitation)
+split_mss536_denied,sender_check_v2,untrusted OPN split in 536-byte segments (small MSS),blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 RESUBMIT=6,v1: parser error -> forwarded unchecked
+split_4096_mtu1500_allowed,sender_check_v2,"4096-bit client certificate, 1448-byte segments, trusted",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=9,sender_check: certificate not in one segment (limitation)
+split_4096_mtu1500_denied,sender_check_v2,"4096-bit client certificate, 1448-byte segments, untrusted",blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=9,v1: thumbprint in the second segment -> forwarded unchecked
+denied_body_spill,sender_check_v2,"untrusted OPN, thumbprint in segment 1, body continues in segment 2",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 RESUBMIT=5,v1 drops only the segment with the thumbprint
+thumb_straddle_allowed,sender_check_v2,"trusted OPN, thumbprint ByteString split across two segments",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=6,
+thumb_straddle_denied,sender_check_v2,"untrusted OPN, thumbprint ByteString split across two segments",blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=6,
+out_of_order_allowed,sender_check_v2,"trusted OPN, body segment before the thumbprint segment, retransmitted",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 OUT_OF_WINDOW=1 RESUBMIT=5,
+out_of_order_denied,sender_check_v2,"untrusted OPN, body segment before the thumbprint segment, retransmitted",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 OUT_OF_WINDOW=1 RESUBMIT=5,
+ipv4_options,sender_check_v2,untrusted OPN in IPv4 packets with options (Router Alert),blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5,v1 ignores IHL
+ipv4_options_allowed,sender_check_v2,trusted OPN in IPv4 packets with options,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,v1 misparses the TCP header and forwards without checking
+ipv4_fragments,sender_check_v2,untrusted OPN sent as IPv4 fragments,blocked,blocked,blocked,yes,yes,FRAGMENT=3,
+vlan_8021q,sender_check_v2,untrusted OPN in 802.1Q-tagged frames,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5,
+ipv6_denied,sender_check_v2,untrusted OPN over IPv6,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5,
+ipv6_allowed,sender_check_v2,trusted OPN over IPv6,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,
+policy_uri_300,sender_check_v2,untrusted OPN with a 300-byte SecurityPolicyUri,blocked,blocked,blocked,yes,yes,MALFORMED=1,v1: varbit<2048> overflow -> parser error -> forwarded
+thumb_len_32,sender_check_v2,thumbprint ByteString of length 32 starting with a trusted thumbprint,blocked,blocked,blocked,yes,yes,RESUBMIT=5 THUMB_LEN_INVALID=1,v1 does not check the length
+sign_mode_default,sender_check_v2,"Sign mode (null thumbprint) followed by trusted-thumbprint bytes, default policy",blocked,blocked,blocked,yes,yes,RESUBMIT=5 SIGN_DROP=1,v1 reads the 20 bytes after the null length
+sign_mode_allowed,sender_check_v2,Sign mode with pkiota_policy allow_sign=1,fwd,fwd,fwd,yes,yes,RESUBMIT=5 SIGN_ALLOWED=1,
+len16_overflow,sender_check_v2,untrusted OPN in a 8195-byte segment (16-bit length overflow in v1),blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5,
+hel_opn_coalesced_denied,sender_check_v2,HEL and untrusted OPN in the same segment,blocked,blocked,blocked,yes,yes,CTRL_INCOMPLETE=1,
+hel_opn_coalesced_allowed,sender_check_v2,HEL and trusted OPN in the same segment,fwd,blocked,blocked,yes,no,CTRL_INCOMPLETE=1,v2: a control message must be alone in its segment (fail-closed)
+partial_ack_retx_denied,sender_check_v2,retransmission: tail of HEL + untrusted OPN in one segment,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=6,v2 parses the OPN at the tracked boundary (resubmit)
+partial_ack_retx_allowed,sender_check_v2,retransmission: tail of HEL + trusted OPN in one segment,fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=6,
+none_policy_allowed,sender_check_v2,"SecurityPolicy None OPN, default policy allow_none=1",fwd,fwd,fwd,yes,yes,NONE_ALLOWED=1,
+none_policy_denied,sender_check_v2,SecurityPolicy None OPN with allow_none=0,blocked,blocked,blocked,yes,yes,NONE_DROP=1,v1 has no knob
+none_policy_legacy_endpoint,sender_check_v2,"SecurityPolicy None OPN with allow_none=0, the server listed in legacy_dst with allow_none=1",fwd,fwd,fwd,yes,yes,NONE_ALLOWED=1,per-endpoint exception for a legacy device
+none_policy_other_legacy,sender_check_v2,"SecurityPolicy None OPN with allow_none=0, another address (10.0.0.9) listed as legacy",blocked,blocked,blocked,yes,yes,NONE_DROP=1,v1 has no knob
+src_quota_exceeded,sender_check_v2,"source quota 3: three half-open connections of the client, then a trusted OPN on a fourth one",blocked,blocked,blocked,yes,yes,SRC_QUOTA=1 UNTRACKED=2,flow-table exhaustion: the fourth SYN is dropped (v1 keeps no state)
+src_quota_closed_released,sender_check_v2,"source quota 2: a connection of the client closed with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,a closed slot no longer counts for its source
+src_quota_peer_rst_released,sender_check_v2,"source quota 2: two connections of the client refused by the server with RST (closed port), then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,a RST also releases the other direction of the connection
+src_quota_aborted_by_server,sender_check_v2,"source quota 2: two established connections of the client aborted by the server with RST, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,a RST also releases the other direction of the connection
+src_quota_fin_with_data_released,sender_check_v2,"source quota 2: a connection whose client sends its last data with FIN, one half-open, then a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,a FIN that carries data also closes the direction
+src_quota_embryo_expired,sender_check_v2,"source quota 2: two SYNs of the client never answered, then, after 10 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,half-open directions stop counting once expired (sweep of the flow table)
+src_quota_closed_by_server,sender_check_v2,"source quota 2: two connections closed by the server with FIN and left half-closed by the client, then, after 60 s, a trusted OPN on a third one",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,a direction whose peer sent FIN expires after 60 s idle (close_wait of conntrack)
+src_quota_expired_retaken,sender_check_v2,"source quota 2: two SYNs never answered expire, two more SYNs reach the quota, then a trusted OPN on one of the expired connections",blocked,blocked,blocked,yes,yes,SRC_QUOTA=2,"an expired slot counts again when its direction resumes, within the quota"
+strict_guard_split_allowed,sender_check_v2,"strict src_guard, trusted OPN in 536-byte segments (resubmissions)",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=6,sender_check: certificate not in one segment (limitation)
+strict_guard_spoofed,sender_check_v2,"strict src_guard, trusted OPN from a spoofed client address",blocked,blocked,blocked,yes,yes,SRC_GUARD=3,v1 has no guard
+cert_len_huge,sender_check_v2,"SenderCertificate length field = 1,000,000",blocked,blocked,blocked,yes,yes,CERT_TOO_LARGE=1,
+sender_cert_2300B,sender_check_v2,"2300 random bytes as sender certificate, trusted receiver, one jumbo segment",fwd,blocked,blocked,yes,no,MALFORMED=1,sender_check ladder holds at most 2047 bytes (limitation); sender_check_v2: not a DER certificate
+rogue_client,sender_check_v2,OPN from an untrusted client certificate to the trusted server,blocked,blocked,blocked,yes,yes,SENDER_DENIED=1,receiver-only check forwards it by design (No_Rogue_Client falsified)
+rogue_client_response,sender_check_v2,server OPN response addressed to the rogue client certificate,blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5 SENDER_DENIED=1,
+full_handshake_allowed,sender_check_v2,trusted OPN request and response (both directions),fwd,fwd,fwd,yes,yes,OPN_ALLOWED=2 RESUBMIT=10,
+renewal_after_removal,sender_check_v2,OPN renewal on an established channel after the server thumbprint was removed,blocked,blocked,blocked,yes,yes,OPN_ALLOWED=1 OPN_DENIED=1 RESUBMIT=10,
+syn_reset_after_deny,sender_check_v2,"spoofed SYN with the same 4-tuple after a denied OPN, then the body",blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 OPN_DENIED=1 RESUBMIT=5,v2 does not reset a denied direction on SYN
+non_opcua_flow,sender_check_v2,TCP flow whose first payload is not OPC UA (HTTP),fwd,fwd,fwd,yes,yes,NON_OPCUA=1,
+arp,sender_check_v2,ARP request (broadcast),fwd,fwd,fwd,yes,yes,,
+non_ip_ethertype,sender_check_v2,non-IP frame (EtherType 0x88B5),fwd,fwd,fwd,yes,yes,,
+untracked_strict,sender_check_v2,"trusted OPN on a flow whose SYN was not seen, default allow_untracked=0",blocked,blocked,blocked,yes,yes,UNTRACKED=2,v2 default: payload of untracked flows is dropped
+untracked_permissive_allowed,sender_check_v2,"untracked flow, allow_untracked=1, trusted OPN",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,
+untracked_permissive_denied,sender_check_v2,"untracked flow, allow_untracked=1, untrusted OPN",blocked,blocked,blocked,yes,yes,OPN_DENIED=1 RESUBMIT=5,
+untracked_permissive_split,sender_check_v2,"untracked flow, allow_untracked=1, trusted OPN split in 536-byte segments",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=6,v2 starts tracking at the OPN; sender_check: certificate not in one segment
+untracked_permissive_split_denied,sender_check_v2,"untracked flow, allow_untracked=1, untrusted OPN split in 536-byte segments",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_DENIED=1 RESUBMIT=6,
+sender_tampered,sender_check_v2,"trusted client certificate with one byte changed (same serial and length), one segment",blocked,blocked,blocked,yes,yes,RESUBMIT=2 SENDER_MISMATCH=1,receiver-only check does not inspect the sender
+sender_tampered_split,sender_check_v2,"the same in 536-byte segments, changed byte in the second segment",blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 RESUBMIT=4 SENDER_MISMATCH=1,sender_check: certificate not in one segment
+sender_retx_tampered_pending,sender_check_v2,trusted OPN in 300-byte segments; segment 2 retransmitted with other certificate bytes before the thumbprint segment,blocked,blocked,blocked,yes,yes,FLOW_DENIED=3 RESUBMIT=5 SENDER_MISMATCH=1,the certificate bytes that leave the switch must be the checked ones
+sender_retx_tampered_verified,sender_check_v2,trusted OPN in 536-byte segments; segment 2 retransmitted with other certificate bytes after the OPN was allowed,blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 OPN_ALLOWED=1 RESUBMIT=7 SENDER_MISMATCH=1,the certificate bytes that leave the switch must be the checked ones
+sender_chain_appended,sender_check_v2,"trusted client certificate followed by a CA certificate in the SenderCertificate (OPC UA Part 6), one segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=5,sender_check compares the whole ByteString; sender_check_v2 only the leaf
+sender_removed_mid_compare,sender_check_v2,trusted OPN in 536-byte segments; the client certificate is removed from the switch after the first segment,blocked,blocked,blocked,yes,yes,FLOW_DENIED=1 RESUBMIT=3 SENDER_DENIED=1,receiver-only check: the server certificate is still trusted
+sender_large_trusted,sender_check_v2,"trusted client certificate above 2047 bytes, one jumbo segment",fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=10,sender_check ladder holds at most 2047 bytes (limitation)
+sender_large_split,sender_check_v2,the same in 1448-byte segments (MTU 1500),fwd,fwd,fwd,yes,yes,OPN_ALLOWED=1 RESUBMIT=11,sender_check: certificate not in one segment (limitation)
+sender_unknown_split,sender_check_v2,"untrusted client certificate, trusted server, 536-byte segments",blocked,blocked,blocked,yes,yes,FLOW_DENIED=2 SENDER_DENIED=1,receiver-only check forwards it by design
