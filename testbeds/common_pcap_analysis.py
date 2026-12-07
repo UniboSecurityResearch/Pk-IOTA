@@ -16,13 +16,19 @@ from typing import Deque, Dict, Iterable, List, Optional, Sequence, Tuple
 CLASS_OPN_CERT = "opcua_opn_cert"
 CLASS_OPN_NO_CERT = "opcua_opn_no_cert"
 CLASS_OTHER = "opcua_other"
+# Segments that carry the rest of an OPN message whose first segment did not
+# hold all of it (e.g. a certificate split by the MSS). The data planes inspect
+# them as part of the handshake, so they are not steady-state traffic.
+CLASS_OPN_CONT = "opcua_opn_cont"
 
 LATENCY_METRICS = (
     "latency_mean_ms",
+    "latency_std_ms",
+    "latency_min_ms",
     "latency_median_ms",
     "latency_p95_ms",
     "latency_p99_ms",
-    "latency_std_ms",
+    "latency_max_ms",
 )
 COUNT_METRICS = (
     "ingress_packets",
@@ -44,6 +50,8 @@ class OpcuaOpnInfo:
     sender_certificate_length: Optional[int]
     receiver_thumbprint_length: Optional[int]
     receiver_thumbprint: Optional[bytes]
+    # The SenderCertificate bytes, when the whole certificate is in the payload.
+    sender_certificate: Optional[bytes] = None
 
     @property
     def has_sender_certificate(self) -> bool:
@@ -96,8 +104,8 @@ def class_all(port: int) -> str:
     return f"opcua_all_{port}"
 
 
-def classes_for_port(port: int) -> Tuple[str, str, str, str]:
-    return (CLASS_OPN_CERT, CLASS_OPN_NO_CERT, CLASS_OTHER, class_all(port))
+def classes_for_port(port: int) -> Tuple[str, str, str, str, str]:
+    return (CLASS_OPN_CERT, CLASS_OPN_NO_CERT, CLASS_OPN_CONT, CLASS_OTHER, class_all(port))
 
 
 def quantile_sorted(values: List[float], q: float) -> float:
@@ -291,7 +299,10 @@ def parse_opn(payload: bytes) -> Optional[OpcuaOpnInfo]:
 
     cert_len = struct.unpack_from("<i", payload, off)[0]
     off += 4
+    cert: Optional[bytes] = None
     if cert_len >= 0:
+        if len(payload) >= off + cert_len:
+            cert = payload[off : off + cert_len]
         off += cert_len
 
     thumb_len: Optional[int] = None
@@ -302,7 +313,7 @@ def parse_opn(payload: bytes) -> Optional[OpcuaOpnInfo]:
         if thumb_len > 0 and len(payload) >= off + thumb_len:
             thumb = payload[off : off + thumb_len]
 
-    return OpcuaOpnInfo(policy_uri, cert_len, thumb_len, thumb)
+    return OpcuaOpnInfo(policy_uri, cert_len, thumb_len, thumb, cert)
 
 
 def packet_classes(pkt: Packet, port: int) -> List[str]:
@@ -315,6 +326,37 @@ def packet_classes(pkt: Packet, port: int) -> List[str]:
     else:
         out.append(CLASS_OTHER)
     return out
+
+
+class OpnSegmentTracker:
+    """Classifies the packets of one capture direction, fed in time order.
+
+    A packet is CLASS_OPN_CONT when its TCP sequence number falls strictly
+    inside the byte range of an OPN message that started in an earlier segment
+    of the same TCP direction (the message size is in the OPC UA header).
+    """
+
+    def __init__(self) -> None:
+        self._ranges: Dict[Tuple[str, str, int, int], List[Tuple[int, int]]] = defaultdict(list)
+
+    def classes(self, pkt: Packet, port: int) -> List[str]:
+        out = packet_classes(pkt, port)
+        if pkt.payload_len == 0:
+            return out
+        flow = (pkt.src_ip, pkt.dst_ip, pkt.src_port, pkt.dst_port)
+        if pkt.payload.startswith(b"OPN") and pkt.payload_len >= 8:
+            size = struct.unpack_from("<I", pkt.payload, 4)[0]
+            ranges = self._ranges[flow]
+            if size > pkt.payload_len and (pkt.seq, size) not in ranges:
+                ranges.append((pkt.seq, size))
+                # one OPN at a time per direction: older ranges only risk
+                # matching a later connection that reuses the 4-tuple
+                del ranges[:-4]
+            return out
+        for start, size in self._ranges.get(flow, ()):
+            if 0 < (pkt.seq - start) % (1 << 32) < size:
+                return [c if c != CLASS_OTHER else CLASS_OPN_CONT for c in out]
+        return out
 
 
 def iter_port_packets(pcaps: Sequence[Path], port: int) -> Iterable[Packet]:
@@ -347,7 +389,28 @@ def extract_receiver_thumbprints(pcaps: Sequence[Path], port: int) -> List[str]:
     return sorted(out)
 
 
-def analyze_paths(ingress_pcaps: Sequence[Path], egress_pcaps: Sequence[Path], port: int) -> Dict[str, Dict[str, float]]:
+def extract_sender_certificates(pcaps: Sequence[Path], port: int) -> List[bytes]:
+    """Distinct SenderCertificates (DER) of the OPN messages, in order of
+    first appearance; certificates split over several segments are skipped."""
+    out: List[bytes] = []
+    for pkt in iter_port_packets(pcaps, port):
+        opn = parse_opn(pkt.payload)
+        if opn is not None and opn.sender_certificate and opn.sender_certificate not in out:
+            out.append(opn.sender_certificate)
+    return out
+
+
+# A switch forwards in well under a millisecond; one second is a generous bound.
+MAX_MATCH_DELAY_S = 1.0
+
+
+def analyze_paths(
+    ingress_pcaps: Sequence[Path],
+    egress_pcaps: Sequence[Path],
+    port: int,
+    max_match_delay_s: float = MAX_MATCH_DELAY_S,
+    skip_start_s: float = 0.0,
+) -> Dict[str, Dict[str, float]]:
     classes = classes_for_port(port)
     ingress_q: Dict[
         Tuple[str, str, int, int, int, int, int, int, int, int, int, bytes],
@@ -365,9 +428,20 @@ def analyze_paths(ingress_pcaps: Sequence[Path], egress_pcaps: Sequence[Path], p
 
     ingress_events = sorted(iter_port_packets(ingress_pcaps, port), key=lambda p: p.ts)
     egress_events = sorted(iter_port_packets(egress_pcaps, port), key=lambda p: p.ts)
+    if skip_start_s > 0 and (ingress_events or egress_events):
+        # The tcpdumps of a unit do not start at the same instant: on live
+        # traffic an ingress copy captured before its egress tcpdump was
+        # running looks like a drop. Drop the same leading window from both
+        # directions (packets crossing the cut only add unmatched egress).
+        first = [ev[0].ts for ev in (ingress_events, egress_events) if ev]
+        cut = min(first) + skip_start_s
+        ingress_events = [p for p in ingress_events if p.ts >= cut]
+        egress_events = [p for p in egress_events if p.ts >= cut]
 
+    ingress_tracker = OpnSegmentTracker()
+    egress_tracker = OpnSegmentTracker()
     for pkt in ingress_events:
-        cls = packet_classes(pkt, port)
+        cls = ingress_tracker.classes(pkt, port)
         for c in cls:
             ingress_counts[c] += 1
             if pkt.is_rst:
@@ -375,13 +449,21 @@ def analyze_paths(ingress_pcaps: Sequence[Path], egress_pcaps: Sequence[Path], p
         ingress_q[pkt.key].append((pkt.ts, cls))
 
     for pkt in egress_events:
-        cls = packet_classes(pkt, port)
+        cls = egress_tracker.classes(pkt, port)
         for c in cls:
             egress_counts[c] += 1
             if pkt.is_rst:
                 rst_egress[c] += 1
 
         queue = ingress_q.get(pkt.key)
+        # An ingress copy older than max_match_delay_s never left the switch
+        # (dropped, or outside the egress capture). Pairing it with a later
+        # byte-identical retransmission would report the whole retransmission
+        # timeout as switching latency.
+        while queue and pkt.ts - queue[0][0] > max_match_delay_s:
+            _ts_in, cls_in = queue.popleft()
+            for c in cls_in:
+                unmatched_ingress[c] += 1
         if queue and len(queue) > 0:
             ts_in, cls_in = queue[0]
             queue.popleft()
@@ -419,9 +501,11 @@ def analyze_paths(ingress_pcaps: Sequence[Path], egress_pcaps: Sequence[Path], p
             "rst_egress": float(rst_egress[c]),
             "negative_delay_matches": float(negative_delay_matches[c]),
             "latency_mean_ms": ms(safe_mean(d)) if d else float("nan"),
+            "latency_std_ms": ms(safe_stdev(d)) if d else float("nan"),
+            "latency_min_ms": ms(d[0]) if d else float("nan"),
             "latency_median_ms": ms(median(d)) if d else float("nan"),
             "latency_p95_ms": ms(quantile_sorted(d, 0.95)) if d else float("nan"),
             "latency_p99_ms": ms(quantile_sorted(d, 0.99)) if d else float("nan"),
-            "latency_std_ms": ms(safe_stdev(d)) if d else float("nan"),
+            "latency_max_ms": ms(d[-1]) if d else float("nan"),
         }
     return results

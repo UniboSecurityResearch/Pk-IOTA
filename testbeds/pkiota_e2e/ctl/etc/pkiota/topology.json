@@ -1,0 +1,5 @@
+{
+  "hosts": {"h1 client 10.0.0.1": {}, "h2 server 10.0.0.2": {}, "m1 adversary 10.0.0.3": {}},
+  "switches": ["s1"],
+  "links": [["h1 client 10.0.0.1", "s1-p1"], ["h2 server 10.0.0.2", "s1-p2"], ["m1 adversary 10.0.0.3", "s1-p3"]]
+}

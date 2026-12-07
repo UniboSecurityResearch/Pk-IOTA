@@ -24,6 +24,11 @@ Options:
   --with-base                   Build tcpreplay/asyncua base images
   --with-otsec-base             Build OTSEC base images
   --with-motra-base             Build MOTRA base images
+  --with-pkiota                 Build the Pk-IOTA lab images: USER/pkiota-controller:TAG
+                                (testbeds/images/pkiota-controller) and USER/pkiota-ledger:TAG
+                                (testbeds/images/pkiota-ledger), build context = repository root
+  --no-push                     Build only, never push: one platform -> loaded into the local
+                                Docker; several platforms -> kept in the buildx cache
   --skip-base                   Skip tcpreplay / asyncua
   --skip-otsec-base             Skip OTSEC base images
   --skip-otsec-wrappers         Skip OTSEC kathara-net wrappers
@@ -40,6 +45,9 @@ Notes:
      Enable explicitly with: --with-base / --with-otsec-base / --with-motra-base
   4) --skip-existing checks Docker Hub through docker buildx imagetools inspect.
      It skips only if all requested platforms are already present in the remote manifest.
+  5) pkiota-ledger copies binaries from ghcr.io/foundry-rs/foundry and builds on
+     iotaledger/iota-tools, both pinned by digest: it is multi-arch only as far as both bases are (both publish
+     amd64 and arm64), and its arm64 RUN steps need QEMU/binfmt on the build host.
 EOF
 }
 
@@ -59,6 +67,8 @@ DO_OTSEC_BASE=0
 DO_OTSEC_WRAP=1
 DO_MOTRA_BASE=0
 DO_MOTRA_WRAP=1
+DO_PKIOTA=0
+PUSH=1
 
 IMG_MAYNARD_TCPREPLAY=""
 IMG_ONECLIENT_ASYNCUA=""
@@ -140,7 +150,7 @@ build_push() {
   shift 3
   local extra=("$@")
 
-  if [[ "$SKIP_EXISTING" -eq 1 ]]; then
+  if [[ "$SKIP_EXISTING" -eq 1 && "$PUSH" -eq 1 ]]; then
     if [[ "$DRY_RUN" -eq 1 ]]; then
       log "[DRY-RUN] Would check remote image before build: $tag_ref"
     elif remote_image_has_all_requested_platforms "$tag_ref"; then
@@ -155,10 +165,13 @@ build_push() {
     docker buildx build
     --builder "$BUILDER"
     --platform "$PLATFORMS"
-    --push
-    -t "$tag_ref"
-    -f "$dockerfile"
   )
+  if [[ "$PUSH" -eq 1 ]]; then
+    cmd+=(--push)
+  elif [[ "$PLATFORMS" != *,* ]]; then
+    cmd+=(--load)
+  fi
+  cmd+=(-t "$tag_ref" -f "$dockerfile")
 
   local e
   for e in "${extra[@]}"; do
@@ -404,6 +417,8 @@ while [[ $# -gt 0 ]]; do
     --with-base) DO_BASE=1; shift ;;
     --with-otsec-base) DO_OTSEC_BASE=1; shift ;;
     --with-motra-base) DO_MOTRA_BASE=1; shift ;;
+    --with-pkiota) DO_PKIOTA=1; shift ;;
+    --no-push) PUSH=0; shift ;;
     --skip-base) DO_BASE=0; shift ;;
     --skip-otsec-base) DO_OTSEC_BASE=0; shift ;;
     --skip-otsec-wrappers) DO_OTSEC_WRAP=0; shift ;;
@@ -504,7 +519,23 @@ log "Tag: $TAG"
 log "Platforms: $PLATFORMS"
 log "Builder: $BUILDER"
 log "Skip existing (hub check): $SKIP_EXISTING"
-log "Build base images: DO_BASE=$DO_BASE DO_OTSEC_BASE=$DO_OTSEC_BASE DO_MOTRA_BASE=$DO_MOTRA_BASE"
+log "Build base images: DO_BASE=$DO_BASE DO_OTSEC_BASE=$DO_OTSEC_BASE DO_MOTRA_BASE=$DO_MOTRA_BASE DO_PKIOTA=$DO_PKIOTA"
+log "Push: $PUSH"
+
+if [[ "$DO_PKIOTA" -eq 1 ]]; then
+  log "Pk-IOTA lab images (controller, ledger)"
+  # Context: the repository root; testbeds/images/pkiota-*/Dockerfile.dockerignore
+  # restricts it to controller/ and IOTA_src/{evm,move}.
+  build_push \
+    "$DOCKERHUB_USER/pkiota-controller:$TAG" \
+    "$ROOT_DIR/testbeds/images/pkiota-controller/Dockerfile" \
+    "$ROOT_DIR"
+
+  build_push \
+    "$DOCKERHUB_USER/pkiota-ledger:$TAG" \
+    "$ROOT_DIR/testbeds/images/pkiota-ledger/Dockerfile" \
+    "$ROOT_DIR"
+fi
 
 if [[ "$DO_BASE" -eq 1 ]]; then
   log "Publishing base images (tcpreplay/asyncua)"
@@ -571,14 +602,17 @@ fi
 if [[ "$DO_MOTRA_BASE" -eq 1 ]]; then
   log "Publishing MOTRA base images from local motra-images clone"
 
-  MOTRA_NODE_CTX="$MOTRA_IMAGES_DIR/opcua/server/nodejs-node-opcua/latest"
+  # The MOTRA servers are node-opcua: build_kathara_images.sh replaces their
+  # server.js with opcua_server.js (testbed PKI) and the server .startup files
+  # run it with node.
+  MOTRA_SERVER_CTX="$MOTRA_IMAGES_DIR/opcua/server/nodejs-node-opcua/latest"
   MOTRA_DASH_CTX="$MOTRA_IMAGES_DIR/opcua/dashboard/python-opcua-asyncio/latest"
   MOTRA_HIST_CTX="$MOTRA_IMAGES_DIR/opcua/historian/python-opcua-asyncio/latest"
   MOTRA_LOGIC_CTX="$MOTRA_IMAGES_DIR/opcua/plc-logic/python-opcua-asyncio/latest"
   MOTRA_TANK_CTX="$MOTRA_IMAGES_DIR/opcua/water-tank-simulation/python-opcua-asyncio/latest"
 
   for req in \
-    "$MOTRA_NODE_CTX/Dockerfile" \
+    "$MOTRA_SERVER_CTX/Dockerfile" \
     "$MOTRA_DASH_CTX/Dockerfile" \
     "$MOTRA_HIST_CTX/Dockerfile" \
     "$MOTRA_LOGIC_CTX/Dockerfile" \
@@ -612,30 +646,30 @@ if [[ "$DO_MOTRA_BASE" -eq 1 ]]; then
 
   build_push \
     "$IMG_MOTRA_PLC_SERVER" \
-    "$MOTRA_NODE_CTX/Dockerfile" \
-    "$MOTRA_NODE_CTX" \
+    "$MOTRA_SERVER_CTX/Dockerfile" \
+    "$MOTRA_SERVER_CTX" \
     "--build-arg=NODESET_MODEL=PLC.NodeSet2.xml" \
-    "--build-context=container_context=$MOTRA_NODE_CTX" \
+    "--build-context=container_context=$MOTRA_SERVER_CTX" \
     "--build-context=nodeset_context=$MOTRA_META_DIR/demo-nodeset2" \
     "--build-context=companion_context=$MOTRA_META_DIR/companion-specifications" \
     "--build-context=configuration_context=$MOTRA_META_DIR/server-configuration"
 
   build_push \
     "$IMG_MOTRA_LEVELSENSOR" \
-    "$MOTRA_NODE_CTX/Dockerfile" \
-    "$MOTRA_NODE_CTX" \
+    "$MOTRA_SERVER_CTX/Dockerfile" \
+    "$MOTRA_SERVER_CTX" \
     "--build-arg=NODESET_MODEL=Tank.NodeSet2.xml" \
-    "--build-context=container_context=$MOTRA_NODE_CTX" \
+    "--build-context=container_context=$MOTRA_SERVER_CTX" \
     "--build-context=nodeset_context=$MOTRA_META_DIR/demo-nodeset2" \
     "--build-context=companion_context=$MOTRA_META_DIR/companion-specifications" \
     "--build-context=configuration_context=$MOTRA_META_DIR/server-configuration"
 
   build_push \
     "$IMG_MOTRA_VALVE" \
-    "$MOTRA_NODE_CTX/Dockerfile" \
-    "$MOTRA_NODE_CTX" \
+    "$MOTRA_SERVER_CTX/Dockerfile" \
+    "$MOTRA_SERVER_CTX" \
     "--build-arg=NODESET_MODEL=Valve.NodeSet2.xml" \
-    "--build-context=container_context=$MOTRA_NODE_CTX" \
+    "--build-context=container_context=$MOTRA_SERVER_CTX" \
     "--build-context=nodeset_context=$MOTRA_META_DIR/demo-nodeset2" \
     "--build-context=companion_context=$MOTRA_META_DIR/companion-specifications" \
     "--build-context=configuration_context=$MOTRA_META_DIR/server-configuration"

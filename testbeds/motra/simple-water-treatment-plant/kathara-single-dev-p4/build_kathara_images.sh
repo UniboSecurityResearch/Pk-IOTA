@@ -13,14 +13,31 @@ fi
 
 PKI_DIR="$TMP_DIR/pki"
 mkdir -p "$PKI_DIR"
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-    -subj "/CN=motra-opcua-server/O=MOTRA" \
-    -keyout "$PKI_DIR/server-key.pem" \
-    -out "$PKI_DIR/server-cert.pem" >/dev/null 2>&1
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-    -subj "/CN=motra-opcua-client/O=MOTRA" \
-    -keyout "$PKI_DIR/client-key.pem" \
-    -out "$PKI_DIR/client-cert.pem" >/dev/null 2>&1
+# OPC UA application instance certificates (self-signed): the URI SAN must
+# match the applicationUri of the application. The client URI is the default
+# of the asyncua Client used by the MOTRA apps; the server URI is set by
+# opcua_server.js (OPCUA_APPLICATION_URI in the server .startup files).
+gen_cert() { # gen_cert NAME CN URI
+    cat > "$TMP_DIR/$1.cnf" <<EOC
+[req]
+distinguished_name = dn
+prompt = no
+[dn]
+CN = $2
+O = MOTRA
+[ext]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature,nonRepudiation,keyEncipherment,dataEncipherment,keyCertSign
+extendedKeyUsage = critical,serverAuth,clientAuth
+subjectAltName = URI:$3,DNS:$2
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+EOC
+    openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$TMP_DIR/$1.cnf" -extensions ext \
+        -keyout "$PKI_DIR/$1-key.pem" -out "$PKI_DIR/$1-cert.pem" >/dev/null 2>&1
+}
+gen_cert server motra-opcua-server urn:motra:opcua-server
+gen_cert client motra-opcua-client urn:example.org:FreeOpcUa:opcua-asyncio
 
 mkdir -p "$LAB_DIR/shared/pki"
 cp "$PKI_DIR"/* "$LAB_DIR/shared/pki/"
@@ -48,12 +65,12 @@ build_one() {
         cp -a "$app_src" "$ctx/app"
     fi
     if [[ -n "$server_src" ]]; then
-        cp "$server_src" "$ctx/server.py"
+        cp "$server_src" "$ctx/server.js"
     fi
 
     {
         echo "FROM ${base}"
-        echo "RUN apt-get update && apt-get install -y --no-install-recommends iproute2 openssl && rm -rf /var/lib/apt/lists/*"
+        echo "RUN apt-get update && apt-get install -y --no-install-recommends iproute2 openssl procps && rm -rf /var/lib/apt/lists/*"
         echo "RUN mkdir -p /pki"
         echo "COPY server-cert.pem /pki/server-cert.pem"
         echo "COPY server-key.pem /pki/server-key.pem"
@@ -64,15 +81,22 @@ build_one() {
             echo "COPY app/ /app/"
         fi
         if [[ -n "$server_src" ]]; then
-            echo "COPY server.py /usr/src/app/server.py"
+            echo "COPY server.js /usr/src/app/server.js"
         fi
+        # Kathara replaces only the CMD: with the base ENTRYPOINT/CMD the
+        # servers started their own node-opcua (with its own certificate) and
+        # the clients /startup.sh (new keys, a second client). The .startup
+        # files start the application (/start_app.sh) instead.
+        echo 'ENTRYPOINT []'
+        echo 'CMD ["/bin/bash"]'
     } > "$ctx/Dockerfile"
 
     docker build -t "${tag}" "$ctx"
 }
 
 OPCUA_IMAGES="$MOTRA_DIR/motra-images/opcua"
-SERVER_SRC="$OPCUA_IMAGES/server/python-opcua-asyncio/latest/src/server.py"
+# the MOTRA servers are node-opcua (base images from nodejs-node-opcua/latest)
+SERVER_SRC="$LAB_DIR/opcua_server.js"
 
 build_one \
     "loriringhio97/motra-dashboard-kathara-net:v1" \

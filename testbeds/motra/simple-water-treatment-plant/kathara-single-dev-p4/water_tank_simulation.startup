@@ -7,13 +7,18 @@ ensure_iproute
 setup_iface eth0 10.10.40.12/24
 add_static_neigh eth0 10.10.40.11 02:00:00:10:04:01
 
-# Kathara does not run the image CMD: launch the OPC UA client explicitly.
+# The wrapper image starts nothing (build_kathara_images.sh): launch the OPC UA client.
 # Basic256Sha256/SignAndEncrypt puts certificates on the wire (OPN messages),
 # which is what the extraction P4 variant parses.
 cat > /start_app.sh <<'EOS'
 #!/bin/sh
 export OPCUA_SECURITY_POLICY=Basic256Sha256
 export OPCUA_SECURITY_MODE=SignAndEncrypt
+# a restart by the runners: stop the previous instance first
+# ([a]: the pattern must not match a shell whose command line contains it)
+pkill -f 'python3 /app/[a]pp.py' 2>/dev/null
+for i in $(seq 1 20); do pgrep -f 'python3 /app/[a]pp.py' >/dev/null || break; sleep 0.5; done
+pkill -KILL -f 'python3 /app/[a]pp.py' 2>/dev/null
 exec python3 /app/app.py --suri=opc.tcp://10.10.40.11:4840/KRITIS3M/
 EOS
 chmod +x /start_app.sh

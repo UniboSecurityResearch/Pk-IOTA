@@ -84,6 +84,9 @@ async def main():
     myobj = await server.nodes.objects.add_object(idx, "MyObject")
     myvar = await myobj.add_variable(idx, "MyVariable", 0.0)
     await myvar.set_writable()  # Set MyVariable to be writable by clients
+    # Written and read back by the campaign clients; the server never changes it.
+    setpoint = await myobj.add_variable(idx, "MySetpoint", 0.0)
+    await setpoint.set_writable()
 
     # starting!
 

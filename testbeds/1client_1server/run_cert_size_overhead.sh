@@ -12,15 +12,24 @@ Usage:
 Options:
   --lab-dir DIR          Testbed directory (default: script directory)
   --runs N               Paired runs per certificate size (default: 3)
-  --variant V            ip_forward | opcua_forward | extraction | forward | both | all (default: all)
+  --variant V            ip_forward | opcua_forward | extraction | extraction_v2 |
+                         sender_check | sender_check_v2 | forward | both | v1 | v2 | all,
+                         or a comma separated list (default: all = the six variants)
   --out-dir DIR          Output root (default: <lab-dir>/overhead_cert_<timestamp>)
   --key-bits-list CSV    RSA key sizes to sweep (default: 1024,2048,3072,4096)
   --sessions N           Client sessions per run/variant (default: 10)
   --session-timeout SEC  Timeout per client session (default: 40)
   --warmup-sec SEC       Extra settle time after switch is ready (default: 5)
   --mtu N                MTU on h1/h2/s1 interfaces; 0 keeps current MTU (default: 9000)
-                         The jumbo path is verified end-to-end (ping -M do); the run
+                         A jumbo path is verified end-to-end (ping -M do); the run
                          fails fast with a diagnostic if the fabric drops jumbo frames.
+                         At MTU 1500 the OPN of 3072/4096-bit certificates spans two
+                         TCP segments: extraction (v1) then forwards it UNCHECKED (the
+                         thumbprint is not in the first segment), extraction_v2 checks
+                         it (per-flow state), sender_check cannot match a certificate
+                         that is not in one segment: those sender_check runs are
+                         skipped and marked not applicable in metadata.env.
+                         sender_check_v2 compares the certificate across segments.
   --keygen-timeout SEC   Timeout for each RSA key generation command (default: 300)
   --start-timeout SEC    Timeout for switch/server readiness (default: 180)
   --abort-on-failure     Stop the whole campaign at the first failed run
@@ -31,11 +40,18 @@ Output layout:
   <out-dir>/run_XX/k<key_bits>/<variant>/*.pcap
   <out-dir>/run_XX/k<key_bits>/<variant>/metadata.env
   <out-dir>/run_XX/k<key_bits>/<variant>/switch.log
+  <out-dir>/run_XX/k<key_bits>/<variant>/host_load.txt (other jobs on the host)
   <out-dir>/failed_runs.txt        (only when some run failed)
 EOF
 }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib_pkiota_tables.sh
+source "$SCRIPT_DIR/../lib_pkiota_tables.sh"
+# A unit lasts 1-2 minutes: sample the host load every 10 s.
+: "${HOST_LOAD_STEP_SEC:=10}"
+# shellcheck source=../lib_host_load.sh
+source "$SCRIPT_DIR/../lib_host_load.sh"
 LAB_DIR="$SCRIPT_DIR"
 RUNS=3
 VARIANT="all"
@@ -86,25 +102,13 @@ if [[ "$RUNS" -lt 1 || "$SESSIONS" -lt 1 || "$SESSION_TIMEOUT" -lt 1 || "$KEYGEN
   exit 1
 fi
 
-expand_variants() {
-  case "$1" in
-    ip_forward) echo "ip_forward" ;;
-    opcua_forward|forward) echo "opcua_forward" ;;
-    extraction) echo "extraction" ;;
-    both) echo "opcua_forward extraction" ;;
-    all) echo "ip_forward opcua_forward extraction" ;;
-    *) echo "Invalid --variant value: $1" >&2; return 1 ;;
-  esac
-}
-
-variant_expansion="$(expand_variants "$VARIANT")" || exit 1
+variant_expansion="$(pkiota_expand_variants "$VARIANT")" || exit 1
 read -r -a VARIANTS_TO_RUN <<< "$variant_expansion"
 
 for required in \
   "$LAB_DIR/lab.conf" \
   "$LAB_DIR/s1.startup" \
   "$LAB_DIR/set_p4_variant.sh" \
-  "$LAB_DIR/s1/update_thumbprints.sh" \
   "$LAB_DIR/s1/start_captures.sh" \
   "$LAB_DIR/s1/stop_captures.sh" \
   "$LAB_DIR/h1/generate_client_cert.py" \
@@ -210,7 +214,7 @@ prepare_key_material() {
 
 pcap_count() {
   local pcap="$1"
-  capinfos -c "$pcap" 2>/dev/null | awk -F: '/Number of packets/ {gsub(/^[ \t]+/, "", $2); print $2; exit}'
+  capinfos -M -c "$pcap" 2>/dev/null | awk -F: '/Number of packets/ {gsub(/^[ \t]+/, "", $2); print $2; exit}'
 }
 
 wait_for_switch_ready() {
@@ -243,8 +247,10 @@ set_and_verify_mtu() {
   # Setting the MTU inside the containers is NOT sufficient: the collision-domain
   # fabric (Docker bridge / veth peers) must also pass jumbo frames, and whether it
   # does depends on the Kathara network plugin of the host. Verify end-to-end with
-  # a DF probe; without jumbo frames the OPN message that carries the certificate
-  # cannot reach the P4 parser in a single segment and every session stalls.
+  # a DF probe. Without jumbo frames the OPN of a large certificate is split
+  # over TCP segments: sessions still work, but extraction (v1) forwards such
+  # an OPN without any check and sender_check cannot match the certificate,
+  # so the requested MTU must really be in place.
   local probe_size=$((MTU - 28))
   local attempt
   for attempt in 1 2 3; do
@@ -263,8 +269,9 @@ jumbo frames on this host (typical of the Linux-bridge network plugin; the VDE
 plugin usually passes them). Fix options:
   - switch Kathara to the VDE plugin:  kathara settings  (network_plugin -> kathara/katharanp_vde)
   - or raise the MTU of the kathara bridges/veths on the host
-  - or rerun with --mtu 0 / --mtu 1500 (extraction variant will NOT see whole
-    certificates in one frame; only ip_forward/opcua_forward stay meaningful)
+  - or rerun with --mtu 1500 (OPNs of large certificates are then split over
+    TCP segments: v1 forwards them unchecked, extraction_v2 still checks them,
+    sender_check is not applicable to them)
 Probe log: $run_dir/mtu_probe.log
 EOF
   return 1
@@ -353,18 +360,42 @@ run_variant_once() {
   server_bytes="$(stat -c %s "$server_cert")"
   client_bytes="$(stat -c %s "$client_cert")"
 
-  if [[ "$variant" == "extraction" ]]; then
-    echo "  programming thumbprint table"
-    kathara exec -d "$LAB_DIR" s1 -- bash /update_thumbprints.sh "$server_thumb" "$client_thumb" >"$run_dir/thumbprints.log" 2>&1 || {
-      echo "Thumbprint programming failed (see $run_dir/thumbprints.log)" >&2
+  # sender_check matches the certificate bytes of the first OPN segment: a
+  # certificate that does not fit there (with the OPN header before it) is
+  # dropped by design, so the run would only measure that limitation.
+  local mss=$(( ${MTU_EFFECTIVE} - 52 ))   # IPv4 + TCP + timestamps option
+  local largest=$(( server_bytes > client_bytes ? server_bytes : client_bytes ))
+  if [[ "$variant" == "sender_check" && $(( OPN_HEADER_BEFORE_CERT + largest )) -gt "$mss" ]]; then
+    echo "  sender_check not applicable: a ${largest}-byte certificate does not fit in one segment at MTU ${MTU_EFFECTIVE}"
+    {
+      echo "run_index=$run_index"
+      echo "variant=$variant"
+      echo "key_bits=$bits"
+      echo "mtu=$MTU_EFFECTIVE"
+      echo "not_applicable=certificate_not_in_one_segment"
+      echo "server_cert_bytes=$server_bytes"
+      echo "client_cert_bytes=$client_bytes"
+      echo "p4_image=$(pkiota_p4_image_id)"
+      echo "switch_log_level=$(pkiota_switch_log_level "$LAB_DIR")"
+    } > "$run_dir/metadata.env"
+    kathara lclean -d "$LAB_DIR" >/dev/null
+    return 0
+  fi
+
+  if pkiota_is_checking_variant "$variant"; then
+    local sender_args
+    sender_args="$(pkiota_sender_args "$variant")"
+    echo "  programming thumbprint table$([[ -n "$sender_args" ]] && echo " and the sender certificate tables")"
+    local cmds="$LAB_DIR/shared/pkiota_tables.commands"
+    local -a targs=(--clear)
+    [[ -n "$sender_args" ]] && targs+=("$sender_args")
+    pkiota_table_commands "${targs[@]}" "$server_cert" "$client_cert" > "$cmds" || return 1
+    cp "$cmds" "$run_dir/thumbprints.commands"
+    pkiota_apply_commands "$LAB_DIR" s1 "$cmds" /shared/pkiota_tables.commands "$run_dir/thumbprints.log" || {
+      echo "Table programming failed (see $run_dir/thumbprints.log)" >&2
       return 1
     }
-    {
-      echo "table_clear thumbprint_table"
-      echo "table_add thumbprint_table NoAction ${server_thumb} =>"
-      echo "table_add thumbprint_table NoAction ${client_thumb} =>"
-      echo "table_dump thumbprint_table"
-    } > "$run_dir/thumbprints.commands"
+    pkiota_verify_tables "$LAB_DIR" s1 "$cmds" "$run_dir/thumbprints.log" || return 1
   fi
 
   echo "  starting OPC UA server"
@@ -375,6 +406,7 @@ run_variant_once() {
     return 1
   }
   sleep 2
+  host_load_monitor_start "$run_dir/host_load.txt"
 
   echo "  running $SESSIONS client sessions"
   sessions_ok=0
@@ -382,14 +414,21 @@ run_variant_once() {
   local session_idx
   for ((session_idx=1; session_idx<=SESSIONS; session_idx++)); do
     local slog="$run_dir/session_$(printf '%03d' "$session_idx").log"
-    if timeout "${SESSION_TIMEOUT}s" kathara exec -d "$LAB_DIR" h1 -- bash -lc 'cd / && python3 ua_client_with_encryption.py' >"$slog" 2>&1; then
+    # The client writes its output to shared/: kathara exec decodes every
+    # output chunk with the encoding chardet guesses and exits 1 when it
+    # guesses none (e.g. a chunk with "~{" or ESC), so a session that worked
+    # was counted as failed.
+    rm -f "$LAB_DIR/shared/session.log"
+    if timeout "${SESSION_TIMEOUT}s" kathara exec -d "$LAB_DIR" h1 -- bash -lc 'cd / && python3 ua_client_with_encryption.py > /shared/session.log 2>&1' >"$slog" 2>&1; then
       sessions_ok=$((sessions_ok + 1))
       rm -f "$slog"
     else
       sessions_fail=$((sessions_fail + 1))
+      cat "$LAB_DIR/shared/session.log" >> "$slog" 2>/dev/null || true
     fi
   done
 
+  host_load_monitor_stop
   kathara exec -d "$LAB_DIR" s1 -- bash /stop_captures.sh >"$run_dir/capture_stop.log" 2>&1 || true
   sleep 1
 
@@ -404,8 +443,10 @@ run_variant_once() {
     echo "run_index=$run_index"
     echo "variant=$variant"
     echo "key_bits=$bits"
-    echo "mtu=$MTU"
+    echo "mtu=$MTU_EFFECTIVE"
     echo "port=$PORT"
+    echo "p4_image=$(pkiota_p4_image_id)"
+    echo "switch_log_level=$(pkiota_switch_log_level "$LAB_DIR")"
     echo "sessions_total=$SESSIONS"
     echo "sessions_ok=$sessions_ok"
     echo "sessions_fail=$sessions_fail"
@@ -419,8 +460,10 @@ run_variant_once() {
     done
   } > "$run_dir/metadata.env"
 
-  if [[ "$sessions_ok" -eq 0 ]]; then
-    echo "All $SESSIONS sessions failed for run=$run_index bits=$bits variant=$variant" >&2
+  # Every session must succeed: a failed session means a defect in the lab or
+  # in the data plane, and the unit is listed in failed_runs.txt.
+  if [[ "$sessions_fail" -gt 0 ]]; then
+    echo "$sessions_fail of $SESSIONS sessions failed for run=$run_index bits=$bits variant=$variant" >&2
     echo "Inspect: $run_dir/session_*.log and $run_dir/server.log" >&2
     return 1
   fi
@@ -431,7 +474,7 @@ run_variant_once() {
   for p in "$run_dir"/s1_eth*.pcap; do
     [[ -f "$p" ]] || continue
     count="$(pcap_count "$p")"
-    if [[ -n "$count" && "$count" -gt 0 ]]; then
+    if [[ "$count" =~ ^[0-9]+$ && "$count" -gt 0 ]]; then
       valid=1
       break
     fi
@@ -446,6 +489,12 @@ run_variant_once() {
 
 declare -a KEY_BITS=()
 split_csv_numbers "$KEY_BITS_LIST" KEY_BITS
+# MTU of the run (0 keeps the container default, 1500).
+MTU_EFFECTIVE="$MTU"
+[[ "$MTU_EFFECTIVE" -eq 0 ]] && MTU_EFFECTIVE=1500
+# OPN bytes before the SenderCertificate: message header (8), channel id (4),
+# Basic256Sha256 policy URI (4 + 56) and the certificate length (4).
+OPN_HEADER_BEFORE_CERT=76
 
 echo "Running certificate-size overhead collection"
 echo "lab_dir=$LAB_DIR"
@@ -460,9 +509,18 @@ for bits in "${KEY_BITS[@]}"; do
   for ((i=1; i<=RUNS; i++)); do
     for variant in "${VARIANTS_TO_RUN[@]}"; do
       echo "[run $i/$RUNS][key $bits] variant=$variant"
-      if ! run_variant_once "$i" "$bits" "$variant"; then
+      # host_gated_unit runs each variant in a subshell, so a fatal error
+      # inside run_variant_once (e.g. an unbound variable under `set -u`, which
+      # can surface on a different OS / bash version) aborts only this variant,
+      # not the whole campaign. With HOST_IDLE_MAX_BUSY it also waits for an
+      # idle host and repeats a unit measured while other jobs ran.
+      unit_rc=0
+      host_gated_unit "$OUT_DIR/run_$(printf '%02d' "$i")/k${bits}/${variant}" \
+        run_variant_once "$i" "$bits" "$variant" || unit_rc=$?
+      if [[ "$unit_rc" -ne 0 ]]; then
         FAILED_RUNS+=("run=$i key_bits=$bits variant=$variant")
-        echo "FAILED: run=$i key_bits=$bits variant=$variant" >&2
+        echo "FAILED: run=$i key_bits=$bits variant=$variant$([[ "$unit_rc" -eq 2 ]] && echo " (host busy with other jobs)")" >&2
+        kathara lclean -d "$LAB_DIR" >/dev/null 2>&1 || true
         if [[ "$ABORT_ON_FAILURE" -eq 1 ]]; then
           printf '%s\n' "${FAILED_RUNS[@]}" > "$OUT_DIR/failed_runs.txt"
           echo "Aborting campaign (--abort-on-failure)." >&2

@@ -1,0 +1,6 @@
+# p4c outputs
+*.json
+*.p4i
+*.p4info.txtpb
+*.p4info.txt
+build/

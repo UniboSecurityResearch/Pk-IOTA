@@ -1,0 +1,14 @@
+ip addr add 100.0.1.1/24 dev eth3
+for i in eth0 eth1 eth2; do ethtool -K $i tso off gso off gro off 2>/dev/null || true; done
+
+# Compile the variant chosen by run_pkiota_e2e.sh (active.p4) and hand the
+# pipeline to the controller, which installs it over P4Runtime.
+mkdir -p /shared/pkiota/pipeline
+p4c-bm2-ss --p4runtime-files s1.p4info.txtpb -o s1.json active.p4 > /shared/s1.p4c.log 2>&1 || exit 1
+for f in s1.json s1.p4info.txtpb commands.txt:s1.commands.txt; do
+    src=${f%%:*}; dst=${f#*:}
+    cp "$src" "/shared/pkiota/pipeline/$dst.tmp" && mv "/shared/pkiota/pipeline/$dst.tmp" "/shared/pkiota/pipeline/$dst"
+done
+
+# P4Runtime with mutual TLS: the certificates come from the controller.
+bash /start_switch.sh

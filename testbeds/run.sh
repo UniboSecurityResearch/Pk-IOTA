@@ -11,12 +11,21 @@ Usage:
 Options:
   --root DIR                Project root (default: parent of this script)
   --results-dir DIR         Output directory for campaigns/logs (default: <root>/tests/TESTBEDS)
-  --profile NAME            main | smoke (default: main)
+  --profile NAME            main | short | smoke (default: main)
+                            short: 3 runs x 1200 s per variant (MOTRA, OTSEC),
+                            Maynard 3 real-time replays of the first 1200 s of
+                            the traces, cert-size N=5 x 1024..4096 bit at MTU
+                            1500 and 9000
+  --variants SPEC           P4 variants of every campaign: all (the six:
+                            ip_forward opcua_forward extraction extraction_v2
+                            sender_check sender_check_v2) | v1 | v2 | comma
+                            separated list
+                            (default: all)
   --tag NAME                Output suffix tag (default: profile name)
   --status-only             Print runtime/results status and exit
   --tcpreplay-image IMG     Image for Maynard replay hosts (default: loriringhio97/tcpreplay:v1)
   --asyncua-image IMG       Image for 1client_1server hosts (default: loriringhio97/asyncua:v1)
-  --wireshark-image IMG     Common wireshark image (default: lscr.io/linuxserver/wireshark)
+  --wireshark-image IMG     Accepted for compatibility; no lab uses a wireshark device
   --set-lab-images          Rewrite lab.conf image refs for Maynard + 1client_1server
 
   --skip-preflight          Skip tool/version checks
@@ -31,14 +40,24 @@ Options:
   --skip-otsec              Skip OTSEC campaign
   --skip-cert-size          Skip 1client_1server cert-size campaign
   --skip-formal             Skip formal verification runs
+  --formal-timeout SEC      Per-configuration Tamarin timeout (default: 3600)
   --strict-quality          Fail a campaign if its analyzer quality gate fails
                             (always on for --profile smoke; use for paper runs)
+  --host-idle-max-busy PCT  Measure only on an idle host: every capture unit
+                            waits until the other jobs (the host CPUs busy
+                            outside the Kathara containers) stay at or below
+                            PCT % for 5 minutes, and is measured again if they
+                            exceed it during the capture (lib_host_load.sh;
+                            use on a shared host, e.g. 5). Every unit records
+                            the host load in host_load.txt in any case.
 
   --maynard-runs N          Override Maynard --runs
   --maynard-timeout SEC     Override Maynard --timeout
   --maynard-start-timeout SEC
                             Override Maynard --start-timeout
   --maynard-duration SEC    Override Maynard --duration-sec (0 waits for full replay)
+  --maynard-replay-window SEC
+                            Override Maynard --replay-window (0 = whole trace)
   --motra-runs N            Override MOTRA --runs
   --motra-duration SEC      Override MOTRA --duration-sec
   --otsec-runs N            Override OTSEC --runs
@@ -47,6 +66,8 @@ Options:
   --cert-sessions N         Override cert-size --sessions
   --cert-timeout SEC        Override cert-size --session-timeout
   --cert-key-bits CSV       Override cert-size --key-bits-list
+  --cert-mtu CSV            Cert-size MTU(s); one campaign per MTU, suffixed _mtuN
+                            when more than one (default: 9000; short: 1500,9000)
   --cert-keygen-timeout SEC Override cert-size --keygen-timeout
 
   -h, --help                Show this help
@@ -78,8 +99,11 @@ DO_MOTRA=1
 DO_OTSEC=1
 DO_CERT=1
 DO_FORMAL=1
+FORMAL_TIMEOUT=3600
+VARIANTS_SPEC="all"
 DO_SET_LAB_IMAGES=0
 DO_STRICT_QUALITY=0
+HOST_IDLE_MAX_BUSY="${HOST_IDLE_MAX_BUSY:-}"
 
 TCPREPLAY_IMAGE="loriringhio97/tcpreplay:v1"
 ASYNCUA_IMAGE="loriringhio97/asyncua:v1"
@@ -89,6 +113,7 @@ MAYNARD_RUNS=""
 MAYNARD_TIMEOUT=""
 MAYNARD_START_TIMEOUT=""
 MAYNARD_DURATION=""
+MAYNARD_REPLAY_WINDOW=""
 MOTRA_RUNS=""
 MOTRA_DURATION=""
 OTSEC_RUNS=""
@@ -98,6 +123,7 @@ CERT_SESSIONS=""
 CERT_TIMEOUT=""
 CERT_KEY_BITS=""
 CERT_KEYGEN_TIMEOUT=""
+CERT_MTUS=""
 
 log() {
   printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
@@ -130,6 +156,7 @@ set_profile_defaults() {
       MAYNARD_TIMEOUT="${MAYNARD_TIMEOUT:-21600}"
       MAYNARD_START_TIMEOUT="${MAYNARD_START_TIMEOUT:-300}"
       MAYNARD_DURATION="${MAYNARD_DURATION:-0}"
+      MAYNARD_REPLAY_WINDOW="${MAYNARD_REPLAY_WINDOW:-0}"
       MOTRA_RUNS="${MOTRA_RUNS:-3}"
       MOTRA_DURATION="${MOTRA_DURATION:-14400}"
       OTSEC_RUNS="${OTSEC_RUNS:-3}"
@@ -139,12 +166,33 @@ set_profile_defaults() {
       CERT_TIMEOUT="${CERT_TIMEOUT:-60}"
       CERT_KEY_BITS="${CERT_KEY_BITS:-1024,2048,3072,4096}"
       CERT_KEYGEN_TIMEOUT="${CERT_KEYGEN_TIMEOUT:-300}"
+      CERT_MTUS="${CERT_MTUS:-9000}"
+      ;;
+    short)
+      # Maynard: real-time replay of the packets of the first 1200 s of each
+      # trace (the first OPN round, at 132 s); identical ingress every run.
+      MAYNARD_RUNS="${MAYNARD_RUNS:-3}"
+      MAYNARD_TIMEOUT="${MAYNARD_TIMEOUT:-3600}"
+      MAYNARD_START_TIMEOUT="${MAYNARD_START_TIMEOUT:-300}"
+      MAYNARD_DURATION="${MAYNARD_DURATION:-0}"
+      MAYNARD_REPLAY_WINDOW="${MAYNARD_REPLAY_WINDOW:-1200}"
+      MOTRA_RUNS="${MOTRA_RUNS:-3}"
+      MOTRA_DURATION="${MOTRA_DURATION:-1200}"
+      OTSEC_RUNS="${OTSEC_RUNS:-3}"
+      OTSEC_DURATION="${OTSEC_DURATION:-1200}"
+      CERT_RUNS="${CERT_RUNS:-5}"
+      CERT_SESSIONS="${CERT_SESSIONS:-30}"
+      CERT_TIMEOUT="${CERT_TIMEOUT:-60}"
+      CERT_KEY_BITS="${CERT_KEY_BITS:-1024,2048,3072,4096}"
+      CERT_KEYGEN_TIMEOUT="${CERT_KEYGEN_TIMEOUT:-300}"
+      CERT_MTUS="${CERT_MTUS:-1500,9000}"
       ;;
     smoke)
       MAYNARD_RUNS="${MAYNARD_RUNS:-1}"
       MAYNARD_TIMEOUT="${MAYNARD_TIMEOUT:-1800}"
       MAYNARD_START_TIMEOUT="${MAYNARD_START_TIMEOUT:-120}"
       MAYNARD_DURATION="${MAYNARD_DURATION:-300}"
+      MAYNARD_REPLAY_WINDOW="${MAYNARD_REPLAY_WINDOW:-0}"
       MOTRA_RUNS="${MOTRA_RUNS:-1}"
       MOTRA_DURATION="${MOTRA_DURATION:-120}"
       OTSEC_RUNS="${OTSEC_RUNS:-1}"
@@ -154,9 +202,10 @@ set_profile_defaults() {
       CERT_TIMEOUT="${CERT_TIMEOUT:-40}"
       CERT_KEY_BITS="${CERT_KEY_BITS:-2048}"
       CERT_KEYGEN_TIMEOUT="${CERT_KEYGEN_TIMEOUT:-120}"
+      CERT_MTUS="${CERT_MTUS:-9000}"
       ;;
     *)
-      echo "Invalid --profile value: $PROFILE (expected: main|smoke)" >&2
+      echo "Invalid --profile value: $PROFILE (expected: main|short|smoke)" >&2
       exit 1
       ;;
   esac
@@ -184,20 +233,14 @@ print_status() {
     fi
   done
 
-  log "Known local overhead artifacts"
-  local artifacts=(
-    "$ROOT_DIR/testbeds/Maynard/overhead/report.md"
-    "$ROOT_DIR/testbeds/Maynard/overhead_10/report.md"
-    "$ROOT_DIR/testbeds/1client_1server/overhead_cert_smoke/report.md"
-    "$ROOT_DIR/testbeds/1client_1server/overhead_cert_smoke2/report.md"
-  )
-  for f in "${artifacts[@]}"; do
-    if [[ -f "$f" ]]; then
-      echo "  - FOUND: $f"
-    else
-      echo "  - MISSING: $f"
-    fi
+  log "Campaign reports in $RESULTS_DIR"
+  local f found=0
+  for f in "$RESULTS_DIR"/*_overhead_*/report.md; do
+    [[ -f "$f" ]] || continue
+    found=1
+    echo "  - $f"
   done
+  [[ "$found" -eq 1 ]] || echo "  - none"
 
   if [[ -d "$RESULTS_DIR" ]]; then
     log "Result directories in $RESULTS_DIR"
@@ -318,7 +361,8 @@ run_pull_common_images() {
 
 extract_lab_images() {
   local lab_conf="$1"
-  awk -F'"' '/\[image\]=/ {print $2}' "$lab_conf" | sed '/^$/d' | sort -u
+  # commented devices (e.g. "# wireshark[image]=...") are not part of the lab
+  awk -F'"' '/^[[:space:]]*#/ {next} /\[image\]=/ {print $2}' "$lab_conf" | sed '/^$/d' | sort -u
 }
 
 ensure_image_available() {
@@ -411,9 +455,9 @@ run_build_motra() {
     for img in "${missing[@]}"; do
       echo "  - $img" >&2
     done
-    echo "MOTRA wrapper build will fail unless these base images are available." >&2
-    echo "Build/pull base images first, or skip --build-motra." >&2
-    return 0
+    echo "MOTRA wrapper build would fail without these base images." >&2
+    echo "Build/pull base images first, or drop --build-motra." >&2
+    return 1
   fi
 
   log "Building MOTRA wrapper images"
@@ -438,130 +482,149 @@ run_build_otsec() {
   )
 }
 
+# Exit status of a campaign: the runner's if it failed, else the analyzer's.
+# Checked explicitly: campaigns run under `if !` (run_campaign_step), where bash
+# ignores errexit even inside a `set -e` subshell, so a failed runner would
+# otherwise be masked by a successful analyzer.
+campaign_rc() {
+  local rrc="$1" arc="$2"
+  if [[ "$rrc" -ne 0 ]]; then
+    echo "Campaign runner failed (rc=$rrc); analyzer rc=$arc" >&2
+    return "$rrc"
+  fi
+  return "$arc"
+}
+
 run_maynard_campaign() {
   local out="$RESULTS_DIR/maynard_overhead_${TAG}"
-  local -a quality_args=(--require-same-ingress)
+  # Replay testbed: identical traffic every run, so any unmatched packet is a
+  # real drop (no capture-boundary tolerance).
+  local -a quality_args=(--require-same-ingress --max-drop-pct 0)
   if [[ "$PROFILE" == "smoke" || "$DO_STRICT_QUALITY" -eq 1 ]]; then
     quality_args+=(--fail-on-quality)
   fi
   log "Running Maynard campaign -> $out"
   (
     cd "$ROOT_DIR/testbeds/Maynard"
+    rrc=0; arc=0
     ./run_maynard_overhead.sh \
       --runs "$MAYNARD_RUNS" \
-      --variant all \
+      --variant "$VARIANTS_SPEC" \
       --start-timeout "$MAYNARD_START_TIMEOUT" \
       --timeout "$MAYNARD_TIMEOUT" \
       --duration-sec "$MAYNARD_DURATION" \
-      --out-dir "$out"
+      --replay-window "$MAYNARD_REPLAY_WINDOW" \
+      --out-dir "$out" || rrc=$?
     python3 ./analyze_maynard_overhead.py \
       --input-dir "$out" \
       --output-dir "$out" \
-      "${quality_args[@]}"
+      "${quality_args[@]}" || arc=$?
+    campaign_rc "$rrc" "$arc"
   )
 }
 
 run_motra_campaign() {
   local out="$RESULTS_DIR/motra_overhead_${TAG}"
-  local -a quality_args=(--require-extraction-opn-cert)
+  # live traffic: ignore the first second, while the tcpdumps start
+  local -a quality_args=(--require-extraction-opn-cert --skip-start-sec 1)
   if [[ "$PROFILE" == "smoke" || "$DO_STRICT_QUALITY" -eq 1 ]]; then
     quality_args+=(--fail-on-quality)
   fi
   log "Running MOTRA campaign -> $out"
   (
     cd "$ROOT_DIR/testbeds/motra/simple-water-treatment-plant/kathara-single-dev-p4"
+    rrc=0; arc=0
     ./run_motra_overhead.sh \
       --runs "$MOTRA_RUNS" \
-      --variant all \
+      --variant "$VARIANTS_SPEC" \
       --duration-sec "$MOTRA_DURATION" \
       --warmup-sec 30 \
-      --out-dir "$out"
+      --out-dir "$out" || rrc=$?
     python3 ./analyze_motra_overhead.py \
       --input-dir "$out" \
       --output-dir "$out" \
-      "${quality_args[@]}"
+      "${quality_args[@]}" || arc=$?
+    campaign_rc "$rrc" "$arc"
   )
 }
 
 run_otsec_campaign() {
   local out="$RESULTS_DIR/otsec_overhead_${TAG}"
-  local -a quality_args=(--require-extraction-opn-cert)
+  # live traffic: ignore the first second, while the tcpdumps start
+  local -a quality_args=(--require-extraction-opn-cert --skip-start-sec 1)
   if [[ "$PROFILE" == "smoke" || "$DO_STRICT_QUALITY" -eq 1 ]]; then
     quality_args+=(--fail-on-quality)
   fi
   log "Running OTSEC campaign -> $out"
   (
     cd "$ROOT_DIR/testbeds/ot-security-testbed/kathara-otsec-p4"
+    rrc=0; arc=0
     ./run_otsec_overhead.sh \
       --runs "$OTSEC_RUNS" \
-      --variant all \
+      --variant "$VARIANTS_SPEC" \
       --duration-sec "$OTSEC_DURATION" \
       --warmup-sec 30 \
       --stimulate \
       --diagnostics on-failure \
-      --out-dir "$out"
+      --out-dir "$out" || rrc=$?
     python3 ./analyze_otsec_overhead.py \
       --input-dir "$out" \
       --output-dir "$out" \
-      "${quality_args[@]}"
+      "${quality_args[@]}" || arc=$?
+    campaign_rc "$rrc" "$arc"
   )
 }
 
 run_cert_campaign() {
-  local out="$RESULTS_DIR/cert_size_overhead_${TAG}"
-  local -a quality_args=(--require-extraction-opn-cert)
+  local -a mtus
+  IFS=',' read -r -a mtus <<< "$CERT_MTUS"
+  local mtu rc=0
+  for mtu in "${mtus[@]}"; do
+    local out="$RESULTS_DIR/cert_size_overhead_${TAG}"
+    [[ "${#mtus[@]}" -gt 1 ]] && out="${out}_mtu${mtu}"
+    run_cert_campaign_mtu "$mtu" "$out" || rc=$?
+  done
+  return "$rc"
+}
+
+run_cert_campaign_mtu() {
+  local mtu="$1" out="$2"
+  # Session-based testbed: captures start before and stop after the sessions,
+  # so any unmatched packet is a real drop (no capture-boundary tolerance).
+  local -a quality_args=(--require-extraction-opn-cert --max-drop-pct 0)
   if [[ "$PROFILE" == "smoke" || "$DO_STRICT_QUALITY" -eq 1 ]]; then
     quality_args+=(--fail-on-quality)
   fi
-  log "Running 1client_1server cert-size campaign -> $out"
+  log "Running 1client_1server cert-size campaign (MTU $mtu) -> $out"
   (
     cd "$ROOT_DIR/testbeds/1client_1server"
+    rrc=0; arc=0
     ./run_cert_size_overhead.sh \
       --runs "$CERT_RUNS" \
-      --variant all \
+      --variant "$VARIANTS_SPEC" \
       --key-bits-list "$CERT_KEY_BITS" \
       --sessions "$CERT_SESSIONS" \
       --session-timeout "$CERT_TIMEOUT" \
       --keygen-timeout "$CERT_KEYGEN_TIMEOUT" \
       --warmup-sec 20 \
-      --mtu 9000 \
-      --out-dir "$out"
+      --mtu "$mtu" \
+      --out-dir "$out" || rrc=$?
     python3 ./analyze_cert_size_overhead.py \
       --input-dir "$out" \
       --output-dir "$out" \
-      "${quality_args[@]}"
+      "${quality_args[@]}" || arc=$?
+    campaign_rc "$rrc" "$arc"
   )
 }
 
 run_formal_checks() {
-  local out_dir="$RESULTS_DIR"
+  local out_dir="$RESULTS_DIR/formal"
   local formal_dir="$ROOT_DIR/formal_verification/pk-iota"
 
-  log "Running formal verification and GDS comparison logs"
-  (
-    cd "$formal_dir"
-    timeout 300s tamarin-prover --prove pk-iota.spthy > "$out_dir/pk_iota_proof.txt" 2>&1 || true
-    timeout 300s tamarin-prover --prove opc_ua_open_secure_channel_attacks.spthy > "$out_dir/attacks_proof.txt" 2>&1 || true
-
-    local lemmas=(
-      Rogue_Client_exists_GDS_Push_Bootstrap
-      Rogue_Server_exists_GDS_Push_Bootstrap
-      Middleperson_exists_GDS_Push_Bootstrap
-      Rogue_Client_exists_GDS_Pull_Bootstrap
-      Rogue_Server_exists_GDS_Pull_Bootstrap
-      Middleperson_exists_GDS_Pull_Bootstrap
-    )
-    local lemma
-    for lemma in "${lemmas[@]}"; do
-      timeout 300s tamarin-prover --prove="$lemma" gds.spthy > "$out_dir/gds_${lemma}.txt" 2>&1 || true
-    done
-  )
-
-  local summary="$out_dir/formal_quick_summary.txt"
-  : > "$summary"
-  grep -nE "summary of summaries|verified|falsified|processing time" "$out_dir/"*.txt >>"$summary" 2>/dev/null || true
-  log "Formal quick summary: $summary"
-  cat "$summary"
+  log "Running formal verification (all Tamarin configurations) -> $out_dir"
+  # run_proofs.sh fails if a lemma is left incomplete (e.g. timeout) or a
+  # result differs from expected_results.csv.
+  "$formal_dir/run_proofs.sh" --out "$out_dir" --timeout "$FORMAL_TIMEOUT"
 }
 
 run_with_log() {
@@ -610,12 +673,16 @@ while [[ $# -gt 0 ]]; do
     --skip-otsec) DO_OTSEC=0; shift ;;
     --skip-cert-size) DO_CERT=0; shift ;;
     --skip-formal) DO_FORMAL=0; shift ;;
+    --formal-timeout) FORMAL_TIMEOUT="${2:-}"; shift 2 ;;
+    --variants) VARIANTS_SPEC="${2:-}"; shift 2 ;;
     --strict-quality) DO_STRICT_QUALITY=1; shift ;;
+    --host-idle-max-busy) HOST_IDLE_MAX_BUSY="${2:-}"; shift 2 ;;
 
     --maynard-runs) MAYNARD_RUNS="${2:-}"; shift 2 ;;
     --maynard-timeout) MAYNARD_TIMEOUT="${2:-}"; shift 2 ;;
     --maynard-start-timeout) MAYNARD_START_TIMEOUT="${2:-}"; shift 2 ;;
     --maynard-duration) MAYNARD_DURATION="${2:-}"; shift 2 ;;
+    --maynard-replay-window) MAYNARD_REPLAY_WINDOW="${2:-}"; shift 2 ;;
     --motra-runs) MOTRA_RUNS="${2:-}"; shift 2 ;;
     --motra-duration) MOTRA_DURATION="${2:-}"; shift 2 ;;
     --otsec-runs) OTSEC_RUNS="${2:-}"; shift 2 ;;
@@ -624,6 +691,7 @@ while [[ $# -gt 0 ]]; do
     --cert-sessions) CERT_SESSIONS="${2:-}"; shift 2 ;;
     --cert-timeout) CERT_TIMEOUT="${2:-}"; shift 2 ;;
     --cert-key-bits) CERT_KEY_BITS="${2:-}"; shift 2 ;;
+    --cert-mtu) CERT_MTUS="${2:-}"; shift 2 ;;
     --cert-keygen-timeout) CERT_KEYGEN_TIMEOUT="${2:-}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *)
@@ -645,13 +713,28 @@ set_profile_defaults
 
 for n in \
   "$MAYNARD_RUNS" "$MAYNARD_TIMEOUT" "$MAYNARD_START_TIMEOUT" \
-  "$MAYNARD_DURATION" "$MOTRA_RUNS" "$MOTRA_DURATION" "$OTSEC_RUNS" "$OTSEC_DURATION" \
-  "$CERT_RUNS" "$CERT_SESSIONS" "$CERT_TIMEOUT" "$CERT_KEYGEN_TIMEOUT"; do
+  "$MAYNARD_DURATION" "$MAYNARD_REPLAY_WINDOW" "$MOTRA_RUNS" "$MOTRA_DURATION" "$OTSEC_RUNS" "$OTSEC_DURATION" \
+  "$CERT_RUNS" "$CERT_SESSIONS" "$CERT_TIMEOUT" "$CERT_KEYGEN_TIMEOUT" "$FORMAL_TIMEOUT"; do
   if ! is_number "$n"; then
     echo "Invalid numeric value: $n" >&2
     exit 1
   fi
 done
+if [[ -n "$HOST_IDLE_MAX_BUSY" && ! "$HOST_IDLE_MAX_BUSY" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+  echo "Invalid --host-idle-max-busy: '$HOST_IDLE_MAX_BUSY' (percent)" >&2
+  exit 1
+fi
+# The runners read it from the environment (lib_host_load.sh).
+export HOST_IDLE_MAX_BUSY
+for csv_name in CERT_KEY_BITS CERT_MTUS; do
+  if ! [[ "${!csv_name}" =~ ^[0-9]+(,[0-9]+)*$ ]]; then
+    echo "Invalid ${csv_name}: '${!csv_name}' (comma separated numbers)" >&2
+    exit 1
+  fi
+done
+# shellcheck source=lib_pkiota_tables.sh
+source "$ROOT_DIR/testbeds/lib_pkiota_tables.sh"
+pkiota_expand_variants "$VARIANTS_SPEC" >/dev/null || exit 1
 
 require_dir "$ROOT_DIR/testbeds"
 require_file "$ROOT_DIR/testbeds/Maynard/run_maynard_overhead.sh"
@@ -660,12 +743,13 @@ require_file "$ROOT_DIR/testbeds/ot-security-testbed/kathara-otsec-p4/run_otsec_
 require_file "$ROOT_DIR/testbeds/1client_1server/run_cert_size_overhead.sh"
 require_file "$ROOT_DIR/testbeds/ot-security-testbed/certificates/create-certs.sh"
 require_file "$ROOT_DIR/formal_verification/pk-iota/pk-iota.spthy"
-require_file "$ROOT_DIR/formal_verification/pk-iota/opc_ua_open_secure_channel_attacks.spthy"
+require_file "$ROOT_DIR/formal_verification/pk-iota/run_proofs.sh"
 require_file "$ROOT_DIR/formal_verification/pk-iota/gds.spthy"
 
 log "root_dir=$ROOT_DIR"
 log "results_dir=$RESULTS_DIR"
-log "profile=$PROFILE tag=$TAG"
+log "profile=$PROFILE tag=$TAG variants=$(pkiota_expand_variants "$VARIANTS_SPEC")"
+log "host_idle_max_busy=${HOST_IDLE_MAX_BUSY:-off}"
 log "tcpreplay_image=$TCPREPLAY_IMAGE"
 log "asyncua_image=$ASYNCUA_IMAGE"
 log "wireshark_image=$WIRESHARK_IMAGE"

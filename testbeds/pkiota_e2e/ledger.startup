@@ -1,0 +1,17 @@
+ip addr add 100.0.1.20/24 dev eth0
+
+# run_pkiota_e2e.sh writes the backend of this run (evm, move or file).
+. /shared/pkiota/ledger.env
+case "$LEDGER" in
+evm)
+    # local EVM chain: the PkIotaRegistry contract is deployed by the runner
+    nohup anvil --host 0.0.0.0 --port 8545 --chain-id 31337 \
+        ${EVM_BLOCK_TIME:+--block-time $EVM_BLOCK_TIME} > /shared/ledger.log 2>&1 &
+    ;;
+move)
+    # local IOTA network (validator, full node, faucet); the pkiota package
+    # is published by the runner
+    RUST_LOG=warn nohup iota-localnet start --force-regenesis --with-faucet --with-grpc \
+        > /shared/ledger.log 2>&1 &
+    ;;
+esac

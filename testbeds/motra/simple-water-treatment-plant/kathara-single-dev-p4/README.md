@@ -59,6 +59,12 @@ kathara lstart --noterminals
 Startup behavior:
 - Endpoint images are secure wrappers (`*:kathara-net`) built from the original MOTRA images with `iproute2`, patched app files, and a shared OPC UA PKI.
 - Compose-equivalent and OPC UA security environment variables are set in `lab.conf` via `device[env]`.
+- The wrappers start nothing (`ENTRYPOINT []`, `CMD ["/bin/bash"]`; Kathara replaces only the CMD): every `.startup` launches its application through `/start_app.sh`, which the runners re-invoke to force new OpenSecureChannel handshakes.
+
+OPC UA security (Basic256Sha256 / SignAndEncrypt):
+- `build_kathara_images.sh` creates one client and one server application instance certificate (self-signed RSA 2048, `CA:FALSE`, URI SAN): `urn:example.org:FreeOpcUa:opcua-asyncio` (the application URI of the asyncua clients) and `urn:motra:opcua-server`. A rebuild makes new certificates; the runners read them from the containers.
+- The servers are the MOTRA node-opcua servers with `opcua_server.js` as `server.js`: it uses `/pki/server-cert.pem` (the certificate the clients encrypt to and the P4 tables hold) and trusts `/pki/client-cert.pem`.
+- Before 2026-10-29 the server `.startup` files ran a Python server that is not in the images (`poetry: not found`), so the image's own node-opcua server answered with a self-generated certificate and every channel failed (`BadTcpInternalError ... Invalid packet signature`, also with `ip_forward`): the MOTRA campaigns until then measured only failed handshakes and were deleted.
 
 Stop:
 
@@ -84,6 +90,21 @@ Recommended campaign:
 - Smoke: `--runs 1 --duration-sec 120`
 - Main: `--runs 3 --duration-sec 3600`
 - Extended (paper appendix): `--runs 5+` with longer duration if needed
+
+## Pk-IOTA controller (M1)
+
+`run_motra_controller.sh` runs a copy of this lab (the lab itself is not
+changed) with the Pk-IOTA controller and a local ledger on a management
+network: the four switches run `simple_switch_grpc` and get pipeline,
+forwarding entries and Pk-IOTA tables from the controller only. Scenarios
+(empty ledger, issue, switch restart, revocation) count per switch the
+OpenSecureChannel requests and responses that cross it; `--prop N` measures
+the time from the ledger submission to the entry on each switch
+(`propagation.csv`, `propagation_summary.md`).
+
+```bash
+./run_motra_controller.sh --variant sender_check_v2 --ledger evm --prop 100
+```
 
 ## Quick connectivity checks
 

@@ -11,9 +11,12 @@ if ! p4c active.p4 >>"$LOG_FILE" 2>&1; then
 fi
 
 echo "[s1.startup] starting simple_switch" >>"$LOG_FILE"
+# --log-level off: simple_switch's default level (trace) formats every per-packet
+# debug message even without a log file, and that dominates its per-packet latency.
 simple_switch \
   -i 1@eth0 -i 2@eth1 -i 3@eth2 -i 4@eth3 -i 5@eth4 \
   -i 6@eth5 -i 7@eth6 -i 8@eth7 -i 9@eth8 \
+  --log-level off \
   active.json >>"$LOG_FILE" 2>&1 &
 
 wait_sec=0

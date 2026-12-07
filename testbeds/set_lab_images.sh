@@ -18,7 +18,8 @@ Two ways to specify the images:
          [--include-motra] [--include-otsec]
      This sets Maynard replay hosts to USER/tcpreplay:TAG and 1client_1server
      hosts to USER/asyncua:TAG, and (with the include flags) retags the MOTRA /
-     OTSEC service images to USER/<name>:TAG.
+     OTSEC service images to the names publish_multiarch_images.sh pushes:
+     USER/motra-<name>-kathara-net:TAG and USER/otsec-<name>-kathara-net:TAG.
 
 Options:
   --root DIR             Project root (required; the dir that contains testbeds/)
@@ -26,8 +27,8 @@ Options:
   --asyncua-image IMG    Image for 1client_1server h1/h2 hosts
   --dockerhub-user USER  Docker Hub namespace to derive images from (mode B)
   --tag TAG              Tag to derive images with (mode B, default: v1)
-  --include-motra        Also retag MOTRA *:kathara-net images to USER/<name>:TAG
-  --include-otsec        Also retag OTSEC *:kathara-net images to USER/<name>:TAG
+  --include-motra        Also retag MOTRA *:kathara-net images to USER/motra-<name>-kathara-net:TAG
+  --include-otsec        Also retag OTSEC *:kathara-net images to USER/otsec-<name>-kathara-net:TAG
   -n, --dry-run          Print the changes without editing files
   -h, --help             Show this help
 
@@ -126,10 +127,13 @@ if [[ -n "$ASYNCUA_IMAGE" ]]; then
   rewrite_images "$TB/1client_1server/lab.conf" "asyncua" "$ASYNCUA_IMAGE"
 fi
 
-# Retag MOTRA / OTSEC service images to USER/<name>:TAG (name = current basename
-# without any tag). Requires --dockerhub-user.
+# Retag MOTRA / OTSEC service images to the names publish_multiarch_images.sh
+# pushes: USER/motra-<name>-kathara-net:TAG and USER/otsec-<name>-kathara-net:TAG
+# (<name> = current basename without tag, and without the "ot-" prefix of the
+# OTSEC images). Requires --dockerhub-user.
 retag_kathara_net() {
   local lab_conf="$1"
+  local family="$2"   # motra | otsec
   [[ -f "$lab_conf" ]] || { echo "  (skip, missing) $lab_conf" >&2; return 0; }
   if [[ -z "$DOCKERHUB_USER" ]]; then
     echo "  --include-* requires --dockerhub-user; skipping $lab_conf" >&2
@@ -143,18 +147,19 @@ retag_kathara_net() {
     [[ "$img" == "kathara/p4" ]] && continue
     case "$img" in "$DOCKERHUB_USER/"*) continue ;; esac   # already namespaced
     name="${img##*/}"; name="${name%%:*}"
-    new="$DOCKERHUB_USER/${name}:${TAG}"
+    [[ "$family" == "otsec" ]] && name="${name#ot-}"
+    new="$DOCKERHUB_USER/${family}-${name}-kathara-net:${TAG}"
     rewrite_images "$lab_conf" "$(printf '%s' "$img" | sed 's/[.[\*^$/]/\\&/g')" "$new"
   done
 }
 
 if [[ "$INCLUDE_MOTRA" -eq 1 ]]; then
-  echo "MOTRA service images -> $DOCKERHUB_USER/<name>:$TAG"
-  retag_kathara_net "$TB/motra/simple-water-treatment-plant/kathara-single-dev-p4/lab.conf"
+  echo "MOTRA service images -> $DOCKERHUB_USER/motra-<name>-kathara-net:$TAG"
+  retag_kathara_net "$TB/motra/simple-water-treatment-plant/kathara-single-dev-p4/lab.conf" motra
 fi
 if [[ "$INCLUDE_OTSEC" -eq 1 ]]; then
-  echo "OTSEC service images -> $DOCKERHUB_USER/<name>:$TAG"
-  retag_kathara_net "$TB/ot-security-testbed/kathara-otsec-p4/lab.conf"
+  echo "OTSEC service images -> $DOCKERHUB_USER/otsec-<name>-kathara-net:$TAG"
+  retag_kathara_net "$TB/ot-security-testbed/kathara-otsec-p4/lab.conf" otsec
 fi
 
 echo "Done."

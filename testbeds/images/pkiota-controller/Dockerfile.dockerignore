@@ -1,0 +1,5 @@
+*
+!controller/
+controller/**/*_test.go
+controller/internal/testdata/
+controller/internal/testutil/

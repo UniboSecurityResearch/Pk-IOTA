@@ -1,0 +1,15 @@
+ip addr add 100.0.1.10/24 dev eth0
+
+# PKI of the management network (P4ICS scheme): one CA, the switch and the
+# controller certificates.
+if [ ! -s /shared/pkiota/pki/ca.pem ]; then
+    rm -rf /shared/pkiota/pki.tmp
+    pkiota-pki /shared/pkiota/pki.tmp s1=100.0.1.1 ctl=100.0.1.10
+    mv /shared/pkiota/pki.tmp /shared/pkiota/pki
+fi
+# GUI user admin; the password is in /shared/pkiota/gui-password.
+[ -s /shared/pkiota/gui-password ] || head -c 12 /dev/urandom | base64 | tr -d '/+=' > /shared/pkiota/gui-password
+
+# run_pkiota_e2e.sh writes the configuration for the chosen ledger.
+until [ -s /shared/pkiota/ctl.yml ]; do sleep 1; done
+pkiota-controller -config /shared/pkiota/ctl.yml > /shared/ctl.log 2>&1 &

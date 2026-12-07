@@ -26,12 +26,26 @@ from common_pcap_analysis import (
 )
 
 
-VARIANTS = ("ip_forward", "opcua_forward", "extraction")
+# extraction is the original (v1) data plane; extraction_v2, sender_check and
+# sender_check_v2 are the fail-closed programs of testbeds/p4src.
+VARIANTS = ("ip_forward", "opcua_forward", "extraction", "extraction_v2", "sender_check", "sender_check_v2")
+CHECKING_VARIANTS = ("extraction", "extraction_v2", "sender_check", "sender_check_v2")
 VARIANT_ALIASES = {"forward": "opcua_forward"}
+# (baseline, candidate): the first three are the pairs of the original reports.
 DELTA_PAIRS = (
     ("ip_forward", "opcua_forward"),
     ("opcua_forward", "extraction"),
     ("ip_forward", "extraction"),
+    ("opcua_forward", "extraction_v2"),
+    ("ip_forward", "extraction_v2"),
+    ("extraction", "extraction_v2"),
+    ("opcua_forward", "sender_check"),
+    ("ip_forward", "sender_check"),
+    ("extraction_v2", "sender_check"),
+    ("opcua_forward", "sender_check_v2"),
+    ("ip_forward", "sender_check_v2"),
+    ("extraction_v2", "sender_check_v2"),
+    ("sender_check", "sender_check_v2"),
 )
 
 
@@ -79,6 +93,44 @@ def write_csv(path: Path, rows: List[Dict[str, str]], fieldnames: List[str]) -> 
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
+
+
+def load_failed_runs(input_dir: Path) -> List[Dict[str, str]]:
+    """Entries of the runner's failed_runs.txt: "run=N [key_bits=B] variant=V"."""
+    path = input_dir / "failed_runs.txt"
+    if not path.is_file():
+        return []
+    entries: List[Dict[str, str]] = []
+    for raw in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        fields = dict(tok.split("=", 1) for tok in raw.split() if "=" in tok)
+        if "run" in fields and "variant" in fields:
+            entries.append(fields)
+    return entries
+
+
+def is_failed_run(rec: CaptureRecord, failed: Sequence[Mapping[str, str]]) -> bool:
+    for entry in failed:
+        try:
+            run_idx = int(entry["run"])
+        except ValueError:
+            continue
+        if run_idx != rec.run_index or canonical_variant(entry["variant"]) != rec.variant:
+            continue
+        if all(dim_value(rec.dims, k) == v for k, v in entry.items() if k not in ("run", "variant")):
+            return True
+    return False
+
+
+def not_applicable_runs(input_dir: Path) -> List[Tuple[str, str]]:
+    """(relative directory, reason) of the runs a runner skipped on purpose
+    (metadata.env with not_applicable=...), e.g. sender_check with a
+    certificate that cannot fit in one TCP segment."""
+    out: List[Tuple[str, str]] = []
+    for meta in sorted(input_dir.glob("run_*/**/metadata.env")):
+        reason = parse_metadata(meta).get("not_applicable")
+        if reason:
+            out.append((str(meta.parent.relative_to(input_dir)), reason))
+    return out
 
 
 def discover_simple(input_dir: Path, ingress_name: str, egress_name: str) -> List[CaptureRecord]:
@@ -178,7 +230,15 @@ def build_arg_parser(description: str) -> argparse.ArgumentParser:
     parser.add_argument("--input-dir", required=True)
     parser.add_argument("--output-dir", default=None)
     parser.add_argument("--fail-on-quality", action="store_true")
-    parser.add_argument("--max-drop-pct", type=float, default=0.0)
+    parser.add_argument(
+        "--max-drop-pct",
+        type=float,
+        default=0.5,
+        help="Max packet-drop rate (%% of ingress) before a run fails quality; "
+        "a sub-percent value absorbs capture-boundary matching jitter on "
+        "live-traffic testbeds while still catching real data-plane drops "
+        "(default: 0.5)",
+    )
     parser.add_argument(
         "--max-rst-pct",
         type=float,
@@ -186,8 +246,30 @@ def build_arg_parser(description: str) -> argparse.ArgumentParser:
         help="Max TCP RST rate (%% of ingress) before a run fails quality; "
         "small counts are normal on live-traffic testbeds (default: 2.0)",
     )
+    parser.add_argument(
+        "--max-opn-cert-unmatched",
+        type=int,
+        default=0,
+        help="Max certificate-bearing OPN packets per run and variant that enter "
+        "the switch without a matching egress copy (default: 0). Checked per "
+        "class because these few packets are invisible in the all-traffic drop rate",
+    )
+    parser.add_argument(
+        "--skip-start-sec",
+        type=float,
+        default=0.0,
+        help="Ignore the first SEC seconds of every capture unit, in both "
+        "directions: on live-traffic testbeds the ingress tcpdump of an "
+        "interface can start before the egress one, and a packet crossing the "
+        "switch in that window looks like a drop (default: 0)",
+    )
     parser.add_argument("--require-extraction-opn-cert", action="store_true")
     parser.add_argument("--require-same-ingress", action="store_true")
+    parser.add_argument(
+        "--include-failed-runs",
+        action="store_true",
+        help="Also analyze runs listed in <input-dir>/failed_runs.txt (excluded by default)",
+    )
     return parser
 
 
@@ -199,6 +281,7 @@ def _quality_status(
     require_extraction_opn_cert: bool,
     require_same_ingress: bool,
     max_rst_pct: float = 2.0,
+    max_opn_cert_unmatched: int = 0,
 ) -> Tuple[str, str]:
     reasons: List[str] = []
     all_cls = class_all(port)
@@ -224,14 +307,30 @@ def _quality_status(
         neg = int(all_values["negative_delay_matches"])
         if neg > 0:
             reasons.append(f"{variant}:negative_delay={neg}")
+        # A sub-percent "drop" on a long live-traffic capture is capture-boundary
+        # jitter, not a switch drop: a handful of packets entering ingress near
+        # the capture stop have no byte-identical egress match (and vice versa,
+        # so egress can even exceed ingress). Tolerate up to max_drop_pct of the
+        # aggregate; run.sh passes 0 for the replay testbeds (Maynard,
+        # cert-size), where any unmatched packet is a real drop.
         drop = all_values["drop_rate_pct"]
         if not math.isnan(drop) and drop > max_drop_pct:
             reasons.append(f"{variant}:drop={fmt(drop)}")
+        # The aggregate rate cannot see the certificate-bearing OPNs (tens of
+        # packets among tens of thousands): dropping all of them stays far
+        # below max_drop_pct. They are the packets the extraction data plane
+        # acts on (a missing thumbprint_table entry drops them), so check them
+        # on their own.
+        cert_unmatched = int(values[CLASS_OPN_CERT]["unmatched_ingress"])
+        if cert_unmatched > max_opn_cert_unmatched:
+            reasons.append(f"{variant}:opn_cert_unmatched={cert_unmatched}")
 
-    if require_extraction_opn_cert and "extraction" in variants:
-        cert_packets = int(variants["extraction"][CLASS_OPN_CERT]["ingress_packets"])
-        if cert_packets == 0:
-            reasons.append("extraction:no_opn_cert")
+    if require_extraction_opn_cert:
+        # every certificate-checking data plane must have seen certificates,
+        # otherwise its measurement says nothing about the check
+        for variant in CHECKING_VARIANTS:
+            if variant in variants and int(variants[variant][CLASS_OPN_CERT]["ingress_packets"]) == 0:
+                reasons.append(f"{variant}:no_opn_cert")
 
     if require_same_ingress and len(set(fingerprints.values())) > 1:
         reasons.append("variant_ingress_fingerprint_mismatch")
@@ -253,7 +352,21 @@ def run_report(
     require_extraction_opn_cert: bool,
     require_same_ingress: bool,
     metadata_fields: Sequence[str] = (),
+    max_opn_cert_unmatched: int = 0,
+    include_failed_runs: bool = False,
+    skip_start_s: float = 0.0,
 ) -> bool:
+    # A run the runner reported as failed may have left complete-looking pcaps
+    # behind (e.g. tcpreplay errored half-way): never average it in silently.
+    failed = [] if include_failed_runs else load_failed_runs(input_dir)
+    excluded = [rec for rec in records if is_failed_run(rec, failed)]
+    if excluded:
+        records = [rec for rec in records if not is_failed_run(rec, failed)]
+        print(
+            f"Excluding {len(excluded)} capture unit(s) of runs listed in "
+            f"{input_dir / 'failed_runs.txt'} (use --include-failed-runs to keep them)",
+            file=sys.stderr,
+        )
     if not records:
         raise SystemExit(f"No valid captures found in {input_dir}")
 
@@ -265,13 +378,19 @@ def run_report(
         Dict[str, Dict[str, Dict[str, float]]],
     ] = defaultdict(dict)
     fingerprints: Dict[Tuple[int, Tuple[Tuple[str, str], ...]], Dict[str, str]] = defaultdict(dict)
+    # Failed client sessions per unit (session-based campaigns): every session
+    # must succeed, so any failure fails the quality check of its run.
+    session_failures: Dict[Tuple[int, Tuple[Tuple[str, str], ...]], Dict[str, int]] = defaultdict(dict)
 
     per_run_rows: List[Dict[str, str]] = []
     for rec in records:
-        result = analyze_paths(rec.ingress_pcaps, rec.egress_pcaps, port)
+        result = analyze_paths(rec.ingress_pcaps, rec.egress_pcaps, port, skip_start_s=skip_start_s)
         values[(rec.run_index, rec.dims)][rec.variant] = result
         fingerprints[(rec.run_index, rec.dims)][rec.variant] = ingress_fingerprint(rec.ingress_pcaps, port)
         meta = parse_metadata(rec.metadata_path)
+        n_fail = meta.get("sessions_fail", "0")
+        if n_fail.isdigit() and int(n_fail) > 0:
+            session_failures[(rec.run_index, rec.dims)][rec.variant] = int(n_fail)
         for traffic_class in classes:
             row: Dict[str, str] = {
                 "run_index": str(rec.run_index),
@@ -291,10 +410,18 @@ def run_report(
 
     summary_rows: List[Dict[str, str]] = []
     dim_keys = sorted({dims for _run_idx, dims in values.keys()})
+    measured = {variant for per_variant in values.values() for variant in per_variant}
+    measured |= {Path(rel).name for rel, _reason in not_applicable_runs(input_dir)}
     for dims in dim_keys:
         for traffic_class in classes:
             for metric in SUMMARY_METRICS:
                 for baseline, candidate in DELTA_PAIRS:
+                    # a campaign that never ran one of the two variants has no
+                    # row for the pair (a cell where one was skipped as not
+                    # applicable, e.g. sender_check at 4096 bit, keeps its
+                    # n_pairs=0 row)
+                    if baseline not in measured or candidate not in measured:
+                        continue
                     base_vals: List[float] = []
                     cand_vals: List[float] = []
                     deltas: List[float] = []
@@ -358,7 +485,12 @@ def run_report(
             require_extraction_opn_cert,
             require_same_ingress,
             max_rst_pct,
+            max_opn_cert_unmatched,
         )
+        failed_sessions = session_failures.get((run_idx, dims), {})
+        if failed_sessions:
+            extra = ";".join(f"{v}:sessions_fail={n}" for v, n in sorted(failed_sessions.items()))
+            status, reasons = "fail", extra if status == "pass" else f"{reasons};{extra}"
         if status != "pass":
             quality_failed = True
         row = {
@@ -417,11 +549,17 @@ def run_report(
         f"- Generated at: `{now}`",
         f"- Input dir: `{input_dir}`",
         f"- TCP port: `{port}`",
-        f"- Capture units discovered: `{len(records)}`",
-        "",
-        "## Quality",
+        f"- Capture units analyzed: `{len(records)}`",
+        f"- Capture units excluded (listed in failed_runs.txt): `{len(excluded)}`",
+        f"- Leading window ignored in every capture unit: `{fmt(skip_start_s)} s`",
         "",
     ]
+    skipped = not_applicable_runs(input_dir)
+    if skipped:
+        lines.extend(["## Not applicable (skipped by the runner)", ""])
+        lines.append(markdown_table(["run", "reason"], [[d, r] for d, r in skipped]))
+        lines.append("")
+    lines.extend(["## Quality", ""])
     q_headers = ["run", *dim_names, "variants", "status", "reasons"]
     q_rows = [
         [row["run_index"], *[row.get(name, "") for name in dim_names], row["variants_present"], row["status"], row["reasons"]]

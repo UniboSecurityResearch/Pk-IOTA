@@ -1,0 +1,6 @@
+work/
+build/
+*.json
+*.p4i
+*.p4info.txtpb
+__pycache__/

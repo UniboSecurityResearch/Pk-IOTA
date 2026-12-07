@@ -35,6 +35,9 @@ def main() -> int:
         max_rst_pct=args.max_rst_pct,
         require_extraction_opn_cert=args.require_extraction_opn_cert,
         require_same_ingress=args.require_same_ingress,
+        max_opn_cert_unmatched=args.max_opn_cert_unmatched,
+        include_failed_runs=args.include_failed_runs,
+        skip_start_s=args.skip_start_sec,
     )
     return 0 if ok else 1
 

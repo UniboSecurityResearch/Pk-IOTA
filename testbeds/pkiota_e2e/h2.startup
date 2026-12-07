@@ -1,0 +1,6 @@
+ip link set eth0 address 00:00:0a:00:00:02
+ip addr add 10.0.0.2/24 dev eth0
+ethtool -K eth0 tso off gso off gro off 2>/dev/null || true
+arp -s 10.0.0.1 00:00:0a:00:00:01
+arp -s 10.0.0.3 00:00:0a:00:00:03
+# The OPC UA server is started by run_pkiota_e2e.sh once its certificate exists.

@@ -4,18 +4,26 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  run_maynard_overhead.sh [--lab-dir DIR] [--runs N] [--variant V] [--out-dir DIR] [--timeout SEC] [--start-timeout SEC] [--duration-sec SEC]
+  run_maynard_overhead.sh [--lab-dir DIR] [--runs N] [--variant V] [--out-dir DIR] [--timeout SEC] [--start-timeout SEC]
+                          [--duration-sec SEC] [--replay-window SEC]
 
 Options:
   --lab-dir DIR    Path to Maynard lab directory (default: directory of this script)
   --runs N         Number of paired runs (default: 10)
-  --variant V      ip_forward | opcua_forward | extraction | forward | both | all (default: all)
+  --variant V      ip_forward | opcua_forward | extraction | extraction_v2 | sender_check | sender_check_v2 |
+                   forward | both | v1 | v2 | all, or a comma separated list
+                   (default: all = the five variants)
   --out-dir DIR    Output root directory (default: <lab-dir>/overhead_runs_<timestamp>)
   --timeout SEC    Max wait for replay completion per run (default: 1800)
   --start-timeout SEC
                    Max wait for tcpreplay process to appear (default: 120)
   --duration-sec SEC
                    Capture/replay window after tcpreplay starts; 0 waits for replay completion (default: 0)
+                   A value > 0 replays at 1 Mbps (the whole trace takes about 30 s)
+  --replay-window SEC
+                   Replay in real time only the packets of the first SEC seconds of
+                   each trace (tcpreplay --limit), then wait for completion: every run
+                   and variant gets exactly the same ingress. 0 = whole trace (default: 0)
   -h, --help       Show this help
 
 Output layout:
@@ -28,6 +36,10 @@ EOF
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TESTBEDS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=../lib_pkiota_tables.sh
+source "$TESTBEDS_DIR/lib_pkiota_tables.sh"
+# shellcheck source=../lib_host_load.sh
+source "$TESTBEDS_DIR/lib_host_load.sh"
 LAB_DIR="$SCRIPT_DIR"
 RUNS=10
 VARIANT="all"
@@ -35,6 +47,7 @@ OUT_DIR=""
 REPLAY_TIMEOUT=1800
 REPLAY_START_TIMEOUT=120
 CAPTURE_DURATION_SEC=0
+REPLAY_WINDOW_SEC=0
 TCPREPLAY_SPEED_ARGS=""
 
 while [[ $# -gt 0 ]]; do
@@ -67,6 +80,10 @@ while [[ $# -gt 0 ]]; do
       CAPTURE_DURATION_SEC="${2:-}"
       shift 2
       ;;
+    --replay-window)
+      REPLAY_WINDOW_SEC="${2:-}"
+      shift 2
+      ;;
     -h|--help)
       usage
       exit 0
@@ -96,19 +113,16 @@ if ! [[ "$CAPTURE_DURATION_SEC" =~ ^[0-9]+$ ]]; then
   echo "Invalid --duration-sec value: $CAPTURE_DURATION_SEC" >&2
   exit 1
 fi
+if ! [[ "$REPLAY_WINDOW_SEC" =~ ^[0-9]+$ ]]; then
+  echo "Invalid --replay-window value: $REPLAY_WINDOW_SEC" >&2
+  exit 1
+fi
+if [[ "$REPLAY_WINDOW_SEC" -gt 0 && "$CAPTURE_DURATION_SEC" -gt 0 ]]; then
+  echo "--replay-window and --duration-sec are exclusive" >&2
+  exit 1
+fi
 
-expand_variants() {
-  case "$1" in
-    ip_forward) echo "ip_forward" ;;
-    opcua_forward|forward) echo "opcua_forward" ;;
-    extraction) echo "extraction" ;;
-    both) echo "opcua_forward extraction" ;;
-    all) echo "ip_forward opcua_forward extraction" ;;
-    *) echo "Invalid --variant value: $1" >&2; return 1 ;;
-  esac
-}
-
-variant_expansion="$(expand_variants "$VARIANT")" || exit 1
+variant_expansion="$(pkiota_expand_variants "$VARIANT")" || exit 1
 read -r -a VARIANTS_TO_RUN <<< "$variant_expansion"
 
 if [[ "$CAPTURE_DURATION_SEC" -gt 0 ]]; then
@@ -166,6 +180,9 @@ restore_previous_run_state() {
 
 restore_previous_run_state
 mkdir -p "$OUT_DIR"
+TABLE_EXPECT_FILE="$OUT_DIR/.table_expect.txt"
+# Self-contained sources of the fail-closed variants (testbeds/p4src).
+V2_DIR="$OUT_DIR/.p4_variants"
 
 cleanup() {
   set +e
@@ -181,12 +198,37 @@ mkdir -p "$REPLAY_STARTUP_BACKUP_DIR"
 
 # Force switch logs into /shared/switch.log so we can copy it after each run.
 sed \
-  -e 's|^simple_switch .*|simple_switch -i 1@eth0 -i 2@eth1 opcua_extraction.json > /shared/switch.log 2>\&1 \&|' \
+  -e 's|^simple_switch .*|simple_switch -i 1@eth0 -i 2@eth1 --log-level off opcua_extraction.json > /shared/switch.log 2>\&1 \&|' \
   -e 's|^tcpdump -i eth0 -w .*|env PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH tcpdump -s 0 -U -Q in -i eth0 -w /shared/s1_eth0_in.pcap tcp port 8666 >/shared/tcpdump_eth0_in.log 2>\&1 \&\nenv PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH tcpdump -s 0 -U -Q out -i eth0 -w /shared/s1_eth0_out.pcap tcp port 8666 >/shared/tcpdump_eth0_out.log 2>\&1 \&|' \
   -e 's|^tcpdump -i eth1 -w .*|env PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH tcpdump -s 0 -U -Q in -i eth1 -w /shared/s1_eth1_in.pcap tcp port 8666 >/shared/tcpdump_eth1_in.log 2>\&1 \&\nenv PATH=/usr/sbin:/usr/bin:/sbin:/bin:$PATH tcpdump -s 0 -U -Q out -i eth1 -w /shared/s1_eth1_out.pcap tcp port 8666 >/shared/tcpdump_eth1_out.log 2>\&1 \&|' \
   "$STARTUP_ORIG" > "$STARTUP_FILE"
 
 devices=(rtu1 rtu2 rtu3 rtu4 rtu5 historian)
+
+# --replay-window: packets of each trace within the window -> tcpreplay --limit
+declare -A REPLAY_LIMIT=()
+if [[ "$REPLAY_WINDOW_SEC" -gt 0 ]]; then
+  for device in "${devices[@]}"; do
+    REPLAY_LIMIT[$device]="$(python3 - "$TESTBEDS_DIR" "$LAB_DIR/$device/$device.pcap" "$REPLAY_WINDOW_SEC" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from common_pcap_analysis import iter_pcap
+t0, n = None, 0
+for ts, _frame in iter_pcap(Path(sys.argv[2])):
+    t0 = ts if t0 is None else t0
+    if ts - t0 >= float(sys.argv[3]):
+        break
+    n += 1
+print(n)
+PY
+)" || exit 1
+    if ! [[ "${REPLAY_LIMIT[$device]}" =~ ^[1-9][0-9]*$ ]]; then
+      echo "Cannot compute the replay window of $device" >&2
+      exit 1
+    fi
+  done
+fi
 
 # Replays start only when the runner touches /shared/replay_go, i.e. AFTER the
 # switch is compiled+running and all tcpdumps are active. A fixed boot stagger
@@ -196,7 +238,9 @@ for device in "${devices[@]}"; do
   src="$LAB_DIR/${device}.startup"
   bak="$REPLAY_STARTUP_BACKUP_DIR/${device}.startup"
   cp "$src" "$bak"
-  awk -v dev="$device" -v speed_args="$TCPREPLAY_SPEED_ARGS" -v go_timeout="$REPLAY_START_TIMEOUT" '
+  limit_args=""
+  [[ -n "${REPLAY_LIMIT[$device]:-}" ]] && limit_args="--limit=${REPLAY_LIMIT[$device]}"
+  awk -v dev="$device" -v speed_args="$TCPREPLAY_SPEED_ARGS $limit_args" -v go_timeout="$REPLAY_START_TIMEOUT" '
     /^ip addr add .* dev eth0/ {
       print "ip link set dev eth0 mtu 9000"
       print "ip addr flush dev eth0 >/dev/null 2>&1 || true"
@@ -381,21 +425,27 @@ write_metadata() {
     echo "finished_at=$finished"
     echo "lab_dir=$LAB_DIR"
     echo "capture_duration_sec=$CAPTURE_DURATION_SEC"
+    echo "replay_window_sec=$REPLAY_WINDOW_SEC"
+    for device in "${devices[@]}"; do
+      [[ -n "${REPLAY_LIMIT[$device]:-}" ]] && echo "replay_limit_${device}=${REPLAY_LIMIT[$device]}"
+    done
     echo "replay_timeout_sec=$REPLAY_TIMEOUT"
     echo "replay_start_timeout_sec=$REPLAY_START_TIMEOUT"
     echo "tcpreplay_speed_args=${TCPREPLAY_SPEED_ARGS:-realtime}"
-    echo "tcpreplay_stagger_sec=historian:20,rtu1:25,rtu2:30,rtu3:35,rtu4:40,rtu5:45"
+    echo "replay_start=barrier(/shared/replay_go)"
+    echo "p4_image=$(pkiota_p4_image_id)"
+    echo "switch_log_level=$(pkiota_switch_log_level "$LAB_DIR")"
     echo "ingress_pcap=$(basename "$ingress")"
     echo "egress_pcap=$(basename "$egress")"
     if [[ -f "$ingress" ]]; then
-      echo "ingress_packets=$(capinfos -c "$ingress" 2>/dev/null | awk -F: '/Number of packets/{gsub(/ /,"",$2); print $2; exit}')"
+      echo "ingress_packets=$(capinfos -M -c "$ingress" 2>/dev/null | awk -F: '/Number of packets/{gsub(/ /,"",$2); print $2; exit}')"
     fi
     if [[ -f "$egress" ]]; then
-      echo "egress_packets=$(capinfos -c "$egress" 2>/dev/null | awk -F: '/Number of packets/{gsub(/ /,"",$2); print $2; exit}')"
+      echo "egress_packets=$(capinfos -M -c "$egress" 2>/dev/null | awk -F: '/Number of packets/{gsub(/ /,"",$2); print $2; exit}')"
     fi
     for p in "$(dirname "$metadata_file")"/s1_eth*.pcap; do
       [[ -f "$p" ]] || continue
-      echo "$(basename "$p" .pcap)_packets=$(capinfos -c "$p" 2>/dev/null | awk -F: '/Number of packets/{gsub(/ /,"",$2); print $2; exit}')"
+      echo "$(basename "$p" .pcap)_packets=$(capinfos -M -c "$p" 2>/dev/null | awk -F: '/Number of packets/{gsub(/ /,"",$2); print $2; exit}')"
     done
   } > "$metadata_file"
 }
@@ -415,8 +465,9 @@ write_variant_commands() {
   local thumb
 
   grep -v -e 'thumbprint_table' -e '^EOF[[:space:]]*$' "$COMMANDS_ORIG" > "$COMMANDS_FILE"
+  : > "$TABLE_EXPECT_FILE"
 
-  if [[ "$v" != "extraction" ]]; then
+  if ! pkiota_is_checking_variant "$v"; then
     return 0
   fi
 
@@ -452,7 +503,31 @@ write_variant_commands() {
     echo "Thumbprint extraction produced 0 entries: extraction variant would drop all OPN traffic" >&2
     return 1
   fi
+  echo "# expect thumbprint_table $added" >> "$TABLE_EXPECT_FILE"
   echo "  programmed $added thumbprint(s) into commands.txt"
+
+  if pkiota_is_v2_variant "$v"; then
+    # The replayed traces contain no SYN: the fail-closed programs drop the
+    # payload of flows they did not see start unless allow_untracked=1 (an
+    # OPN at the start of a segment then opens the per-flow tracking).
+    echo "table_set_default pkiota_flow_policy set_flow_policy 1" >> "$COMMANDS_FILE"
+  fi
+  local sender_args
+  sender_args="$(pkiota_sender_args "$v")"
+  if [[ -n "$sender_args" ]]; then
+    # The SenderCertificates of the OPNs in the traces (each in one segment).
+    local sender_file
+    sender_file="$(mktemp)"
+    if ! pkiota_table_commands "$sender_args" --no-thumbprints --pcap-port 8666 "${pcap_paths[@]}" > "$sender_file"; then
+      rm -f "$sender_file"
+      echo "SenderCertificate extraction failed" >&2
+      return 1
+    fi
+    grep -v '^#' "$sender_file" >> "$COMMANDS_FILE"
+    grep -E '^# expect (sender_cert_table|trusted_serial|cert_block) ' "$sender_file" >> "$TABLE_EXPECT_FILE"
+    echo "  programmed $(grep -cE '^table_add (sender_cert_table|trusted_serial) ' "$sender_file") sender certificate(s) into commands.txt"
+    rm -f "$sender_file"
+  fi
 }
 
 run_variant_once() {
@@ -466,6 +541,11 @@ run_variant_once() {
     ip_forward) p4_source="$IP_FORWARD_P4" ;;
     opcua_forward) p4_source="$FORWARD_P4" ;;
     extraction) p4_source="$EXTRACTION_ORIG" ;;
+    extraction_v2|sender_check|sender_check_v2)
+      mkdir -p "$V2_DIR"
+      p4_source="$V2_DIR/$v.p4"
+      pkiota_flatten "$v" "$p4_source" || return 1
+      ;;
     *)
       echo "Unknown variant in runner: $v" >&2
       return 1
@@ -475,7 +555,7 @@ run_variant_once() {
   run_dir="$OUT_DIR/run_$(printf '%02d' "$run_index")/$v"
   mkdir -p "$run_dir"
 
-  cp "$p4_source" "$TARGET_P4"
+  cp "$p4_source" "$TARGET_P4" || return 1
   write_variant_commands "$v" || return 1
   copy_if_exists "$COMMANDS_FILE" "$run_dir/commands.txt"
 
@@ -489,10 +569,18 @@ run_variant_once() {
   kathara lstart -d "$LAB_DIR" --noterminals || return 1
   echo "  phase: waiting switch capture startup"
   wait_for_switch_capture || return 1
+  if [[ -s "$TABLE_EXPECT_FILE" ]]; then
+    # s1.startup loads commands.txt before it starts tcpdump: the tables are
+    # complete now. simple_switch_CLI does not fail on a rejected table_add.
+    cp "$TABLE_EXPECT_FILE" "$run_dir/table_expect.txt"
+    pkiota_verify_tables "$LAB_DIR" s1 "$TABLE_EXPECT_FILE" "$run_dir/table_verify.log" || return 1
+  fi
   echo "  phase: releasing replay barrier"
+  host_load_monitor_start "$run_dir/host_load.txt"
   touch "$LAB_DIR/shared/replay_go"
   echo "  phase: waiting replay completion"
   wait_for_replays || return 1
+  host_load_monitor_stop
   echo "  phase: stopping switch capture"
   stop_switch_capture
   finished="$(date -Iseconds)"
@@ -577,15 +665,23 @@ run_variant_once() {
 echo "Running Maynard overhead collection"
 echo "lab_dir=$LAB_DIR"
 echo "out_dir=$OUT_DIR"
-echo "runs=$RUNS variant=$VARIANT expanded=${VARIANTS_TO_RUN[*]} timeout=${REPLAY_TIMEOUT}s start_timeout=${REPLAY_START_TIMEOUT}s duration=${CAPTURE_DURATION_SEC}s"
+echo "runs=$RUNS variant=$VARIANT expanded=${VARIANTS_TO_RUN[*]} timeout=${REPLAY_TIMEOUT}s start_timeout=${REPLAY_START_TIMEOUT}s duration=${CAPTURE_DURATION_SEC}s replay_window=${REPLAY_WINDOW_SEC}s"
 
 FAILED_RUNS=()
 for ((i=1; i<=RUNS; i++)); do
   for variant in "${VARIANTS_TO_RUN[@]}"; do
     echo "[run $i/$RUNS] variant=$variant"
-    if ! run_variant_once "$i" "$variant"; then
+    # host_gated_unit runs each variant in a subshell, so a fatal error inside
+    # run_variant_once (e.g. an unbound variable under `set -u`, which can
+    # surface on a different OS / bash version) aborts only this variant, not
+    # the whole multi-hour campaign. With HOST_IDLE_MAX_BUSY it also waits for
+    # an idle host and repeats a unit measured while other jobs ran.
+    unit_rc=0
+    host_gated_unit "$OUT_DIR/run_$(printf '%02d' "$i")/$variant" run_variant_once "$i" "$variant" || unit_rc=$?
+    if [[ "$unit_rc" -ne 0 ]]; then
       FAILED_RUNS+=("run=$i variant=$variant")
-      echo "FAILED: run=$i variant=$variant (continuing with next run)" >&2
+      echo "FAILED: run=$i variant=$variant$([[ "$unit_rc" -eq 2 ]] && echo " (host busy with other jobs)") (continuing with next run)" >&2
+      kathara lclean -d "$LAB_DIR" >/dev/null 2>&1 || true
     fi
   done
 done

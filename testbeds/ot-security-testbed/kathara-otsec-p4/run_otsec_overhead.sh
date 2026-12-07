@@ -9,7 +9,9 @@ Usage:
 Options:
   --lab-dir DIR       Path to OT Security Kathara lab (default: directory of this script)
   --runs N            Number of paired runs (default: 3)
-  --variant V         ip_forward | opcua_forward | extraction | forward | both | all (default: all)
+  --variant V         ip_forward | opcua_forward | extraction | extraction_v2 | sender_check | sender_check_v2 |
+                      forward | both | v1 | v2 | all, or a comma separated list
+                      (default: all = the five variants)
   --out-dir DIR       Output root (default: <lab-dir>/overhead_runs_<timestamp>)
   --duration-sec SEC  Capture duration per variant run (default: 3600)
   --warmup-sec SEC    Wait after lstart before capture starts (default: 30)
@@ -28,6 +30,10 @@ EOF
 }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../../lib_pkiota_tables.sh
+source "$SCRIPT_DIR/../../lib_pkiota_tables.sh"
+# shellcheck source=../../lib_host_load.sh
+source "$SCRIPT_DIR/../../lib_host_load.sh"
 LAB_DIR="$SCRIPT_DIR"
 CERT_DIR="$(cd "$SCRIPT_DIR/../certificates" && pwd)"
 RUNS=3
@@ -83,18 +89,7 @@ case "$DIAGNOSTICS_MODE" in
   *) echo "Invalid --diagnostics value: $DIAGNOSTICS_MODE" >&2; exit 1 ;;
 esac
 
-expand_variants() {
-  case "$1" in
-    ip_forward) echo "ip_forward" ;;
-    opcua_forward|forward) echo "opcua_forward" ;;
-    extraction) echo "extraction" ;;
-    both) echo "opcua_forward extraction" ;;
-    all) echo "ip_forward opcua_forward extraction" ;;
-    *) echo "Invalid --variant value: $1" >&2; return 1 ;;
-  esac
-}
-
-variant_expansion="$(expand_variants "$VARIANT")" || exit 1
+variant_expansion="$(pkiota_expand_variants "$VARIANT")" || exit 1
 read -r -a VARIANTS_TO_RUN <<< "$variant_expansion"
 
 if [[ -z "$OUT_DIR" ]]; then
@@ -125,7 +120,7 @@ if ! command -v openssl >/dev/null 2>&1; then
 fi
 
 declare -a REQUIRED_IMAGES=()
-mapfile -t REQUIRED_IMAGES < <(awk -F'"' '/\[image\]=/ {print $2}' "$LAB_DIR/lab.conf" | sed '/^$/d' | sort -u)
+mapfile -t REQUIRED_IMAGES < <(awk -F'"' '/^[[:space:]]*#/ {next} /\[image\]=/ {print $2}' "$LAB_DIR/lab.conf" | sed '/^$/d' | sort -u)
 declare -a MISSING_IMAGES=()
 for image in "${REQUIRED_IMAGES[@]}"; do
   if ! docker image inspect "$image" >/dev/null 2>&1; then
@@ -218,10 +213,14 @@ start_captures_with_mode() {
   local mode="$1"
   local expected
   expected="$(expected_capture_processes)"
-  for sw in "${SWITCHES[@]}"; do
-    local ports="${SWITCH_PORTS[$sw]}"
-    for ((p=0; p<ports; p++)); do
-      for dir in in out; do
+  # Mirror of stop_captures: start the EGRESS captures (and the 'any' ones)
+  # first, so that no packet is recorded entering the switch while its egress
+  # tcpdump is not running yet (a fake drop at the start boundary).
+  local dir sw p
+  for dir in out in; do
+    for sw in "${SWITCHES[@]}"; do
+      local ports="${SWITCH_PORTS[$sw]}"
+      for ((p=0; p<ports; p++)); do
         local out="/shared/${sw}_eth${p}_${dir}.pcap"
         local log="/shared/${sw}_eth${p}_${dir}.tcpdump.log"
         local pid="/shared/${sw}_eth${p}_${dir}.pid"
@@ -234,13 +233,15 @@ start_captures_with_mode() {
           cmd="nohup tcpdump -s 0 -U -i 'eth${p}' -w '$out' '$qual and tcp port $PORT' >'$log' 2>&1 & echo \$! > '$pid'"
         fi
         kathara exec -d "$LAB_DIR" "$sw" -- sh -lc "$cmd" >/dev/null
+        [[ "$dir" == out ]] || continue
+        local any_out="/shared/${sw}_eth${p}_any.pcap"
+        local any_log="/shared/${sw}_eth${p}_any.tcpdump.log"
+        local any_pid="/shared/${sw}_eth${p}_any.pid"
+        kathara exec -d "$LAB_DIR" "$sw" -- sh -lc \
+          "nohup tcpdump -s 0 -U -i 'eth${p}' -w '$any_out' 'tcp port $PORT' >'$any_log' 2>&1 & echo \$! > '$any_pid'" >/dev/null
       done
-      local any_out="/shared/${sw}_eth${p}_any.pcap"
-      local any_log="/shared/${sw}_eth${p}_any.tcpdump.log"
-      local any_pid="/shared/${sw}_eth${p}_any.pid"
-      kathara exec -d "$LAB_DIR" "$sw" -- sh -lc \
-        "nohup tcpdump -s 0 -U -i 'eth${p}' -w '$any_out' 'tcp port $PORT' >'$any_log' 2>&1 & echo \$! > '$any_pid'" >/dev/null
     done
+    if [[ "$dir" == out ]]; then sleep 1; fi
   done
 
   local waited=0
@@ -317,7 +318,7 @@ pcap_has_packets() {
 
 packet_count() {
   local pcap="$1"
-  capinfos -c "$pcap" 2>/dev/null | awk -F: '/Number of packets/ {gsub(/^[ \t]+/, "", $2); print $2; exit}'
+  capinfos -M -c "$pcap" 2>/dev/null | awk -F: '/Number of packets/ {gsub(/^[ \t]+/, "", $2); print $2; exit}'
 }
 
 sha1_thumb_der() {
@@ -360,7 +361,7 @@ program_cert_thumbprints() {
   local cert thumb count
   local export_dir="$LAB_DIR/shared/certs_export"
 
-  if [[ "$v" != "extraction" ]]; then
+  if ! pkiota_is_checking_variant "$v"; then
     return 0
   fi
 
@@ -381,25 +382,20 @@ program_cert_thumbprints() {
     done
   fi
 
-  count=0
-  {
-    echo "table_clear thumbprint_table"
-    for cert in "${cert_files[@]}"; do
-      thumb="$(sha1_thumb_der "$cert")"
-      echo "table_add thumbprint_table NoAction $thumb =>"
-      count=$((count + 1))
-    done
-    echo "table_dump thumbprint_table"
-  } > "$cmd_file"
-
-  if [[ "$count" -eq 0 ]]; then
+  if [[ "${#cert_files[@]}" -eq 0 ]]; then
     echo "No certificate available for thumbprint_table (neither container export nor $CERT_DIR/applications)" >&2
     echo "Run: (cd \"$CERT_DIR\" && ./create-certs.sh) and REBUILD the images so wire certs and table match." >&2
     return 1
   fi
 
+  local -a targs=(--clear)
+  local sender_args
+  sender_args="$(pkiota_sender_args "$v")"
+  [[ -n "$sender_args" ]] && targs+=("$sender_args")
+  pkiota_table_commands "${targs[@]}" "${cert_files[@]}" > "$cmd_file" || return 1
   cp "$cmd_file" "$run_dir/thumbprints.commands"
-  kathara exec -d "$LAB_DIR" s1 -- sh -lc "simple_switch_CLI < /shared/thumbprints.commands" >"$run_dir/thumbprints.log" 2>&1
+  pkiota_apply_commands "$LAB_DIR" s1 "$cmd_file" /shared/thumbprints.commands "$run_dir/thumbprints.log" || return 1
+  pkiota_verify_tables "$LAB_DIR" s1 "$cmd_file" "$run_dir/thumbprints.log"
 }
 
 # Certificates only cross the wire during OpenSecureChannel: the OPC UA server
@@ -517,6 +513,8 @@ write_metadata() {
     echo "warmup_sec=$WARMUP_SEC"
     echo "start_timeout_sec=$START_TIMEOUT_SEC"
     echo "port=$PORT"
+    echo "p4_image=$(pkiota_p4_image_id)"
+    echo "switch_log_level=$(pkiota_switch_log_level "$LAB_DIR")"
     for sw in "${SWITCHES[@]}"; do
       for f in "$OUT_DIR/run_$(printf '%02d' "$run_index")/$v"/${sw}_eth*_in.pcap; do
         [[ -f "$f" ]] || continue
@@ -716,10 +714,12 @@ run_variant_once() {
     run_lclean
     return 1
   fi
+  host_load_monitor_start "$run_dir/host_load.txt"
   if (( STIMULATE == 1 )); then
     stimulate_traffic
   fi
   sleep_with_progress "$DURATION_SEC"
+  host_load_monitor_stop
   echo "  stopping captures"
   stop_captures
   finished="$(date -Iseconds)"
@@ -837,9 +837,17 @@ FAILED_RUNS=()
 for ((i=1; i<=RUNS; i++)); do
   for variant in "${VARIANTS_TO_RUN[@]}"; do
     echo "[run $i/$RUNS] variant=$variant"
-    if ! run_variant_once "$i" "$variant"; then
+    # host_gated_unit runs each variant in a subshell, so a fatal error inside
+    # run_variant_once (e.g. an unbound variable under `set -u`, which can
+    # surface on a different OS / bash version) aborts only this variant, not
+    # the whole multi-hour campaign. With HOST_IDLE_MAX_BUSY it also waits for
+    # an idle host and repeats a unit measured while other jobs ran.
+    unit_rc=0
+    host_gated_unit "$OUT_DIR/run_$(printf '%02d' "$i")/$variant" run_variant_once "$i" "$variant" || unit_rc=$?
+    if [[ "$unit_rc" -ne 0 ]]; then
       FAILED_RUNS+=("run=$i variant=$variant")
-      echo "FAILED: run=$i variant=$variant (continuing with next run)" >&2
+      echo "FAILED: run=$i variant=$variant$([[ "$unit_rc" -eq 2 ]] && echo " (host busy with other jobs)") (continuing with next run)" >&2
+      run_lclean
     fi
   done
 done
@@ -853,4 +861,4 @@ if [[ "${#FAILED_RUNS[@]}" -gt 0 ]]; then
   exit 1
 fi
 echo "Next step:"
-echo "  python3 \"$LAB_DIR/analyze_otsec_overhead.py\" --input-dir \"$OUT_DIR\" --require-extraction-opn-cert"
+echo "  python3 \"$LAB_DIR/analyze_otsec_overhead.py\" --input-dir \"$OUT_DIR\" --require-extraction-opn-cert --skip-start-sec 1"

@@ -1,0 +1,6 @@
+*
+!IOTA_src/evm/
+!IOTA_src/move/
+IOTA_src/evm/out
+IOTA_src/evm/cache
+IOTA_src/move/**/build

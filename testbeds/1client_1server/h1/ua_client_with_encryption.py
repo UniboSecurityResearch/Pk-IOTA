@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import random
 import sys
 import socket
 from pathlib import Path
@@ -61,12 +62,17 @@ async def task():
         # MyObject/MyVariable live in the namespace the server registers at
         # startup, never in namespace 0: resolve the index instead of assuming it.
         nsidx = await client.get_namespace_index(SERVER_NAMESPACE_URI)
-        child = await client.nodes.objects.get_child([f'{nsidx}:MyObject', f'{nsidx}:MyVariable'])
-        initial = await child.get_value()
-        await child.set_value(42.0)
-        readback = await child.get_value()
-        if readback != 42.0:
-            raise RuntimeError(f"readback mismatch: wrote 42.0, got {readback!r}")
+        counter = await client.nodes.objects.get_child([f'{nsidx}:MyObject', f'{nsidx}:MyVariable'])
+        initial = await counter.get_value()
+        # The write/read check uses MySetpoint, which only clients write: the
+        # server increments MyVariable every second, so a check on it failed
+        # whenever that tick fell between the write and the read.
+        setpoint = await client.nodes.objects.get_child([f'{nsidx}:MyObject', f'{nsidx}:MySetpoint'])
+        value = float(random.randint(1, 10**6))
+        await setpoint.set_value(value)
+        readback = await setpoint.get_value()
+        if readback != value:
+            raise RuntimeError(f"readback mismatch: wrote {value!r}, got {readback!r}")
         print(f"SESSION_OK initial={initial} readback={readback}")
 
 
