@@ -7,7 +7,11 @@ one .tex file per table into OUT_DIR. Every number in the paper comes from
 these files; nothing is typed by hand.
 
 usage: paper_tables.py --results tests/TESTBEDS --campaign campaign_20261120 \
-         --tag 20261120 --out paper/tables
+         --tag 20261120 --overhead-tag main_20261120 --out paper/tables
+
+--tag selects the certificate-size sweep, --overhead-tag the overhead runs of
+the three testbeds (main_20261120: the long runs, 4 h or the whole Maynard
+trace, that the paper reports).
 """
 import argparse
 import csv
@@ -97,12 +101,12 @@ def paired_delta(path, cls, base, cand, dims=()):
     return m, m - half, m + half, p, n
 
 
-def table_overhead(res, tag, motra_tag, out):
+def table_overhead(res, tag, out):
     """Per-packet latency on OPN-with-certificate and steady-state traffic,
     per testbed and data plane, with the paired difference to PAF."""
     testbeds = [("Maynard", res / f"maynard_overhead_{tag}/per_run.csv", ()),
                 ("OT-Security", res / f"otsec_overhead_{tag}/per_run.csv", ()),
-                ("MOTRA", res / f"motra_overhead_{motra_tag}/per_run.csv", ("switch",))]
+                ("MOTRA", res / f"motra_overhead_{tag}/per_run.csv", ("switch",))]
     lines = [r"\begin{tabular}{@{}llrrrrl@{}}", r"\toprule",
              r"Testbed & Data plane & \multicolumn{2}{c}{OPN with certificate} & \multicolumn{2}{c}{Steady state} & $\Delta$ vs.\ PAF, steady state \\",
              r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
@@ -302,12 +306,12 @@ def main():
     ap.add_argument("--results", default="tests/TESTBEDS")
     ap.add_argument("--campaign", default="campaign_20261120")
     ap.add_argument("--tag", default="20261120")
-    ap.add_argument("--motra-tag", default="20261120")
+    ap.add_argument("--overhead-tag", default="main_20261120")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     res, out = Path(a.results), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    table_overhead(res, a.tag, a.motra_tag, out)
+    table_overhead(res, a.overhead_tag, out)
     table_certsize(res, a.tag, out)
     table_e2e(res, a.campaign, out)
     table_propagation(res, a.campaign, out)
